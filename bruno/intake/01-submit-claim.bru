@@ -28,7 +28,8 @@ body:multipart-form {
 
 script:pre-request {
   // A new key for every run, so every run creates a new claim.
-  bru.setVar("idempotencyKey", require("crypto").randomUUID());
+  // Plain JavaScript (no require), so it also works in Bruno's Safe Mode.
+  bru.setVar("idempotencyKey", "bruno-" + Date.now() + "-" + Math.random().toString(36).slice(2));
 }
 
 script:post-response {
