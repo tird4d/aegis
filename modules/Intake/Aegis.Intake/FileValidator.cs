@@ -9,14 +9,23 @@ public static class FileValidator
     public const long MaxTotalBytes = 50 * 1024 * 1024;  // 50 MB
     public const int HeaderLength = 8;                   // how many first bytes the caller must give us
 
-    // Allowed extensions and the first bytes ("magic bytes") their content must start with.
-    private static readonly Dictionary<string, byte[]> Signatures = new()
+    // Allowed extensions: the first bytes ("magic bytes") their content must start with,
+    // and the content type we store. We never trust the content type the client sends (1.15).
+    private record FileType(byte[] Signature, string ContentType);
+
+    private static readonly Dictionary<string, FileType> Types = new()
     {
-        [".pdf"]  = [0x25, 0x50, 0x44, 0x46],                          // %PDF
-        [".png"]  = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
-        [".jpg"]  = [0xFF, 0xD8, 0xFF],
-        [".jpeg"] = [0xFF, 0xD8, 0xFF],
+        [".pdf"]  = new([0x25, 0x50, 0x44, 0x46], "application/pdf"),   // %PDF
+        [".png"]  = new([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], "image/png"),
+        [".jpg"]  = new([0xFF, 0xD8, 0xFF], "image/jpeg"),
+        [".jpeg"] = new([0xFF, 0xD8, 0xFF], "image/jpeg"),
     };
+
+    // The extension in lower case, e.g. "rechnung.PDF" → ".pdf".
+    public static string ExtensionOf(string fileName) => Path.GetExtension(fileName).ToLowerInvariant();
+
+    // Only for files that passed Validate, so the extension is always in the table.
+    public static string ContentTypeOf(string fileName) => Types[ExtensionOf(fileName)].ContentType;
 
     public static IReadOnlyList<string> Validate(IReadOnlyList<IncomingFile> files)
     {
@@ -30,11 +39,11 @@ public static class FileValidator
 
         foreach (var file in files)
         {
-            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var extension = ExtensionOf(file.FileName);
 
-            if (!Signatures.TryGetValue(extension, out var signature))
+            if (!Types.TryGetValue(extension, out var type))
                 errors.Add($"{file.FileName}: file type '{extension}' is not allowed.");
-            else if (!file.Header.Take(signature.Length).SequenceEqual(signature))
+            else if (!file.Header.Take(type.Signature.Length).SequenceEqual(type.Signature))
                 errors.Add($"{file.FileName}: content is not a real '{extension}' file.");
 
             if (file.SizeBytes > MaxFileBytes)

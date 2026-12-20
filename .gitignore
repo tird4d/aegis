@@ -490,3 +490,14 @@ $RECYCLE.BIN/
 *.tfstate
 *.tfstate.*
 *.tfvars
+
+
+
+# Azure Functions local settings (may hold secrets)
+local.settings.json
+
+# Azurite (local storage emulator) data, if it is started inside the repo
+__azurite_db_*.json
+__blobstorage__/
+__queuestorage__/
+AzuriteConfig

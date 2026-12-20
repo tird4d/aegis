@@ -4,7 +4,8 @@ namespace Aegis.Intake;
 
 // One uploaded file. OpenRead can be called more than once: we read the file three times
 // (first bytes, hash, upload), and each call gives a fresh stream from the start.
-public record UploadedFile(string FileName, string ContentType, long SizeBytes, Func<Stream> OpenRead);
+// No ContentType: the client can send anything there; we take it from the checked file type (1.15).
+public record UploadedFile(string FileName, long SizeBytes, Func<Stream> OpenRead);
 
 public record SubmitClaimRequest(
     string? IdempotencyKey,

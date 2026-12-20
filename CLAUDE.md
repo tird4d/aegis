@@ -50,6 +50,12 @@ playground/              # C# learning exercises; git-ignored, not in the soluti
 ```bash
 dotnet build         # build the whole solution (run in repo root)
 dotnet test          # run all tests
+
+# run Intake locally against the real Azure dev resources (needs `az login`)
+azurite --silent --location ~/.azurite                     # terminal 1: storage emulator for the Functions host
+cd modules/Intake/Aegis.Intake.Functions && func start     # terminal 2: http://localhost:7071/api/claims
 ```
+
+Manual end-to-end tests: the Bruno collection in `bruno/` (open it in Bruno, environment `local`), or `bru run intake --env local` with the Bruno CLI.
 
 The .NET SDK is installed in `~/.dotnet` (on PATH via `~/.zshrc`).

@@ -69,12 +69,25 @@ public class SubmitClaimHandlerTests
         Assert.Single(claim.Files);
     }
 
+    [Fact]
+    public async Task Blob_name_has_extension_and_content_type_comes_from_checked_file_type()
+    {
+        // "RECHNUNG.PDF": upper-case extension; the client sends no trusted content type at all.
+        var result = await handler.HandleAsync(Request("key-1", Upload("RECHNUNG.PDF", "%PDF-1.7 invoice")));
+
+        var (claim, _) = claims.Saved[result.ClaimId!.Value];
+        var file = claim.Files[0];
+        Assert.Equal("application/pdf", file.ContentType);
+        Assert.Equal($"claims/{claim.ClaimId}/{file.FileId}.pdf", file.BlobPath);
+        Assert.Equal("RECHNUNG.PDF", file.FileName); // the original name is kept in Cosmos
+    }
+
     // ---------- helpers ----------
 
     private static UploadedFile Upload(string fileName, string content)
     {
         var bytes = Encoding.UTF8.GetBytes(content);
-        return new UploadedFile(fileName, "application/pdf", bytes.Length, () => new MemoryStream(bytes));
+        return new UploadedFile(fileName, bytes.Length, () => new MemoryStream(bytes));
     }
 
     private static SubmitClaimRequest Request(string? idempotencyKey, params UploadedFile[] uploads) =>

@@ -27,6 +27,7 @@ public class SubmitClaimHandler(IFileStore files, IClaimStore claims)
             return Accepted(claimId);
 
         // 5. Store each file once (1.11, 1.14: hash first, then upload).
+        //    Extension and content type come from the checked file type, not from the client (1.15).
         var stored = new List<ClaimFile>();
         foreach (var file in request.Files)
         {
@@ -35,9 +36,12 @@ public class SubmitClaimHandler(IFileStore files, IClaimStore claims)
             if (stored.Any(f => f.FileId == fileId))
                 continue; // the same file twice in one claim is stored once
 
+            var contentType = FileValidator.ContentTypeOf(file.FileName);
+            var blobName = fileId + FileValidator.ExtensionOf(file.FileName);
+
             await using var content = file.OpenRead();
-            var path = await files.SaveAsync(claimId, fileId, content, file.ContentType);
-            stored.Add(new ClaimFile(fileId, file.FileName, file.ContentType, file.SizeBytes, sha256, path));
+            var path = await files.SaveAsync(claimId, blobName, content, contentType);
+            stored.Add(new ClaimFile(fileId, file.FileName, contentType, file.SizeBytes, sha256, path));
         }
 
         // 6. Commit point: claim and step together (1.10, D.7).

@@ -1,0 +1,47 @@
+meta {
+  name: 01 Submit claim
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/claims
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:multipart-form {
+  policyNumber: POL-1001
+  name: Max Mustermann
+  street: Hauptstr. 5
+  postalCode: 44135
+  city: Dortmund
+  peril: Water
+  incidentDate: 2026-12-01
+  description: Wasserschaden in der Küche
+  files: @file(files/sample.pdf)
+}
+
+script:pre-request {
+  // A new key for every run, so every run creates a new claim.
+  bru.setVar("idempotencyKey", require("crypto").randomUUID());
+}
+
+script:post-response {
+  // Kept for request 02.
+  bru.setVar("claimId", res.body.claimId);
+}
+
+tests {
+  test("returns 202 Accepted", () => {
+    expect(res.status).to.equal(202);
+  });
+
+  test("returns a claimId", () => {
+    expect(res.body.claimId).to.be.a("string");
+  });
+}

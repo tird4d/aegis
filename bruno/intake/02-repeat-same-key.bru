@@ -1,0 +1,37 @@
+meta {
+  name: 02 Repeat same key
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/claims
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:multipart-form {
+  policyNumber: POL-1001
+  name: Max Mustermann
+  peril: Water
+  files: @file(files/sample.pdf)
+}
+
+docs {
+  Run 01 first. Same Idempotency-Key as 01, so Intake must return the same claimId
+  and create nothing new (1.13).
+}
+
+tests {
+  test("returns 202 Accepted", () => {
+    expect(res.status).to.equal(202);
+  });
+
+  test("returns the same claimId as request 01", () => {
+    expect(res.body.claimId).to.equal(bru.getVar("claimId"));
+  });
+}

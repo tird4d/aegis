@@ -1,0 +1,28 @@
+meta {
+  name: 03 No idempotency key
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/claims
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  policyNumber: POL-1001
+  name: Max Mustermann
+  peril: Water
+  files: @file(files/sample.pdf)
+}
+
+tests {
+  test("returns 400 Bad Request", () => {
+    expect(res.status).to.equal(400);
+  });
+
+  test("says the header is required", () => {
+    expect(res.body.errors[0]).to.contain("Idempotency-Key");
+  });
+}

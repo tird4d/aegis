@@ -8,10 +8,10 @@ public class FakeFileStore : IFileStore
 {
     public List<string> SavedPaths { get; } = [];
 
-    public async Task<string> SaveAsync(Guid claimId, string fileId, Stream content, string contentType)
+    public async Task<string> SaveAsync(Guid claimId, string blobName, Stream content, string contentType)
     {
         await content.CopyToAsync(Stream.Null); // read the stream, like a real upload would
-        var path = $"claims/{claimId}/{fileId}";
+        var path = $"claims/{claimId}/{blobName}";
         SavedPaths.Add(path);
         return path;
     }

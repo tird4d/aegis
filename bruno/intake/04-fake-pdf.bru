@@ -1,0 +1,37 @@
+meta {
+  name: 04 Fake pdf (exe)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/claims
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Idempotency-Key: fake-pdf-{{$timestamp}}
+}
+
+body:multipart-form {
+  policyNumber: POL-1001
+  name: Max Mustermann
+  peril: Water
+  files: @file(files/fake.pdf)
+}
+
+docs {
+  files/fake.pdf starts with "MZ" (a Windows program), only its name ends with .pdf.
+  The magic bytes check must reject it (I.10).
+}
+
+tests {
+  test("returns 400 Bad Request", () => {
+    expect(res.status).to.equal(400);
+  });
+
+  test("says the content is not a real pdf", () => {
+    expect(res.body.errors[0]).to.contain("not a real '.pdf' file");
+  });
+}
