@@ -1,0 +1,29 @@
+using Aegis.Contracts;
+
+namespace Aegis.Intake.Tests;
+
+// Test "plugs" for the two ports: they keep everything in memory, no Azure.
+
+public class FakeFileStore : IFileStore
+{
+    public List<string> SavedPaths { get; } = [];
+
+    public async Task<string> SaveAsync(Guid claimId, string fileId, Stream content, string contentType)
+    {
+        await content.CopyToAsync(Stream.Null); // read the stream, like a real upload would
+        var path = $"claims/{claimId}/{fileId}";
+        SavedPaths.Add(path);
+        return path;
+    }
+}
+
+public class FakeClaimStore : IClaimStore
+{
+    public Dictionary<Guid, (Claim Claim, ClaimStep Step)> Saved { get; } = [];
+
+    public Task<Claim?> GetAsync(Guid claimId) =>
+        Task.FromResult<Claim?>(Saved.TryGetValue(claimId, out var entry) ? entry.Claim : null);
+
+    public Task<bool> CreateAsync(Claim claim, ClaimStep step) =>
+        Task.FromResult(Saved.TryAdd(claim.ClaimId, (claim, step)));
+}

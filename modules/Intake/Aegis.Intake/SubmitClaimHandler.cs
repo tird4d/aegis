@@ -1,0 +1,81 @@
+using Aegis.Contracts;
+
+namespace Aegis.Intake;
+
+public class SubmitClaimHandler(IFileStore files, IClaimStore claims)
+{
+    public async Task<SubmitClaimResult> HandleAsync(SubmitClaimRequest request)
+    {
+        // 1. The idempotency key is required (1.13).
+        if (string.IsNullOrWhiteSpace(request.IdempotencyKey))
+            return Rejected("Header 'Idempotency-Key' is required.");
+
+        // 2. Validate the files: type, magic bytes, size, count (1.9, I.10).
+        var incoming = new List<IncomingFile>();
+        foreach (var file in request.Files)
+            incoming.Add(new IncomingFile(file.FileName, file.SizeBytes, await ReadHeaderAsync(file)));
+
+        var errors = FileValidator.Validate(incoming);
+        if (errors.Count > 0)
+            return new SubmitClaimResult(null, errors);
+
+        // 3. Same key → same claimId (1.13).
+        var claimId = ClaimIds.FromIdempotencyKey(request.IdempotencyKey);
+
+        // 4. Already stored? Then this is a repeated request: same answer, nothing new.
+        if (await claims.GetAsync(claimId) is not null)
+            return Accepted(claimId);
+
+        // 5. Store each file once (1.11, 1.14: hash first, then upload).
+        var stored = new List<ClaimFile>();
+        foreach (var file in request.Files)
+        {
+            var (fileId, sha256) = await HashAsync(file);
+
+            if (stored.Any(f => f.FileId == fileId))
+                continue; // the same file twice in one claim is stored once
+
+            await using var content = file.OpenRead();
+            var path = await files.SaveAsync(claimId, fileId, content, file.ContentType);
+            stored.Add(new ClaimFile(fileId, file.FileName, file.ContentType, file.SizeBytes, sha256, path));
+        }
+
+        // 6. Commit point: claim and step together (1.10, D.7).
+        var now = DateTimeOffset.UtcNow;
+        var claim = new Claim(
+            Id: claimId,
+            ClaimId: claimId,
+            CorrelationId: Guid.NewGuid(),
+            PolicyNumber: request.PolicyNumber,
+            Peril: request.Peril,
+            IncidentDate: request.IncidentDate,
+            Description: request.Description,
+            Claimant: request.Claimant,
+            Files: stored,
+            ReceivedAt: now);
+        var step = new ClaimStep("step", claimId, StepStatus.Completed, Reason: null, Attempts: 1, FinishedAt: now);
+
+        await claims.CreateAsync(claim, step); // false = a parallel request was faster; same result for the caller
+
+        // 7. Done.
+        return Accepted(claimId);
+    }
+
+    private static async Task<byte[]> ReadHeaderAsync(UploadedFile file)
+    {
+        await using var stream = file.OpenRead();
+        var header = new byte[FileValidator.HeaderLength];
+        var read = await stream.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false);
+        return header[..read]; // a file shorter than 8 bytes gives a shorter header
+    }
+
+    private static async Task<(string FileId, string Sha256)> HashAsync(UploadedFile file)
+    {
+        await using var stream = file.OpenRead();
+        return await FileId.ComputeAsync(stream);
+    }
+
+    private static SubmitClaimResult Accepted(Guid claimId) => new(claimId, []);
+
+    private static SubmitClaimResult Rejected(string error) => new(null, [error]);
+}

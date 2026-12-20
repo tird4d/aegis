@@ -1,0 +1,88 @@
+using System.Text;
+using Aegis.Contracts;
+
+namespace Aegis.Intake.Tests;
+
+public class SubmitClaimHandlerTests
+{
+    private readonly FakeFileStore files = new();
+    private readonly FakeClaimStore claims = new();
+    private readonly SubmitClaimHandler handler;
+
+    public SubmitClaimHandlerTests()
+    {
+        // xUnit creates a new instance for every test, so every test starts with empty fakes.
+        handler = new SubmitClaimHandler(files, claims);
+    }
+
+    [Fact]
+    public async Task Valid_claim_is_accepted_and_stored()
+    {
+        var result = await handler.HandleAsync(Request("key-1", Upload("rechnung.pdf", "%PDF-1.7 invoice 1200 EUR")));
+
+        Assert.True(result.IsAccepted);
+        var (claim, step) = claims.Saved[result.ClaimId!.Value];
+        Assert.Single(claim.Files);
+        Assert.Equal(StepStatus.Completed, step.Status);
+        Assert.Single(files.SavedPaths);
+    }
+
+    [Fact]
+    public async Task Same_key_twice_creates_one_claim()
+    {
+        var first = await handler.HandleAsync(Request("key-1", Upload("rechnung.pdf", "%PDF-1.7 invoice 1200 EUR")));
+        var second = await handler.HandleAsync(Request("key-1", Upload("rechnung.pdf", "%PDF-1.7 invoice 1200 EUR")));
+
+        Assert.Equal(first.ClaimId, second.ClaimId);
+        Assert.Single(claims.Saved);
+        Assert.Single(files.SavedPaths);
+    }
+
+    [Fact]
+    public async Task Missing_idempotency_key_is_rejected()
+    {
+        var result = await handler.HandleAsync(Request(null, Upload("rechnung.pdf", "%PDF-1.7 invoice")));
+
+        Assert.False(result.IsAccepted);
+        Assert.Contains("Idempotency-Key", result.Errors[0]);
+        Assert.Empty(claims.Saved);
+    }
+
+    [Fact]
+    public async Task Exe_renamed_to_pdf_is_rejected_and_nothing_is_stored()
+    {
+        var result = await handler.HandleAsync(Request("key-1", Upload("invoice.pdf", "MZ this is a program")));
+
+        Assert.False(result.IsAccepted);
+        Assert.Empty(files.SavedPaths);
+        Assert.Empty(claims.Saved);
+    }
+
+    [Fact]
+    public async Task Same_file_twice_in_one_claim_is_stored_once()
+    {
+        var result = await handler.HandleAsync(Request("key-1",
+            Upload("rechnung.pdf", "%PDF-1.7 invoice 1200 EUR"),
+            Upload("rechnung-copy.pdf", "%PDF-1.7 invoice 1200 EUR")));
+
+        var (claim, _) = claims.Saved[result.ClaimId!.Value];
+        Assert.Single(claim.Files);
+    }
+
+    // ---------- helpers ----------
+
+    private static UploadedFile Upload(string fileName, string content)
+    {
+        var bytes = Encoding.UTF8.GetBytes(content);
+        return new UploadedFile(fileName, "application/pdf", bytes.Length, () => new MemoryStream(bytes));
+    }
+
+    private static SubmitClaimRequest Request(string? idempotencyKey, params UploadedFile[] uploads) =>
+        new(idempotencyKey,
+            PolicyNumber: "P-1001",
+            Peril: PerilType.Water,
+            IncidentDate: new DateOnly(2026, 12, 1),
+            Description: "Wasserschaden in der Küche",
+            Claimant: new Claimant("Hans Müller", "Hauptstr. 5", "44135", "Dortmund", "hans@mail.de", Phone: null),
+            Files: uploads);
+}
