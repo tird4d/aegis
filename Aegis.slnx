@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/modules/" />
+  <Folder Name="/modules/Contracts/">
+    <Project Path="modules/Contracts/Aegis.Contracts/Aegis.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/modules/Intake/">
+    <Project Path="modules/Intake/Aegis.Intake.Tests/Aegis.Intake.Tests.csproj" />
+    <Project Path="modules/Intake/Aegis.Intake/Aegis.Intake.csproj" />
+  </Folder>
+</Solution>
