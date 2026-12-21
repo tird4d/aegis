@@ -32,3 +32,11 @@ resource "azurerm_cognitive_account" "ai" {
 
   tags = local.tags
 }
+
+# Markdown of every file (still with raw PII), owned by module 2 (D.2).
+# Module 2 only reads the original files in "claims" (module 1); it writes only here (I.13).
+resource "azurerm_storage_container" "claims_read" {
+  name                  = "claims-read"
+  storage_account_id    = azurerm_storage_account.main.id
+  container_access_type = "private"
+}

@@ -1,0 +1,46 @@
+meta {
+  name: 05 Submit Cologne invoice
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/claims
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:multipart-form {
+  policyNumber: POL-1001
+  name: Julia Musterfrau
+  street: Müllerstr. 100
+  postalCode: 51000
+  city: Köln
+  peril: Water
+  incidentDate: 2026-12-01
+  description: Wasserschaden an der Fassade
+  files: @file(files/handwerkerrechnung-koeln.pdf)
+}
+
+docs {
+  A real German invoice (public sample of the city of Cologne, fictional people) for module 2:
+  Content Understanding must read its tables. Use the claimId with scripts/send-claim-received.sh.
+}
+
+script:pre-request {
+  bru.setVar("idempotencyKey", "bruno-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+}
+
+script:post-response {
+  bru.setVar("claimId", res.body.claimId);
+}
+
+tests {
+  test("returns 202 Accepted", () => {
+    expect(res.status).to.equal(202);
+  });
+}

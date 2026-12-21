@@ -10,6 +10,8 @@
     <Project Path="modules/Intake/Aegis.Intake/Aegis.Intake.csproj" />
   </Folder>
   <Folder Name="/modules/Reading/">
+    <Project Path="modules/Reading/Aegis.Reading.Functions/Aegis.Reading.Functions.csproj" />
+    <Project Path="modules/Reading/Aegis.Reading.Tests/Aegis.Reading.Tests.csproj" />
     <Project Path="modules/Reading/Aegis.Reading/Aegis.Reading.csproj" />
   </Folder>
 </Solution>

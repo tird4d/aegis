@@ -1,5 +1,4 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using Aegis.Contracts.Json;
 using Aegis.Intake.Functions.Adapters;
 using Aegis.Intake.Handlers;
 using Aegis.Intake.Ports;
@@ -30,11 +29,8 @@ builder.Services.AddSingleton(new BlobServiceClient(new Uri(blobEndpoint), crede
 
 builder.Services.AddSingleton(new CosmosClient(cosmosEndpoint, credential, new CosmosClientOptions
     {
-        // JSON like {"claimId": ..., "peril": "Water"}: camelCase names, enums as text.
-        UseSystemTextJsonSerializerWithOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
-        {
-            Converters = { new JsonStringEnumConverter() },
-        },
+        // The same JSON format everywhere (camelCase, enums as text).
+        UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
     })
     .GetContainer("claimscopilot", "claims"));
 

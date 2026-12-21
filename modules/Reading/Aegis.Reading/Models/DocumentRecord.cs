@@ -7,7 +7,7 @@ public record DocumentRecord(
     Guid ClaimId,          // partition key /claimId
     string FileName,       // original name, for the UI
     string SourcePath,     // claims/{claimId}/{fileId}.pdf (original, module 1)
-    string? ReadPath,      // claims/{claimId}/read/{fileId}.md; null if Unreadable
+    string? ReadPath,      // claims-read/{claimId}/{fileId}.md; null if Unreadable
     int Pages,
     ReadOutcome Outcome,
     string? Reason,        // only for Unreadable
