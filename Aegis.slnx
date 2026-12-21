@@ -14,7 +14,13 @@
     <Project Path="modules/Intake/Aegis.Intake.Tests/Aegis.Intake.Tests.csproj" />
     <Project Path="modules/Intake/Aegis.Intake/Aegis.Intake.csproj" />
   </Folder>
+  <Folder Name="/modules/Privacy/">
+    <Project Path="modules/Privacy/Aegis.Privacy.Functions/Aegis.Privacy.Functions.csproj" />
+    <Project Path="modules/Privacy/Aegis.Privacy.Tests/Aegis.Privacy.Tests.csproj" />
+    <Project Path="modules/Privacy/Aegis.Privacy/Aegis.Privacy.csproj" />
+  </Folder>
   <Folder Name="/modules/Reading/">
+    <Project Path="modules/Reading/Aegis.Reading.Client/Aegis.Reading.Client.csproj" />
     <Project Path="modules/Reading/Aegis.Reading.Functions/Aegis.Reading.Functions.csproj" />
     <Project Path="modules/Reading/Aegis.Reading.Tests/Aegis.Reading.Tests.csproj" />
     <Project Path="modules/Reading/Aegis.Reading/Aegis.Reading.csproj" />

@@ -1,4 +1,4 @@
-using Aegis.Reading.Models;
+using Aegis.Contracts.Models;
 using Aegis.Reading.Rules;
 
 namespace Aegis.Reading.Tests;

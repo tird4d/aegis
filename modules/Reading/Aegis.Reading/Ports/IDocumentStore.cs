@@ -1,5 +1,4 @@
 using Aegis.Contracts.Models;
-using Aegis.Reading.Models;
 
 namespace Aegis.Reading.Ports;
 

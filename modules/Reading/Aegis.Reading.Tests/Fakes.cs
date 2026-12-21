@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using System.Text;
 using Aegis.Contracts.Models;
 using Aegis.Contracts.Readers;
-using Aegis.Reading.Models;
 using Aegis.Reading.Ports;
 
 namespace Aegis.Reading.Tests;

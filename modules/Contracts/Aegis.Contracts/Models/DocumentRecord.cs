@@ -1,6 +1,7 @@
-namespace Aegis.Reading.Models;
+namespace Aegis.Contracts.Models;
 
 // One document per file in the Cosmos container "documents" (2.2). Owner: module 2.
+// Published in Contracts so other modules can read it through IReadResults (D.9).
 // Only metadata: the text itself (still with raw PII) is in Blob at ReadPath.
 public record DocumentRecord(
     string Id,             // = fileId, so a second read of the same file finds it (2.7)

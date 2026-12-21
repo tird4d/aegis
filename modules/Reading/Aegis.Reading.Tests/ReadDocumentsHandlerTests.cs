@@ -1,7 +1,6 @@
 using Aegis.Contracts.Messages;
 using Aegis.Contracts.Models;
 using Aegis.Reading.Handlers;
-using Aegis.Reading.Models;
 
 namespace Aegis.Reading.Tests;
 

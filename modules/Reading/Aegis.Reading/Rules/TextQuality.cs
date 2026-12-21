@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Aegis.Reading.Models;
+using Aegis.Contracts.Models;
 
 namespace Aegis.Reading.Rules;
 

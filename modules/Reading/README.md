@@ -9,17 +9,17 @@ Takes a `claim-received` message from the queue, reads every file of the claim w
 | `Aegis.Reading` | **Logic**, pure C#: `ReadDocumentsHandler`, the rule `TextQuality`, the ports | Contracts only | Reading.Functions, Reading.Tests |
 | `Aegis.Reading.Functions` | **Host** (Azure Functions): queue trigger + adapters (T2.5) | Aegis.Reading, Aegis.Intake.Client, Azure SDKs | nobody (it runs) |
 | `Aegis.Reading.Tests` | xUnit tests with in-memory fakes, no Azure | Aegis.Reading | `dotnet test` |
+| `Aegis.Reading.Client` | **Window** of module 2 (D.9): `AddReadResults(...)` registers `IReadResults` (files of a claim + their markdown); the Cosmos/Blob code is `internal` | Contracts, Cosmos, Blobs | Module 3 · Privacy |
 
 ## Folders
 
 | Folder | Files |
 |---|---|
-| `Models/` | `DocumentRecord` (one per file), `ReadOutcome` (Ok, NoText, LowQuality, Unreadable) |
 | `Rules/` | `TextQuality`: markdown → NoText / LowQuality / Ok |
 | `Ports/` | `ILayoutAnalyzer` (Content Understanding), `IReadStore` (Blob), `IDocumentStore` (Cosmos) |
 | `Handlers/` | `ReadDocumentsHandler`: step done? → files not read yet → read (max 3 at once) → step |
 
-It reads the claim **only** through `IClaimReader`, the window of module 1 (D.9).
+It reads the claim **only** through `IClaimReader`, the window of module 1 (D.9). Its own published shapes `DocumentRecord` and `ReadOutcome` live in Contracts, because other modules read them through `IReadResults`.
 
 ## Data it owns
 

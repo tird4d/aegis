@@ -52,9 +52,12 @@ playground/              # C# learning exercises; git-ignored, not in the soluti
 dotnet build         # build the whole solution (run in repo root)
 dotnet test          # run all tests
 
-# run Intake locally against the real Azure dev resources (needs `az login`)
-azurite --silent --location ~/.azurite                     # terminal 1: storage emulator for the Functions host
-cd modules/Intake/Aegis.Intake.Functions && func start     # terminal 2: http://localhost:7071/api/claims
+# run the pipeline locally against the real Azure dev resources (needs `az login`), one terminal each
+azurite --silent --location ~/.azurite                                           # storage emulator for the Functions hosts
+cd modules/Intake/Aegis.Intake.Functions && func start --port 7071              # http://localhost:7071/api/claims
+cd modules/Dispatcher/Aegis.Dispatcher.Functions && func start --port 7072
+cd modules/Reading/Aegis.Reading.Functions && func start --port 7073
+cd modules/Privacy/Aegis.Privacy.Functions && func start --port 7074
 ```
 
 Manual end-to-end tests: the Bruno collection in `bruno/` (open it in Bruno, environment `local`), or `bru run intake --env local` with the Bruno CLI.

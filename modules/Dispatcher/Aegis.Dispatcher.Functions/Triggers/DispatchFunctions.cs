@@ -36,6 +36,18 @@ public class DispatchFunctions(DispatchHandler handler, ILogger<DispatchFunction
         Log(sent, "claim-read");
     }
 
+    // Module 3 · Privacy → module 4 · Agent
+    [Function("FromPrivacy")]
+    [ExponentialBackoffRetry(-1, "00:00:05", "00:05:00")]
+    public async Task FromPrivacy(
+        [CosmosDBTrigger("claimscopilot", "contexts", Connection = "Cosmos",
+            LeaseContainerName = "leases", LeaseContainerPrefix = "privacy-")] IReadOnlyList<StepChange> changes)
+    {
+        var sent = await handler.DispatchAsync(changes, "claim-redacted",
+            c => new ClaimRedacted(c.ClaimId, c.CorrelationId, Version: 1));
+        Log(sent, "claim-redacted");
+    }
+
     // One log line per message, inside a scope: ClaimId and CorrelationId become searchable fields (spec 03).
     private void Log(IReadOnlyList<StepChange> sent, string queue)
     {

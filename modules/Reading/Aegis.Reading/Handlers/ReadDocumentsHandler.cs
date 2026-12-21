@@ -1,7 +1,6 @@
 using Aegis.Contracts.Messages;
 using Aegis.Contracts.Models;
 using Aegis.Contracts.Readers;
-using Aegis.Reading.Models;
 using Aegis.Reading.Ports;
 using Aegis.Reading.Rules;
 

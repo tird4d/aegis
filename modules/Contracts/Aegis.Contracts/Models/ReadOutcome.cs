@@ -1,4 +1,4 @@
-namespace Aegis.Reading.Models;
+namespace Aegis.Contracts.Models;
 
 // How reading one file went (2.3–2.5). Exactly one value per file.
 public enum ReadOutcome

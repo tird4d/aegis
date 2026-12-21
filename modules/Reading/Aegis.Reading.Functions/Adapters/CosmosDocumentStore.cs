@@ -1,6 +1,5 @@
 using System.Net;
 using Aegis.Contracts.Models;
-using Aegis.Reading.Models;
 using Aegis.Reading.Ports;
 using Microsoft.Azure.Cosmos;
 
