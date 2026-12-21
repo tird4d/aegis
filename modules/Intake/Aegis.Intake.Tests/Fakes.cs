@@ -1,4 +1,5 @@
-using Aegis.Contracts;
+using Aegis.Contracts.Models;
+using Aegis.Intake.Ports;
 
 namespace Aegis.Intake.Tests;
 

@@ -33,6 +33,7 @@ playground/              # C# learning exercises; git-ignored, not in the soluti
 
 - **Dependency rule:** a logic library references only `Aegis.Contracts`. Azure SDKs belong in the host project only (ports and adapters, decision 10).
 - **Just in time:** create a module's projects only when we start that module.
+- **Module README:** every module folder (`modules/{Module}/README.md`) explains its projects (what each does, references, who uses it) and the data it owns. Update it when a project is added.
 - **Keep it simple (decision 11):** Tirdad must be able to explain every line. Edge cases are documented in decisions.md ("محدودیت‌های آگاهانه"), not implemented.
 - **Privacy:** no LLM call ever gets raw text or PII, only tokenized text (P.2). Prompts are built only from a dedicated record with chosen fields, never by serializing a whole document (3.14).
 - **Data ownership:** each module writes only to its own Cosmos container (D.2); only the Dispatcher writes to queues (Q.6).

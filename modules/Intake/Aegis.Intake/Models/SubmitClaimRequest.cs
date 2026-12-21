@@ -1,6 +1,6 @@
-using Aegis.Contracts;
+using Aegis.Contracts.Models;
 
-namespace Aegis.Intake;
+namespace Aegis.Intake.Models;
 
 // One uploaded file. OpenRead can be called more than once: we read the file three times
 // (first bytes, hash, upload), and each call gives a fresh stream from the start.

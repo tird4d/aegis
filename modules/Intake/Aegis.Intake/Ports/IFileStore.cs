@@ -1,4 +1,4 @@
-namespace Aegis.Intake;
+namespace Aegis.Intake.Ports;
 
 // Port: where original files are stored. Adapter: Azure Blob Storage (T1.7).
 public interface IFileStore

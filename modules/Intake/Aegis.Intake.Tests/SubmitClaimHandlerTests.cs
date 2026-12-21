@@ -1,5 +1,7 @@
 using System.Text;
-using Aegis.Contracts;
+using Aegis.Contracts.Models;
+using Aegis.Intake.Handlers;
+using Aegis.Intake.Models;
 
 namespace Aegis.Intake.Tests;
 

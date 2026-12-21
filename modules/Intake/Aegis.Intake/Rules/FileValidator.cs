@@ -1,4 +1,4 @@
-namespace Aegis.Intake;
+namespace Aegis.Intake.Rules;
 
 public record IncomingFile(string FileName, long SizeBytes, byte[] Header);
 

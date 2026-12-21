@@ -1,3 +1,5 @@
+using Aegis.Intake.Rules;
+
 namespace Aegis.Intake.Tests;
 
 public class FileValidatorTests

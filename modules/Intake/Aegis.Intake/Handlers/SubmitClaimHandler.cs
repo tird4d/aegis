@@ -1,6 +1,9 @@
-using Aegis.Contracts;
+using Aegis.Contracts.Models;
+using Aegis.Intake.Models;
+using Aegis.Intake.Ports;
+using Aegis.Intake.Rules;
 
-namespace Aegis.Intake;
+namespace Aegis.Intake.Handlers;
 
 public class SubmitClaimHandler(IFileStore files, IClaimStore claims)
 {

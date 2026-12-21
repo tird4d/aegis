@@ -1,4 +1,5 @@
 using System.Text;
+using Aegis.Intake.Rules;
 
 namespace Aegis.Intake.Tests;
 

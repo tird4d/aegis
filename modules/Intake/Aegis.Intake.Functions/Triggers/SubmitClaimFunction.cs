@@ -1,10 +1,12 @@
 using System.Globalization;
-using Aegis.Contracts;
+using Aegis.Contracts.Models;
+using Aegis.Intake.Handlers;
+using Aegis.Intake.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 
-namespace Aegis.Intake.Functions;
+namespace Aegis.Intake.Functions.Triggers;
 
 // The HTTP door of module 1. No business rules here: HTTP → SubmitClaimRequest → handler → HTTP.
 public class SubmitClaimFunction(SubmitClaimHandler handler)

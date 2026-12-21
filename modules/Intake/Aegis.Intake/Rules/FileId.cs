@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Aegis.Intake;
+namespace Aegis.Intake.Rules;
 
 public static class FileId
 {

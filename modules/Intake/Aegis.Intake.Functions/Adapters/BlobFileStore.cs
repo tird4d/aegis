@@ -1,7 +1,8 @@
-using Azure.Storage.Blobs;
+using Aegis.Intake.Ports;
 using Azure.Storage.Blobs.Models;
+using Azure.Storage.Blobs;
 
-namespace Aegis.Intake.Functions;
+namespace Aegis.Intake.Functions.Adapters;
 
 // Adapter: IFileStore with Azure Blob Storage. Original files go to claims/{claimId}/{fileId}{extension} (1.2, 1.11, 1.15).
 public class BlobFileStore(BlobContainerClient container) : IFileStore

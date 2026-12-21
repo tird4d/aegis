@@ -1,7 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Aegis.Intake;
-using Aegis.Intake.Functions;
+using Aegis.Intake.Functions.Adapters;
+using Aegis.Intake.Handlers;
+using Aegis.Intake.Ports;
 using Azure.Identity;
 using Azure.Storage.Blobs;
 using Microsoft.Azure.Cosmos;

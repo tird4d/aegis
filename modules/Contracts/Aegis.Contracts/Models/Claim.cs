@@ -1,4 +1,4 @@
-namespace Aegis.Contracts;
+namespace Aegis.Contracts.Models;
 
 public record Claim(
     Guid Id,                  // Cosmos needs a field "id"; for a claim it is the same as ClaimId

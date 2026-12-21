@@ -1,4 +1,4 @@
-namespace Aegis.Contracts;
+namespace Aegis.Contracts.Models;
 
 public enum StepStatus { Completed, NeedsAttention }
 

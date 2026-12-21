@@ -1,3 +1,6 @@
+# Shared platform: resource group, one Storage account, one Cosmos DB account and database.
+# Each module adds its own containers, queues and services in its own file (intake.tf, reading.tf, ...).
+
 # Storage and Cosmos DB account names must be globally unique, so they get a short random suffix.
 resource "random_string" "suffix" {
   length  = 6
@@ -18,7 +21,7 @@ resource "azurerm_resource_group" "main" {
   tags     = local.tags
 }
 
-# ---------- Storage: original files (module 1) ----------
+# ---------- Storage account: shared by all modules (blobs and queues) ----------
 
 resource "azurerm_storage_account" "main" {
   name                     = "st${var.prefix}${local.suffix}"
@@ -33,12 +36,6 @@ resource "azurerm_storage_account" "main" {
   allow_nested_items_to_be_public = false
 
   tags = local.tags
-}
-
-resource "azurerm_storage_container" "claims" {
-  name                  = "claims"
-  storage_account_id    = azurerm_storage_account.main.id
-  container_access_type = "private"
 }
 
 # ---------- Cosmos DB: one account, one database, one container per module (D.1) ----------
@@ -73,13 +70,4 @@ resource "azurerm_cosmosdb_sql_database" "main" {
   resource_group_name = azurerm_resource_group.main.name
   account_name        = azurerm_cosmosdb_account.main.name
   throughput          = 1000
-}
-
-# Module 1 · Intake. Partition key /claimId (D.4, D.8).
-resource "azurerm_cosmosdb_sql_container" "claims" {
-  name                = "claims"
-  resource_group_name = azurerm_resource_group.main.name
-  account_name        = azurerm_cosmosdb_account.main.name
-  database_name       = azurerm_cosmosdb_sql_database.main.name
-  partition_key_paths = ["/claimId"]
 }

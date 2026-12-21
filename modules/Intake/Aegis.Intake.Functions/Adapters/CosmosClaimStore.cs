@@ -1,8 +1,9 @@
 using System.Net;
-using Aegis.Contracts;
+using Aegis.Contracts.Models;
+using Aegis.Intake.Ports;
 using Microsoft.Azure.Cosmos;
 
-namespace Aegis.Intake.Functions;
+namespace Aegis.Intake.Functions.Adapters;
 
 // Adapter: IClaimStore with Azure Cosmos DB, container "claims", partition key /claimId (D.8).
 public class CosmosClaimStore(Container container) : IClaimStore

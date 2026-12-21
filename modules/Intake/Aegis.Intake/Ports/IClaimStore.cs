@@ -1,6 +1,6 @@
-using Aegis.Contracts;
+using Aegis.Contracts.Models;
 
-namespace Aegis.Intake;
+namespace Aegis.Intake.Ports;
 
 // Port: where claims are stored. Adapter: Azure Cosmos DB, container "claims" (T1.7).
 public interface IClaimStore

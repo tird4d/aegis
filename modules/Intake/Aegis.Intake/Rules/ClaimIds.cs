@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Aegis.Intake;
+namespace Aegis.Intake.Rules;
 
 public static class ClaimIds
 {
