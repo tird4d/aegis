@@ -12,7 +12,14 @@ public class ReadDocumentsFunction(ReadDocumentsHandler handler, ILogger<ReadDoc
     [Function("ReadDocuments")]
     public async Task Run([QueueTrigger("claim-received", Connection = "ClaimQueue")] ClaimReceived message)
     {
-        logger.LogInformation("Reading documents of claim {ClaimId}", message.ClaimId);
+        // Every log line inside this scope (also from the Azure SDKs) gets ClaimId and CorrelationId (spec 03).
+        using var scope = logger.BeginScope(new Dictionary<string, object>
+        {
+            ["ClaimId"] = message.ClaimId,
+            ["CorrelationId"] = message.CorrelationId,
+        });
+        logger.LogInformation("Reading: reading documents of claim {ClaimId}", message.ClaimId);
         await handler.HandleAsync(message);
+        logger.LogInformation("Reading: done with claim {ClaimId}", message.ClaimId);
     }
 }

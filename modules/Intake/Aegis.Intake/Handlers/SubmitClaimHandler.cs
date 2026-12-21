@@ -20,14 +20,14 @@ public class SubmitClaimHandler(IFileStore files, IClaimStore claims)
 
         var errors = FileValidator.Validate(incoming);
         if (errors.Count > 0)
-            return new SubmitClaimResult(null, errors);
+            return new SubmitClaimResult(null, null, errors);
 
         // 3. Same key → same claimId (1.13).
         var claimId = ClaimIds.FromIdempotencyKey(request.IdempotencyKey);
 
         // 4. Already stored? Then this is a repeated request: same answer, nothing new.
-        if (await claims.GetAsync(claimId) is not null)
-            return Accepted(claimId);
+        if (await claims.GetAsync(claimId) is { } existing)
+            return Accepted(claimId, existing.CorrelationId);
 
         // 5. Store each file once (1.11, 1.14: hash first, then upload).
         //    Extension and content type come from the checked file type, not from the client (1.15).
@@ -60,12 +60,12 @@ public class SubmitClaimHandler(IFileStore files, IClaimStore claims)
             Claimant: request.Claimant,
             Files: stored,
             ReceivedAt: now);
-        var step = new ClaimStep("step", claimId, StepStatus.Completed, Reason: null, Attempts: 1, FinishedAt: now);
+        var step = new ClaimStep("step", claimId, claim.CorrelationId, StepStatus.Completed, Reason: null, Attempts: 1, FinishedAt: now);
 
         await claims.CreateAsync(claim, step); // false = a parallel request was faster; same result for the caller
 
         // 7. Done.
-        return Accepted(claimId);
+        return Accepted(claimId, claim.CorrelationId);
     }
 
     private static async Task<byte[]> ReadHeaderAsync(UploadedFile file)
@@ -82,7 +82,7 @@ public class SubmitClaimHandler(IFileStore files, IClaimStore claims)
         return await FileId.ComputeAsync(stream);
     }
 
-    private static SubmitClaimResult Accepted(Guid claimId) => new(claimId, []);
+    private static SubmitClaimResult Accepted(Guid claimId, Guid correlationId) => new(claimId, correlationId, []);
 
-    private static SubmitClaimResult Rejected(string error) => new(null, [error]);
+    private static SubmitClaimResult Rejected(string error) => new(null, null, [error]);
 }

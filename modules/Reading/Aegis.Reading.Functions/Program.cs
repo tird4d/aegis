@@ -7,12 +7,21 @@ using Azure.AI.ContentUnderstanding;
 using Azure.Identity;
 using Azure.Storage.Blobs;
 using Microsoft.Azure.Cosmos;
+using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 var builder = FunctionsApplication.CreateBuilder(args);
+
+// Application Insights: logs of this worker go to the shared Application Insights (spec 03).
+builder.Services.AddApplicationInsightsTelemetryWorkerService().ConfigureFunctionsApplicationInsights();
+// By default only warnings go to Application Insights; we want our information logs too.
+builder.Logging.Services.Configure<LoggerFilterOptions>(options =>
+    options.Rules.Remove(options.Rules.First(r =>
+        r.ProviderName == "Microsoft.Extensions.Logging.ApplicationInsights.ApplicationInsightsLoggerProvider")));
 
 // One identity for all Azure calls, no keys (1.8).
 var credential = new DefaultAzureCredential();

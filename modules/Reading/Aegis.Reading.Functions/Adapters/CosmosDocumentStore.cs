@@ -27,8 +27,8 @@ public class CosmosDocumentStore(Container container) : IDocumentStore
 
     public async Task<IReadOnlyList<DocumentRecord>> GetDocumentsAsync(Guid claimId)
     {
-        // All documents of this claim except the step: a query inside one partition (cheap).
-        var query = new QueryDefinition("SELECT * FROM c WHERE c.id != @stepId").WithParameter("@stepId", StepId);
+        // All file documents of this claim: a query inside one partition (cheap).
+        var query = new QueryDefinition("SELECT * FROM c WHERE c.type = 'document'");
         var iterator = container.GetItemQueryIterator<DocumentRecord>(
             query, requestOptions: new QueryRequestOptions { PartitionKey = Key(claimId) });
 

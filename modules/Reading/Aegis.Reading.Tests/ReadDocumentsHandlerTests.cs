@@ -32,6 +32,7 @@ public class ReadDocumentsHandlerTests
         Assert.Equal(2, files.Markdown.Count);
         Assert.Equal(StepStatus.Completed, documents.Step!.Status);
         Assert.Equal($"claims-read/{claimId}/f1.md", documents.Documents["f1"].ReadPath);
+        Assert.Equal(correlationId, documents.Step.CorrelationId); // passed on for the Dispatcher
     }
 
     [Fact]
@@ -93,7 +94,9 @@ public class ReadDocumentsHandlerTests
 
     // ---------- helpers ----------
 
-    private ClaimReceived Message() => new(claimId, CorrelationId: Guid.NewGuid(), Version: 1);
+    private readonly Guid correlationId = Guid.NewGuid();
+
+    private ClaimReceived Message() => new(claimId, correlationId, Version: 1);
 
     private string Path(string fileId) => $"claims/{claimId}/{fileId}.pdf";
 

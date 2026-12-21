@@ -11,4 +11,8 @@ public record DocumentRecord(
     int Pages,
     ReadOutcome Outcome,
     string? Reason,        // only for Unreadable
-    DateTimeOffset ReadAt);
+    DateTimeOffset ReadAt)
+{
+    // Every stored document says what it is (spec 03, I.12).
+    public string Type => "document";
+}

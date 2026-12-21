@@ -5,11 +5,12 @@ using Aegis.Intake.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.Logging;
 
 namespace Aegis.Intake.Functions.Triggers;
 
 // The HTTP door of module 1. No business rules here: HTTP → SubmitClaimRequest → handler → HTTP.
-public class SubmitClaimFunction(SubmitClaimHandler handler)
+public class SubmitClaimFunction(SubmitClaimHandler handler, ILogger<SubmitClaimFunction> logger)
 {
     [Function("SubmitClaim")]
     public async Task<IActionResult> Run(
@@ -53,6 +54,21 @@ public class SubmitClaimFunction(SubmitClaimHandler handler)
                 .ToList());
 
         var result = await handler.HandleAsync(request);
+
+        if (!result.IsAccepted)
+        {
+            logger.LogInformation("Intake: claim rejected ({ErrorCount} errors)", result.Errors.Count);
+        }
+        else
+        {
+            // ClaimId and CorrelationId become searchable fields of this log line (spec 03).
+            using var scope = logger.BeginScope(new Dictionary<string, object>
+            {
+                ["ClaimId"] = result.ClaimId!,
+                ["CorrelationId"] = result.CorrelationId!,
+            });
+            logger.LogInformation("Intake: claim {ClaimId} accepted", result.ClaimId);
+        }
 
         return result.IsAccepted
             ? new AcceptedResult(location: (string?)null, value: new { claimId = result.ClaimId })

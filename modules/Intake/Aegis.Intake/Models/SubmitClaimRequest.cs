@@ -16,7 +16,8 @@ public record SubmitClaimRequest(
     Claimant Claimant,
     IReadOnlyList<UploadedFile> Files);
 
-public record SubmitClaimResult(Guid? ClaimId, IReadOnlyList<string> Errors)
+// CorrelationId: the id of this processing run, for the logs (spec 03). Null when rejected.
+public record SubmitClaimResult(Guid? ClaimId, Guid? CorrelationId, IReadOnlyList<string> Errors)
 {
     public bool IsAccepted => Errors.Count == 0;
 }

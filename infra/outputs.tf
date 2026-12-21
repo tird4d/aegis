@@ -21,3 +21,9 @@ output "ai_endpoint" {
   description = "Content Understanding endpoint (Foundry resource)."
   value       = azurerm_cognitive_account.ai.endpoint
 }
+
+output "appinsights_connection_string" {
+  description = "Goes into APPLICATIONINSIGHTS_CONNECTION_STRING of each Function (local.settings.json, not in git)."
+  value       = azurerm_application_insights.main.connection_string
+  sensitive   = true
+}

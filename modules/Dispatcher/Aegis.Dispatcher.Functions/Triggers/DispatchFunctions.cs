@@ -1,0 +1,52 @@
+using Aegis.Contracts.Messages;
+using Aegis.Dispatcher.Handlers;
+using Aegis.Dispatcher.Models;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.Logging;
+
+namespace Aegis.Dispatcher.Functions.Triggers;
+
+// The route table of the whole pipeline (Q.6): one function per module container.
+//   container of module N  →  queue of module N+1
+// Each function reads the Change Feed of one container. "leases" stores how far each one has read;
+// the prefix keeps the bookmarks of the functions apart.
+public class DispatchFunctions(DispatchHandler handler, ILogger<DispatchFunctions> logger)
+{
+    // Module 1 · Intake → module 2 · Reading
+    [Function("FromIntake")]
+    [ExponentialBackoffRetry(-1, "00:00:05", "00:05:00")] // retry forever, so the bookmark never moves past a failure (Q.7)
+    public async Task FromIntake(
+        [CosmosDBTrigger("claimscopilot", "claims", Connection = "Cosmos",
+            LeaseContainerName = "leases", LeaseContainerPrefix = "intake-")] IReadOnlyList<StepChange> changes)
+    {
+        var sent = await handler.DispatchAsync(changes, "claim-received",
+            c => new ClaimReceived(c.ClaimId, c.CorrelationId, Version: 1));
+        Log(sent, "claim-received");
+    }
+
+    // Module 2 · Reading → module 3 · Privacy
+    [Function("FromReading")]
+    [ExponentialBackoffRetry(-1, "00:00:05", "00:05:00")]
+    public async Task FromReading(
+        [CosmosDBTrigger("claimscopilot", "documents", Connection = "Cosmos",
+            LeaseContainerName = "leases", LeaseContainerPrefix = "reading-")] IReadOnlyList<StepChange> changes)
+    {
+        var sent = await handler.DispatchAsync(changes, "claim-read",
+            c => new ClaimRead(c.ClaimId, c.CorrelationId, Version: 1));
+        Log(sent, "claim-read");
+    }
+
+    // One log line per message, inside a scope: ClaimId and CorrelationId become searchable fields (spec 03).
+    private void Log(IReadOnlyList<StepChange> sent, string queue)
+    {
+        foreach (var change in sent)
+        {
+            using var scope = logger.BeginScope(new Dictionary<string, object>
+            {
+                ["ClaimId"] = change.ClaimId,
+                ["CorrelationId"] = change.CorrelationId,
+            });
+            logger.LogInformation("Dispatcher: sent message to {Queue} for claim {ClaimId}", queue, change.ClaimId);
+        }
+    }
+}

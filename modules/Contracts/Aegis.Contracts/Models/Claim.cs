@@ -10,7 +10,11 @@ public record Claim(
     string? Description,
     Claimant Claimant,
     IReadOnlyList<ClaimFile> Files,
-    DateTimeOffset ReceivedAt);
+    DateTimeOffset ReceivedAt)
+{
+    // Every stored document says what it is (spec 03, I.12). Written to Cosmos, ignored when read.
+    public string Type => "claim";
+}
 
 public record Claimant(
     string Name,
@@ -26,4 +30,4 @@ public record ClaimFile(
     string ContentType,
     long SizeBytes,
     string Sha256,
-    string BlobPath);         // claims/{claimId}/{fileId}
+    string BlobPath);         // claims/{claimId}/{fileId}.pdf

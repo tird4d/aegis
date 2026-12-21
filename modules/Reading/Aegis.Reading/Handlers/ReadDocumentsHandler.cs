@@ -50,8 +50,8 @@ public class ReadDocumentsHandler(
         var now = DateTimeOffset.UtcNow;
 
         var step = anyReadable
-            ? new ClaimStep("step", claimId, StepStatus.Completed, Reason: null, Attempts: 1, FinishedAt: now)
-            : new ClaimStep("step", claimId, StepStatus.NeedsAttention, "No file could be read.", Attempts: 1, FinishedAt: now);
+            ? new ClaimStep("step", claimId, message.CorrelationId, StepStatus.Completed, Reason: null, Attempts: 1, FinishedAt: now)
+            : new ClaimStep("step", claimId, message.CorrelationId, StepStatus.NeedsAttention, "No file could be read.", Attempts: 1, FinishedAt: now);
 
         await documents.SaveStepAsync(step);
     }

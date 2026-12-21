@@ -26,6 +26,7 @@ public class SubmitClaimHandlerTests
         var (claim, step) = claims.Saved[result.ClaimId!.Value];
         Assert.Single(claim.Files);
         Assert.Equal(StepStatus.Completed, step.Status);
+        Assert.Equal(claim.CorrelationId, step.CorrelationId); // the Dispatcher passes it on
         Assert.Single(files.SavedPaths);
     }
 

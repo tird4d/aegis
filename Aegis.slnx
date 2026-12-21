@@ -3,6 +3,11 @@
   <Folder Name="/modules/Contracts/">
     <Project Path="modules/Contracts/Aegis.Contracts/Aegis.Contracts.csproj" />
   </Folder>
+  <Folder Name="/modules/Dispatcher/">
+    <Project Path="modules/Dispatcher/Aegis.Dispatcher.Functions/Aegis.Dispatcher.Functions.csproj" />
+    <Project Path="modules/Dispatcher/Aegis.Dispatcher.Tests/Aegis.Dispatcher.Tests.csproj" />
+    <Project Path="modules/Dispatcher/Aegis.Dispatcher/Aegis.Dispatcher.csproj" />
+  </Folder>
   <Folder Name="/modules/Intake/">
     <Project Path="modules/Intake/Aegis.Intake.Client/Aegis.Intake.Client.csproj" />
     <Project Path="modules/Intake/Aegis.Intake.Functions/Aegis.Intake.Functions.csproj" />
