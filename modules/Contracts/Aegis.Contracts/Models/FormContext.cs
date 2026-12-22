@@ -1,8 +1,7 @@
-using Aegis.Contracts.Models;
+namespace Aegis.Contracts.Models;
 
-namespace Aegis.Privacy.Models;
-
-// The claim form without personal data, one per claim in "contexts" (id = "form", 3.11).
+// The claim form without personal data, one per claim in "contexts" (id = "form", 3.11). Owner: module 3.
+// Published in Contracts so module 4 can read it through IRedactedResults (D.9).
 // Only chosen fields; name, street, email and phone are not copied (3.8).
 public record FormContext(
     Guid ClaimId,

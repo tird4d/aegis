@@ -17,6 +17,7 @@ Connects the modules (Q.6). It reads the Cosmos **Change Feed** of every module 
 | `FromIntake` | `claims` (module 1) | `claim-received` | `ClaimReceived` |
 | `FromReading` | `documents` (module 2) | `claim-read` | `ClaimRead` |
 | `FromPrivacy` | `contexts` (module 3) | `claim-redacted` | `ClaimRedacted` |
+| `FromExtraction` | `extractions` (module 4) | `claim-extracted` | `ClaimExtracted` |
 
 Adding a module = adding one function here.
 

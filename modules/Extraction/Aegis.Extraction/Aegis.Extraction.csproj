@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Contracts\Aegis.Contracts\Aegis.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Prompts are part of the DLL (4.13): versioned by git, shipped with the code that uses them. -->
+    <EmbeddedResource Include="Prompts\*.md" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

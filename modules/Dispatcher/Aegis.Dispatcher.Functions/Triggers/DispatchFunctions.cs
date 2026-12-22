@@ -48,6 +48,18 @@ public class DispatchFunctions(DispatchHandler handler, ILogger<DispatchFunction
         Log(sent, "claim-redacted");
     }
 
+    // Module 4 · Extraction → module 5 · Agent
+    [Function("FromExtraction")]
+    [ExponentialBackoffRetry(-1, "00:00:05", "00:05:00")]
+    public async Task FromExtraction(
+        [CosmosDBTrigger("claimscopilot", "extractions", Connection = "Cosmos",
+            LeaseContainerName = "leases", LeaseContainerPrefix = "extraction-")] IReadOnlyList<StepChange> changes)
+    {
+        var sent = await handler.DispatchAsync(changes, "claim-extracted",
+            c => new ClaimExtracted(c.ClaimId, c.CorrelationId, Version: 1));
+        Log(sent, "claim-extracted");
+    }
+
     // One log line per message, inside a scope: ClaimId and CorrelationId become searchable fields (spec 03).
     private void Log(IReadOnlyList<StepChange> sent, string queue)
     {

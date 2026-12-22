@@ -12,6 +12,9 @@ Shared types that more than one module needs. **No logic, no Azure packages.** E
 | `Json/AegisJson.cs` | The one JSON format for all stored documents (camelCase, enums as text) | All modules |
 | `Readers/IClaimReader.cs` | The "window" of module 1: other modules read a claim only through it (D.9) | Module 1 · Intake |
 | `Readers/IReadResults.cs` | The window of module 2: files of a claim and their markdown (D.9) | Module 2 · Reading |
+| `Models/SafeFileRecord.cs`, `Models/FormContext.cs` | One redacted file and the form without personal data, as module 3 publishes them | Module 3 · Privacy |
+| `Readers/IRedactedResults.cs` | The window of module 3: safe files, safe text, form. Never the pii-vault (D.9, 3.12) | Module 3 · Privacy |
+| `Messages/ClaimRead.cs`, `Messages/ClaimRedacted.cs` | Queue messages `claim-read` (module 2 → 3) and `claim-redacted` (module 3 → 4) | Module 2, module 3 |
 
 **Folders = role:** `Models/` published shapes, `Messages/` queue messages, `Readers/` windows (D.9). Namespace follows the folder (`Aegis.Contracts.Models`, ...).
 

@@ -8,6 +8,11 @@
     <Project Path="modules/Dispatcher/Aegis.Dispatcher.Tests/Aegis.Dispatcher.Tests.csproj" />
     <Project Path="modules/Dispatcher/Aegis.Dispatcher/Aegis.Dispatcher.csproj" />
   </Folder>
+  <Folder Name="/modules/Extraction/">
+    <Project Path="modules/Extraction/Aegis.Extraction.Functions/Aegis.Extraction.Functions.csproj" />
+    <Project Path="modules/Extraction/Aegis.Extraction.Tests/Aegis.Extraction.Tests.csproj" />
+    <Project Path="modules/Extraction/Aegis.Extraction/Aegis.Extraction.csproj" />
+  </Folder>
   <Folder Name="/modules/Intake/">
     <Project Path="modules/Intake/Aegis.Intake.Client/Aegis.Intake.Client.csproj" />
     <Project Path="modules/Intake/Aegis.Intake.Functions/Aegis.Intake.Functions.csproj" />
@@ -15,6 +20,7 @@
     <Project Path="modules/Intake/Aegis.Intake/Aegis.Intake.csproj" />
   </Folder>
   <Folder Name="/modules/Privacy/">
+    <Project Path="modules/Privacy/Aegis.Privacy.Client/Aegis.Privacy.Client.csproj" />
     <Project Path="modules/Privacy/Aegis.Privacy.Functions/Aegis.Privacy.Functions.csproj" />
     <Project Path="modules/Privacy/Aegis.Privacy.Tests/Aegis.Privacy.Tests.csproj" />
     <Project Path="modules/Privacy/Aegis.Privacy/Aegis.Privacy.csproj" />

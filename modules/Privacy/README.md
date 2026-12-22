@@ -9,12 +9,13 @@ Takes a `claim-read` message from the queue and replaces all personal data in th
 | `Aegis.Privacy` | **Logic**, pure C#: `RedactClaimHandler`, the detection and token rules, the ports | Contracts only | Privacy.Functions, Privacy.Tests |
 | `Aegis.Privacy.Functions` | **Host** (Azure Functions): queue trigger + adapters (Language PII, Blob, Cosmos) | Aegis.Privacy, Aegis.Intake.Client, Aegis.Reading.Client, Azure SDKs | nobody (it runs) |
 | `Aegis.Privacy.Tests` | xUnit tests with in-memory fakes, no Azure | Aegis.Privacy | `dotnet test` |
+| `Aegis.Privacy.Client` | **Window** of module 3 (D.9): `AddRedactedResults(...)` registers `IRedactedResults` (safe files, safe text, form). It has no way to read `pii-vault` | Contracts, Cosmos, Blobs | Module 4 · Extraction |
 
 ## Folders
 
 | Folder | Files |
 |---|---|
-| `Models/` | `PiiEntity` (one finding: type, position, source), `SafeFileRecord`, `FormContext`, `PiiVault` |
+| `Models/` | `PiiEntity` (one finding: type, position, source), `PiiVault`. The published shapes `SafeFileRecord` and `FormContext` live in Contracts |
 | `Rules/` | the three layers and what comes after them, in this order: |
 | | `KnownEntities` (layer 1: values from the claim form), `RegexDetector` (layer 2: email, phone, IBAN, tax id; company names to keep) |
 | | `EntityMerger` (3.5: company names kept, biggest wins), `Tokenizer` (3.7: same person → same token), `LeakGuard` (3.9: fail closed), `Chunker` (3.4: ≤ 5,000 characters for Language) |
