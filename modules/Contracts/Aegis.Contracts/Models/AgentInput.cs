@@ -1,6 +1,5 @@
-using Aegis.Contracts.Models;
 
-namespace Aegis.Agent.Models;
+namespace Aegis.Contracts.Models;
 
 // The only claim data the model gets (3.14): chosen fields from ClaimFacts, never a whole document.
 // Not here: the policy number (tools find the policy, 3.15), file names (never tokenized), quotes.

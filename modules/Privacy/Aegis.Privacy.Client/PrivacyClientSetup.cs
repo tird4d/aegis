@@ -26,4 +26,17 @@ public static class PrivacyClientSetup
 
         return services.AddSingleton<IRedactedResults>(new CosmosBlobRedactedResults(contexts, blobs));
     }
+
+    // The vault window: only module 7 calls this (7.3). Separate method, so no other host gets it by accident.
+    public static IServiceCollection AddPiiVaultReader(
+        this IServiceCollection services, string cosmosEndpoint, TokenCredential credential)
+    {
+        var cosmos = new CosmosClient(cosmosEndpoint, credential, new CosmosClientOptions
+        {
+            UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
+        });
+
+        var vault = cosmos.GetContainer("claimscopilot", "pii-vault");
+        return services.AddSingleton<IPiiVaultReader>(new CosmosPiiVaultReader(vault));
+    }
 }

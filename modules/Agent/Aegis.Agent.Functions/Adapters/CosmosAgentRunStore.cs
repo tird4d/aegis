@@ -1,5 +1,4 @@
 using System.Net;
-using Aegis.Agent.Models;
 using Aegis.Agent.Ports;
 using Aegis.Contracts.Models;
 using Microsoft.Azure.Cosmos;

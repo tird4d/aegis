@@ -1,0 +1,17 @@
+@inherits ReviewPanel
+
+@{ var run = Review.Run; }
+<p class="big"><Badge Text="@run.Recommendation.ToString()" /></p>
+
+@if (run.GuardrailViolations.Count > 0)
+{
+    <div class="alert">
+        The model said <strong>@run.ModelRecommendation</strong>, but the tools disagree:
+        @foreach (var v in run.GuardrailViolations) { <span class="chip warn">@v</span> }
+        The guardrail changed it to <strong>@run.Recommendation</strong>.
+    </div>
+}
+
+<p>@run.Summary</p>
+<p>@foreach (var reason in run.Reasons) { <span class="chip">@reason</span> }</p>
+<p class="muted small">@run.Model · @run.PromptVersion · @run.InputTokens + @run.OutputTokens tokens · @run.RanAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>

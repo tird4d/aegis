@@ -1,4 +1,4 @@
-namespace Aegis.Tools.Models;
+namespace Aegis.Contracts.Models;
 
 // What every tool returns (6.6): a verdict, reason codes, and the data the verdict is based on.
 // The model reads it to explain; the guardrail checks the verdict; the human sees all of it.

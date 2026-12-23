@@ -1,0 +1,25 @@
+@inherits ReviewPanel
+@using System.Text.Json
+
+<p class="muted small">The tools the agent called, in order. Deterministic C# rules (module 6): the model only chose and explained them.</p>
+<table class="small">
+    <thead><tr><th>#</th><th>Tool</th><th>Verdict</th><th>Reasons</th><th>Inputs</th></tr></thead>
+    <tbody>
+        @foreach (var (call, n) in Review.Run.ToolCalls.Select((c, i) => (c, i + 1)))
+        {
+            <tr>
+                <td>@n</td>
+                <td>@call.Tool</td>
+                <td><Badge Text="@call.Result.Verdict" /></td>
+                <td>@foreach (var reason in call.Result.Reasons) { <span class="chip">@reason</span> }</td>
+                <td><pre>@Format(call.Result.Inputs)</pre></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private static string Format(IReadOnlyDictionary<string, object?> inputs) => JsonSerializer.Serialize(inputs, Pretty);
+}

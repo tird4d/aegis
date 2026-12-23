@@ -1,4 +1,3 @@
-using Aegis.Agent.Models;
 using Aegis.Agent.Ports;
 using Aegis.Contracts.Models;
 using Aegis.Contracts.Readers;

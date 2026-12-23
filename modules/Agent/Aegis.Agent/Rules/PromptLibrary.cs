@@ -1,7 +1,7 @@
+using Aegis.Contracts.Models;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Aegis.Agent.Models;
 using Aegis.Agent.Ports;
 using Aegis.Contracts.Json;
 

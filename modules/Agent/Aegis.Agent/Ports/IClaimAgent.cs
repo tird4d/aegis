@@ -1,4 +1,4 @@
-using Aegis.Agent.Models;
+using Aegis.Contracts.Models;
 
 namespace Aegis.Agent.Ports;
 

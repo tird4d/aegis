@@ -1,4 +1,4 @@
-using Aegis.Agent.Models;
+using Aegis.Contracts.Models;
 using Aegis.Tools.Models;
 using Aegis.Tools.Tools;
 

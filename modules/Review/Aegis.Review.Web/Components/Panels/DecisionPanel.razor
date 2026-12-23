@@ -1,0 +1,78 @@
+@inherits ReviewPanel
+@inject ReviewQueries Queries
+@inject DecideClaimHandler Decide
+
+@if (Review.Decision is { } decided)
+{
+    <p class="big"><Badge Text="@decided.Decision.ToString()" />
+        <span class="muted">by @decided.DecidedBy, @decided.DecidedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+            · @(decided.FollowedAgent ? "followed the agent" : "did not follow the agent")</span></p>
+    @if (decided.Note is not null) { <p>Note: @decided.Note</p> }
+    <h3>Letter to the customer</h3>
+    <pre class="letter">@preview</pre>
+}
+else
+{
+    <div class="decision">
+        <div>
+            <h3>Letter draft (with tokens, as stored)</h3>
+            <textarea rows="10" @bind="letter" @bind:event="oninput"></textarea>
+            <button class="secondary" @onclick="PreviewAsync">Preview with real names</button>
+        </div>
+        <div>
+            <h3>Preview (as the customer reads it)</h3>
+            <pre class="letter">@preview</pre>
+            @if (unresolved.Count > 0)
+            {
+                <p class="alert">Unknown tokens: @string.Join(", ", unresolved)</p>
+            }
+        </div>
+    </div>
+
+    <h3>Your decision</h3>
+    <div class="actions">
+        @foreach (var option in Enum.GetValues<HumanDecision>())
+        {
+            <label class="option"><input type="radio" name="decision" checked="@(choice == option)" @onchange="() => choice = option" /> @option</label>
+        }
+    </div>
+    <label class="wide">Note (required if you do not follow the agent)
+        <textarea rows="2" @bind="note"></textarea>
+    </label>
+    @if (errors.Count > 0)
+    {
+        <ul class="errors">@foreach (var e in errors) { <li>@e</li> }</ul>
+    }
+    <button @onclick="SaveAsync" disabled="@(choice is null)">Save final decision</button>
+}
+
+@code {
+    private string letter = "";
+    private string preview = "";
+    private IReadOnlyList<string> unresolved = [];
+    private HumanDecision? choice;
+    private string? note;
+    private IReadOnlyList<string> errors = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        letter = Review.Decision?.Letter ?? Review.Run.LetterDraft;
+        await PreviewAsync();
+    }
+
+    // Real names only here, in C#, for the human (7.3). The stored letter keeps the tokens.
+    private async Task PreviewAsync()
+    {
+        preview = await Queries.RenderLetterAsync(Review, letter);
+        unresolved = LetterRenderer.UnresolvedTokens(preview);
+    }
+
+    private async Task SaveAsync()
+    {
+        // No login yet in the prototype; with Entra ID this becomes the signed-in user (spec 07).
+        var result = await Decide.HandleAsync(new DecideClaim(Review.ClaimId, choice!.Value, note, letter, "claims-handler"));
+        errors = result.Errors;
+        if (result.IsSaved)
+            await Changed.InvokeAsync();
+    }
+}

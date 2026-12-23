@@ -1,3 +1,4 @@
+using Aegis.Contracts.Models;
 using Aegis.Tools.Models;
 
 namespace Aegis.Tools.Tools;

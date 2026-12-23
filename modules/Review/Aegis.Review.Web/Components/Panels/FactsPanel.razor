@@ -1,0 +1,51 @@
+@inherits ReviewPanel
+
+@{ var input = Review.Run.Input; }
+<dl>
+    <dt>Peril</dt><dd>@input.Peril</dd>
+    <dt>Incident date</dt><dd>@(input.IncidentDate?.ToString("dd.MM.yyyy") ?? "–")</dd>
+    <dt>Postal code</dt><dd>@(input.PostalCode ?? "–")</dd>
+    <dt>Description</dt><dd>@(input.Description ?? "–")</dd>
+</dl>
+
+<h3>Documents</h3>
+@if (Review.Facts is { } facts)
+{
+    <table class="small">
+        <thead><tr><th>File</th><th>Type</th><th>Facts (value · quote)</th><th>Unverified</th></tr></thead>
+        <tbody>
+            @foreach (var doc in facts.Documents)
+            {
+                <tr>
+                    <td>@doc.FileName</td>
+                    <td>@doc.DocumentType</td>
+                    <td>
+                        @if (doc.Invoice is { } i)
+                        {
+                            <Fact Name="Vendor" Value="@i.Vendor?.Value" Quote="@i.Vendor?.Quote" />
+                            <Fact Name="Date" Value="@i.Date?.Value.ToString("dd.MM.yyyy")" Quote="@i.Date?.Quote" />
+                            <Fact Name="Total" Value="@i.Total?.Value.ToString("N2")" Quote="@i.Total?.Quote" />
+                            <Fact Name="Advance" Value="@i.AdvancePayments?.Value.ToString("N2")" Quote="@i.AdvancePayments?.Quote" />
+                        }
+                        @if (doc.Receipt is { } r)
+                        {
+                            <Fact Name="Item" Value="@r.Item?.Value" Quote="@r.Item?.Quote" />
+                            <Fact Name="Price" Value="@r.Price?.Value.ToString("N2")" Quote="@r.Price?.Quote" />
+                        }
+                        @if (doc.PoliceReport is { } p)
+                        {
+                            <Fact Name="Incident" Value="@p.IncidentDate?.Value.ToString("dd.MM.yyyy")" Quote="@p.IncidentDate?.Quote" />
+                        }
+                    </td>
+                    <td>@string.Join(", ", doc.Unverified)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p>Verified invoice total: <strong>@facts.InvoiceTotal.ToString("N2") €</strong>
+        @if (facts.EstimateTotal > 0) { <span> · estimates: @facts.EstimateTotal.ToString("N2") €</span> }</p>
+}
+else
+{
+    <p class="muted">No facts found.</p>
+}

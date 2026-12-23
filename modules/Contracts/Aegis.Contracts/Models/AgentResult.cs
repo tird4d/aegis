@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Aegis.Agent.Models;
+namespace Aegis.Contracts.Models;
 
 // The three possible recommendations (5.1). The agent recommends; only a human decides (5.2).
 public enum Recommendation

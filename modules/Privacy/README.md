@@ -9,7 +9,9 @@ Takes a `claim-read` message from the queue and replaces all personal data in th
 | `Aegis.Privacy` | **Logic**, pure C#: `RedactClaimHandler`, the detection and token rules, the ports | Contracts only | Privacy.Functions, Privacy.Tests |
 | `Aegis.Privacy.Functions` | **Host** (Azure Functions): queue trigger + adapters (Language PII, Blob, Cosmos) | Aegis.Privacy, Aegis.Intake.Client, Aegis.Reading.Client, Azure SDKs | nobody (it runs) |
 | `Aegis.Privacy.Tests` | xUnit tests with in-memory fakes, no Azure | Aegis.Privacy | `dotnet test` |
-| `Aegis.Privacy.Client` | **Window** of module 3 (D.9): `AddRedactedResults(...)` registers `IRedactedResults` (safe files, safe text, form). It has no way to read `pii-vault` | Contracts, Cosmos, Blobs | Module 4 · Extraction |
+| `Aegis.Privacy.Client` | **Window** of module 3 (D.9): `AddRedactedResults(...)` registers `IRedactedResults` (safe files, safe text, form). It has no way to read `pii-vault` | Contracts, Cosmos, Blobs | Modules 4, 5 |
+
+`AddPiiVaultReader(...)` in the same project registers the **separate** window `IPiiVaultReader` (token → real value). Only module 7 calls it, to render the letter for a human (7.3).
 
 ## Folders
 

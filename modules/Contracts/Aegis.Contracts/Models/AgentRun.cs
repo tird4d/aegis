@@ -1,7 +1,5 @@
-using Aegis.Contracts.Models;
-using Aegis.Tools.Models;
 
-namespace Aegis.Agent.Models;
+namespace Aegis.Contracts.Models;
 
 // One tool call during the run: which tool, and what it answered (5.4: every call is recorded).
 public record ToolCall(string Tool, ToolResult Result);

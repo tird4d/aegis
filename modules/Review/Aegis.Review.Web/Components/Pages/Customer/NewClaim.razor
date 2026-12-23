@@ -1,0 +1,85 @@
+@page "/claim"
+@inject IntakeApi Intake
+
+<PageTitle>Schaden melden</PageTitle>
+
+<h1>Schaden melden</h1>
+
+@if (result?.ClaimId is { } claimId)
+{
+    <div class="card ok">
+        <h2>Vielen Dank!</h2>
+        <p>Ihre Schadenmeldung ist eingegangen. Aktenzeichen: <code>@claimId</code></p>
+        <p class="muted">The pipeline runs now: reading → privacy → extraction → agent. The claim appears in
+            <a href="review/@claimId">Sachbearbeitung</a> when the agent is done.</p>
+        <button class="secondary" @onclick="Reset">Weitere Meldung</button>
+    </div>
+}
+else
+{
+    <EditForm Model="form" OnValidSubmit="SubmitAsync" class="card form">
+        <fieldset>
+            <legend>Versicherung</legend>
+            <label>Versicherungsnummer <InputText @bind-Value="form.PolicyNumber" required placeholder="POL-1001" /></label>
+            <label>Schadenart
+                <InputSelect @bind-Value="form.Peril">
+                    <option value="Water">Leitungswasser</option>
+                    <option value="Fire">Feuer</option>
+                    <option value="Theft">Einbruchdiebstahl</option>
+                </InputSelect>
+            </label>
+            <label>Schadendatum <InputDate @bind-Value="form.IncidentDate" /></label>
+            <label class="wide">Beschreibung <InputTextArea @bind-Value="form.Description" rows="4" /></label>
+        </fieldset>
+        <fieldset>
+            <legend>Versicherungsnehmer</legend>
+            <label>Name <InputText @bind-Value="form.Name" required /></label>
+            <label>Straße <InputText @bind-Value="form.Street" /></label>
+            <label>PLZ <InputText @bind-Value="form.PostalCode" /></label>
+            <label>Ort <InputText @bind-Value="form.City" /></label>
+            <label>E-Mail <InputText @bind-Value="form.Email" type="email" /></label>
+            <label>Telefon <InputText @bind-Value="form.Phone" /></label>
+        </fieldset>
+        <fieldset>
+            <legend>Unterlagen</legend>
+            <label class="wide">Rechnungen, Fotos, Polizeibericht (PDF, JPG, PNG)
+                <InputFile OnChange="FilesChanged" multiple accept=".pdf,.jpg,.jpeg,.png" />
+            </label>
+            @foreach (var file in files)
+            {
+                <span class="chip">@file.Name (@(file.Size / 1024) KB)</span>
+            }
+        </fieldset>
+
+        @if (result is { Errors.Count: > 0 })
+        {
+            <ul class="errors">@foreach (var error in result.Errors) { <li>@error</li> }</ul>
+        }
+        <button type="submit" disabled="@sending">@(sending ? "Wird gesendet …" : "Schaden melden")</button>
+    </EditForm>
+}
+
+@code {
+    private ClaimForm form = new();
+    private List<IBrowserFile> files = [];
+    private SubmitResult? result;
+    private bool sending;
+
+    private void FilesChanged(InputFileChangeEventArgs e) => files = e.GetMultipleFiles(20).ToList();
+
+    private async Task SubmitAsync()
+    {
+        sending = true;
+        try
+        {
+            result = await Intake.SubmitAsync(form, files);
+        }
+        catch (Exception e)
+        {
+            result = new SubmitResult(null, [e.Message]);
+        }
+        sending = false;
+    }
+
+    private void Reset() => (form, files, result) = (new(), [], null);
+}

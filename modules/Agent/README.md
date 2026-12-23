@@ -9,6 +9,7 @@ The heart of the system: an LLM agent checks one claim with the tools of module 
 | `Aegis.Agent` | **Logic**, pure C#: models, prompt, guardrail, context loader, handler, ports `IClaimAgent` + `IAgentRunStore` | Contracts, Aegis.Tools (logic library, no Azure) | Agent.Functions, Agent.Tests |
 | `Aegis.Agent.Functions` | **Host** (Azure Functions): queue trigger `claim-extracted`, adapters: `MafClaimAgent` (Microsoft Agent Framework), `CosmosAgentRunStore`, `CosmosPolicySource` | Aegis.Agent, Intake/Reading/Privacy/Extraction `.Client` | Azure (port 7076 locally) |
 | `Aegis.Agent.Tests` | xUnit tests with a fake agent (no model, no Azure) | Aegis.Agent | `dotnet test` |
+| `Aegis.Agent.Client` | **Window** of module 5 (D.9): `AddAgentResults(...)` registers `IAgentResults` | Contracts, Cosmos | Module 7 · Review |
 
 ## Flow (one message)
 
@@ -23,7 +24,7 @@ The heart of the system: an LLM agent checks one claim with the tools of module 
 
 | Folder | Files |
 |---|---|
-| `Models/` | `AgentResult` + `Recommendation` (the model's answer), `AgentInput` (what the model sees), `AgentRun` + `ToolCall` (what is stored) |
+| `Models/` | empty: the shapes `AgentResult`, `AgentInput`, `AgentRun` live in Contracts, so module 7 can read them |
 | `Prompts/` | `agent.md`, embedded, version = name + hash (4.13) |
 | `Rules/` | `PromptLibrary`, `Guardrail` + `IGuardrailRule` (new check = one class + one line), `ClaimContextLoader` |
 | `Ports/` | `IClaimAgent` (+ `AgentRequest`, `BoundTool`, `AgentOutcome`), `IAgentRunStore` |

@@ -1,0 +1,51 @@
+@page "/review/{ClaimId:guid}"
+@inject ReviewQueries Queries
+
+<PageTitle>Claim @ClaimId.ToString()[..8]</PageTitle>
+
+<p><a href="review">← Sachbearbeitung</a></p>
+
+@if (loading)
+{
+    <p>Loading …</p>
+}
+else if (review is null)
+{
+    <p>The agent has not finished this claim yet. Try again in a moment.</p>
+}
+else
+{
+    <h1>Claim <code>@ClaimId.ToString()[..8]</code> · @review.CustomerName</h1>
+
+    @* The page is a list of panels (ReviewPanels.All). A new section = one component + one line there. *@
+    <div class="panels">
+        @foreach (var panel in ReviewPanels.All)
+        {
+            <section class="card panel @panel.CssClass">
+                <h2>@panel.Title</h2>
+                <DynamicComponent Type="panel.Component"
+                                  Parameters="@(new Dictionary<string, object> { ["Review"] = review, ["Changed"] = reload })" />
+            </section>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public Guid ClaimId { get; set; }
+
+    private ClaimReview? review;
+    private bool loading = true;
+    private EventCallback reload;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        reload = EventCallback.Factory.Create(this, LoadAsync);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        review = await Queries.GetClaimAsync(ClaimId);
+        loading = false;
+    }
+}

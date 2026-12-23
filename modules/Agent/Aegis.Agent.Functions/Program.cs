@@ -1,3 +1,4 @@
+using Aegis.Contracts.Models;
 using System.ClientModel.Primitives;
 using Aegis.Contracts.Json;
 using Aegis.Agent.Functions.Adapters;

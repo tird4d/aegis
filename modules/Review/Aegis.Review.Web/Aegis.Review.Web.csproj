@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.65.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Aegis.Review\Aegis.Review.csproj" />
+    <ProjectReference Include="..\..\Agent\Aegis.Agent.Client\Aegis.Agent.Client.csproj" />
+    <ProjectReference Include="..\..\Extraction\Aegis.Extraction.Client\Aegis.Extraction.Client.csproj" />
+    <ProjectReference Include="..\..\Intake\Aegis.Intake.Client\Aegis.Intake.Client.csproj" />
+    <ProjectReference Include="..\..\Privacy\Aegis.Privacy.Client\Aegis.Privacy.Client.csproj" />
+  </ItemGroup>
+
+</Project>

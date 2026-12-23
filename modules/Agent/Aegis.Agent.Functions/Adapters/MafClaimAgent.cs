@@ -1,6 +1,6 @@
+using Aegis.Contracts.Models;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Aegis.Agent.Models;
 using Aegis.Agent.Ports;
 using Aegis.Agent.Rules;
 using Aegis.Contracts.Json;

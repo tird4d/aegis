@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Aegis.Agent.Models;
 using Aegis.Agent.Ports;
 using Aegis.Agent.Rules;
 using Aegis.Contracts.Json;

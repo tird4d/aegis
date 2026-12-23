@@ -1,5 +1,4 @@
 using Aegis.Agent.Handlers;
-using Aegis.Agent.Models;
 using Aegis.Agent.Rules;
 using Aegis.Contracts.Messages;
 using Aegis.Contracts.Models;

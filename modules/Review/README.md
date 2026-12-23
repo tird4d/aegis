@@ -1,0 +1,27 @@
+# Module 7 · Human review
+
+The web app for people: a **customer** reports a claim (`/claim`), a **claims handler** sees the agent's work and makes the final decision (`/review`). The only module that shows real names: the letter preview replaces tokens with values from the vault, in C#, never for an LLM (7.3). Spec: `aegis-docs/specs/07-review.md`.
+
+## Projects
+
+| Project | What it does | References | Used by |
+|---|---|---|---|
+| `Aegis.Review` | **Logic**, pure C#: decision model, `LetterRenderer`, `ReviewQueries` (read side), `DecideClaimHandler` (write side), port `IDecisionStore` | Contracts only | Review.Web, Review.Tests |
+| `Aegis.Review.Web` | **Host**: Blazor Server (ASP.NET Core). Pages, panels, adapters `CosmosDecisionStore` and `IntakeApi` (calls the HTTP door of module 1) | Aegis.Review, Intake/Privacy/Extraction/Agent `.Client` | browser, http://localhost:5080 |
+| `Aegis.Review.Tests` | xUnit tests with fakes | Aegis.Review | `dotnet test` |
+
+## Pages
+
+| Route | For | What |
+|---|---|---|
+| `/claim` | customer | form + file upload → `POST /api/claims` of module 1; the form stores nothing itself |
+| `/review` | claims handler | work queue: open first, agent recommendation, risk signals, guardrail flag |
+| `/review/{claimId}` | claims handler | panels: agent recommendation, claim facts (with quotes), tool results, decision + letter |
+
+**Extension point:** the detail page renders `ReviewPanels.All` (`Components/Panels/ReviewPanel.cs`). A new section (AI chat about the claim, similar claims, policy text) = one component inheriting `ReviewPanel` + one line in that list.
+
+## Data it owns
+
+- Cosmos container `decisions` (partition key `/claimId`): one `decision` (final decision, note, letter with tokens, followed the agent or not, who, when) and one `step` per claim
+
+It reads through the windows: `IAgentResults` (5), `IExtractionResults` (4), `IClaimReader` (1, customer name), `IPiiVaultReader` (3, only here).

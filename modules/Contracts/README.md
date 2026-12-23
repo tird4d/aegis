@@ -18,6 +18,9 @@ Shared types that more than one module needs. **No logic, no Azure packages.** E
 | `Models/DocumentType.cs`, `Fact.cs`, `DocumentFacts.cs`, `FileExtraction.cs`, `ClaimFacts.cs` | What module 4 extracted: per file and per claim (`ClaimFacts` + `FormFacts`). Moved here from module 4 so module 5 can read them (spec 06, T6.2) | Module 4 · Extraction |
 | `Readers/IExtractionResults.cs` | The window of module 4: `GetFactsAsync(claimId)` → `ClaimFacts` (D.9) | Module 4 · Extraction |
 | `Messages/ClaimExtracted.cs` | Queue message `claim-extracted` (module 4 → 5) | Module 4 |
+| `Models/AgentRun.cs`, `AgentResult.cs`, `AgentInput.cs`, `ToolResult.cs` | What the agent did for one claim: recommendation, tool calls with results, guardrail, letter draft. Moved here so module 7 can read it (spec 07) | Module 5 · Agent (ToolResult: module 6) |
+| `Readers/IAgentResults.cs` | The window of module 5: one run, or the newest runs (work queue) | Module 5 · Agent |
+| `Readers/IPiiVaultReader.cs` | A **separate** window of module 3: token → real value. Only module 7 registers it (7.3) | Module 3 · Privacy |
 
 **Folders = role:** `Models/` published shapes, `Messages/` queue messages, `Readers/` windows (D.9). Namespace follows the folder (`Aegis.Contracts.Models`, ...).
 

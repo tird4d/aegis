@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/modules/" />
   <Folder Name="/modules/Agent/">
+    <Project Path="modules/Agent/Aegis.Agent.Client/Aegis.Agent.Client.csproj" />
     <Project Path="modules/Agent/Aegis.Agent.Functions/Aegis.Agent.Functions.csproj" />
     <Project Path="modules/Agent/Aegis.Agent.Tests/Aegis.Agent.Tests.csproj" />
     <Project Path="modules/Agent/Aegis.Agent/Aegis.Agent.csproj" />
@@ -36,6 +37,11 @@
     <Project Path="modules/Reading/Aegis.Reading.Functions/Aegis.Reading.Functions.csproj" />
     <Project Path="modules/Reading/Aegis.Reading.Tests/Aegis.Reading.Tests.csproj" />
     <Project Path="modules/Reading/Aegis.Reading/Aegis.Reading.csproj" />
+  </Folder>
+  <Folder Name="/modules/Review/">
+    <Project Path="modules/Review/Aegis.Review.Tests/Aegis.Review.Tests.csproj" />
+    <Project Path="modules/Review/Aegis.Review.Web/Aegis.Review.Web.csproj" />
+    <Project Path="modules/Review/Aegis.Review/Aegis.Review.csproj" />
   </Folder>
   <Folder Name="/modules/Tools/">
     <Project Path="modules/Tools/Aegis.Tools.Tests/Aegis.Tools.Tests.csproj" />
