@@ -1,0 +1,51 @@
+[
+  {
+    "policyNumber": "POL-1001",
+    "validFrom": "2026-01-01",
+    "validTo": "2026-12-31",
+    "coveredPerils": ["Water", "Fire"],
+    "deductible": 500,
+    "sumInsured": 50000,
+    "clauses": [
+      { "id": "§3", "title": "Leitungswasser", "peril": "Water",
+        "text": "Versichert sind Schäden durch Wasser, das bestimmungswidrig aus Rohren der Wasserversorgung austritt." },
+      { "id": "§4", "title": "Brand", "peril": "Fire",
+        "text": "Versichert sind Schäden durch Brand, Blitzschlag und Explosion." },
+      { "id": "§9", "title": "Selbstbeteiligung", "peril": null,
+        "text": "Je Schadenfall trägt der Versicherungsnehmer 500 Euro selbst." }
+    ]
+  },
+  {
+    "policyNumber": "POL-1002",
+    "validFrom": "2026-01-01",
+    "validTo": "2026-12-31",
+    "coveredPerils": ["Theft"],
+    "deductible": 250,
+    "sumInsured": 20000,
+    "clauses": [
+      { "id": "§5", "title": "Einbruchdiebstahl", "peril": "Theft",
+        "text": "Versichert ist der Verlust von Sachen durch Einbruchdiebstahl, wenn eine polizeiliche Anzeige erstattet wurde." }
+    ]
+  },
+  {
+    "policyNumber": "POL-1003",
+    "validFrom": "2026-11-20",
+    "validTo": "2027-11-19",
+    "coveredPerils": ["Water", "Fire", "Theft"],
+    "deductible": 300,
+    "sumInsured": 80000,
+    "clauses": [
+      { "id": "§3", "title": "Leitungswasser", "peril": "Water",
+        "text": "Versichert sind Schäden durch Wasser, das bestimmungswidrig aus Rohren der Wasserversorgung austritt." }
+    ]
+  },
+  {
+    "policyNumber": "POL-1004",
+    "validFrom": "2024-01-01",
+    "validTo": "2025-12-31",
+    "coveredPerils": ["Water"],
+    "deductible": 500,
+    "sumInsured": 30000,
+    "clauses": []
+  }
+]

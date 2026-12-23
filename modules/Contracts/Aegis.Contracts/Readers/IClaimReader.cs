@@ -8,4 +8,8 @@ public interface IClaimReader
 {
     // Null if there is no claim with this id.
     Task<Claim?> GetAsync(Guid claimId);
+
+    // How many OTHER claims contain a file with this SHA-256 (risk signal "same file in another claim", 6.5).
+    // Only a number: the caller learns nothing about the other claims.
+    Task<int> CountOtherClaimsWithFileAsync(string sha256, Guid claimId);
 }

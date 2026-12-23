@@ -10,11 +10,14 @@ Shared types that more than one module needs. **No logic, no Azure packages.** E
 | `Models/DocumentRecord.cs`, `Models/ReadOutcome.cs` | One read file as module 2 publishes it (outcome Ok, NoText, LowQuality, Unreadable) | Module 2 · Reading |
 | `Messages/ClaimReceived.cs` | Queue message `claim-received`: only IDs, no data (Q.4) | Module 1 · Intake |
 | `Json/AegisJson.cs` | The one JSON format for all stored documents (camelCase, enums as text) | All modules |
-| `Readers/IClaimReader.cs` | The "window" of module 1: other modules read a claim only through it (D.9) | Module 1 · Intake |
+| `Readers/IClaimReader.cs` | The "window" of module 1: other modules read a claim only through it (D.9). `CountOtherClaimsWithFileAsync` returns only a number (risk signal, 6.5) | Module 1 · Intake |
 | `Readers/IReadResults.cs` | The window of module 2: files of a claim and their markdown (D.9) | Module 2 · Reading |
 | `Models/SafeFileRecord.cs`, `Models/FormContext.cs` | One redacted file and the form without personal data, as module 3 publishes them | Module 3 · Privacy |
 | `Readers/IRedactedResults.cs` | The window of module 3: safe files, safe text, form. Never the pii-vault (D.9, 3.12) | Module 3 · Privacy |
 | `Messages/ClaimRead.cs`, `Messages/ClaimRedacted.cs` | Queue messages `claim-read` (module 2 → 3) and `claim-redacted` (module 3 → 4) | Module 2, module 3 |
+| `Models/DocumentType.cs`, `Fact.cs`, `DocumentFacts.cs`, `FileExtraction.cs`, `ClaimFacts.cs` | What module 4 extracted: per file and per claim (`ClaimFacts` + `FormFacts`). Moved here from module 4 so module 5 can read them (spec 06, T6.2) | Module 4 · Extraction |
+| `Readers/IExtractionResults.cs` | The window of module 4: `GetFactsAsync(claimId)` → `ClaimFacts` (D.9) | Module 4 · Extraction |
+| `Messages/ClaimExtracted.cs` | Queue message `claim-extracted` (module 4 → 5) | Module 4 |
 
 **Folders = role:** `Models/` published shapes, `Messages/` queue messages, `Readers/` windows (D.9). Namespace follows the folder (`Aegis.Contracts.Models`, ...).
 

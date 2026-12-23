@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Contracts\Aegis.Contracts\Aegis.Contracts.csproj" />
+    <!-- The one exception to "logic references only Contracts": the tools of module 6 are a library that
+         runs inside the agent's process (spec 06, decision A). Aegis.Tools itself has no Azure packages. -->
+    <ProjectReference Include="..\..\Tools\Aegis.Tools\Aegis.Tools.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Prompt as code (4.13), like module 4. -->
+    <EmbeddedResource Include="Prompts\*.md" />
+  </ItemGroup>
+
+</Project>

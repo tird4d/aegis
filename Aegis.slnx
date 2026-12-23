@@ -1,5 +1,10 @@
 <Solution>
   <Folder Name="/modules/" />
+  <Folder Name="/modules/Agent/">
+    <Project Path="modules/Agent/Aegis.Agent.Functions/Aegis.Agent.Functions.csproj" />
+    <Project Path="modules/Agent/Aegis.Agent.Tests/Aegis.Agent.Tests.csproj" />
+    <Project Path="modules/Agent/Aegis.Agent/Aegis.Agent.csproj" />
+  </Folder>
   <Folder Name="/modules/Contracts/">
     <Project Path="modules/Contracts/Aegis.Contracts/Aegis.Contracts.csproj" />
   </Folder>
@@ -9,6 +14,7 @@
     <Project Path="modules/Dispatcher/Aegis.Dispatcher/Aegis.Dispatcher.csproj" />
   </Folder>
   <Folder Name="/modules/Extraction/">
+    <Project Path="modules/Extraction/Aegis.Extraction.Client/Aegis.Extraction.Client.csproj" />
     <Project Path="modules/Extraction/Aegis.Extraction.Functions/Aegis.Extraction.Functions.csproj" />
     <Project Path="modules/Extraction/Aegis.Extraction.Tests/Aegis.Extraction.Tests.csproj" />
     <Project Path="modules/Extraction/Aegis.Extraction/Aegis.Extraction.csproj" />
@@ -30,5 +36,12 @@
     <Project Path="modules/Reading/Aegis.Reading.Functions/Aegis.Reading.Functions.csproj" />
     <Project Path="modules/Reading/Aegis.Reading.Tests/Aegis.Reading.Tests.csproj" />
     <Project Path="modules/Reading/Aegis.Reading/Aegis.Reading.csproj" />
+  </Folder>
+  <Folder Name="/modules/Tools/">
+    <Project Path="modules/Tools/Aegis.Tools.Tests/Aegis.Tools.Tests.csproj" />
+    <Project Path="modules/Tools/Aegis.Tools/Aegis.Tools.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Aegis.Seed/Aegis.Seed.csproj" />
   </Folder>
 </Solution>

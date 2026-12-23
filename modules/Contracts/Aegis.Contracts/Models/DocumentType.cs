@@ -1,4 +1,4 @@
-namespace Aegis.Extraction.Models;
+namespace Aegis.Contracts.Models;
 
 // Closed list of document types (4.4). With a strict schema the model can only answer one of these.
 public enum DocumentType

@@ -1,3 +1,4 @@
+using Aegis.Contracts.Models;
 using System.Text.Json;
 using Aegis.Contracts.Json;
 using Aegis.Extraction.Models;

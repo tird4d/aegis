@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Small console program: writes the fictional policies of testdata/policies.json into Cosmos (spec 06, decision D).
+       Run from the repo root: "dotnet run" with project tools/Aegis.Seed (needs az login) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.65.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\modules\Tools\Aegis.Tools\Aegis.Tools.csproj" />
+  </ItemGroup>
+
+</Project>

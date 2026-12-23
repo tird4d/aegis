@@ -1,4 +1,4 @@
-namespace Aegis.Extraction.Models;
+namespace Aegis.Contracts.Models;
 
 // One extracted value with its evidence (4.9): the exact words in the document it comes from.
 // The whole Fact is null when the document does not contain the value (4.1: no guessing).

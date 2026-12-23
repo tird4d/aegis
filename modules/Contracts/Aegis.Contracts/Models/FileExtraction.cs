@@ -1,4 +1,4 @@
-namespace Aegis.Extraction.Models;
+namespace Aegis.Contracts.Models;
 
 // One document per file in the Cosmos container "extractions" (4.14). Owner: module 4.
 // Only one of Invoice / Receipt / PoliceReport is set, depending on DocumentType; Photo, Other and

@@ -9,10 +9,10 @@ Receives a claim (form fields + files) with one HTTP request, stores the files i
 | `Aegis.Intake` | **Logic**, pure C#: file rules (`FileValidator`), `FileId`, `ClaimIds`, the ports `IFileStore` / `IClaimStore`, and `SubmitClaimHandler` | Contracts only | Intake.Functions, Intake.Tests |
 | `Aegis.Intake.Functions` | **Host** (Azure Functions): the HTTP door `POST /api/claims`, the adapters `BlobFileStore` / `CosmosClaimStore`, wiring in `Program.cs` | Aegis.Intake + Azure SDKs | nobody (it runs) |
 | `Aegis.Intake.Tests` | xUnit tests for the logic, with in-memory fakes, no Azure | Aegis.Intake | `dotnet test` |
-| `Aegis.Intake.Client` | **The window (D.9)** for other modules: `AddClaimReader(...)` registers an `IClaimReader` that reads claims from Cosmos. Everything else in it is `internal` | Contracts + Cosmos SDK | hosts of modules 2, 3, 7 |
+| `Aegis.Intake.Client` | **The window (D.9)** for other modules: `AddClaimReader(...)` registers an `IClaimReader` that reads claims from Cosmos. Everything else in it is `internal` | Contracts + Cosmos SDK | hosts of modules 2, 3, 5, 7 |
 
 ```
-            other modules (2, 3, 7)
+            other modules (2, 3, 5, 7)
                     │ IClaimReader (Contracts)
                     ▼
   HTTP ──► Intake.Functions ──► Intake (logic) ──► ports ──► adapters ──► Blob, Cosmos "claims"
@@ -32,6 +32,8 @@ Receives a claim (form fields + files) with one HTTP request, stores the files i
 | `Functions/Adapters/` | implementations of the ports with Azure SDKs |
 
 The namespace follows the folder, e.g. `Aegis.Intake.Ports`.
+
+`IClaimReader.CountOtherClaimsWithFileAsync` (for module 5) is a cross-partition query over `claims` that returns only a number: the agent learns that the same file exists in other claims, nothing about them.
 
 ## Data it owns
 

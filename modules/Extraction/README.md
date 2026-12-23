@@ -9,13 +9,13 @@ Takes a `claim-redacted` message from the queue. For every safe file an LLM firs
 | `Aegis.Extraction` | **Logic**, pure C#: models, prompts, rules, `ExtractFactsHandler`, the ports | Contracts only | Extraction.Functions, Extraction.Tests |
 | `Aegis.Extraction.Functions` | **Host** (Azure Functions): queue trigger + adapters (`ChatLlmClient` = IChatClient + Azure OpenAI, Cosmos) | Aegis.Extraction, Aegis.Privacy.Client, Aegis.Reading.Client, Microsoft.Extensions.AI, Azure SDKs | nobody (it runs) |
 | `Aegis.Extraction.Tests` | xUnit tests with a fake LLM (no tokens, no cost) | Aegis.Extraction | `dotnet test` |
+| `Aegis.Extraction.Client` | **Window** of module 4 (D.9): `AddExtractionResults(...)` registers `IExtractionResults` (point read of the `facts` document) | Contracts, Cosmos | Module 5 · Agent |
 
 ## Folders
 
 | Folder | Files |
 |---|---|
-| `Models/` | `DocumentType` (closed list, 4.4), `Fact<T>` (value + quote), `DocumentFacts` (what the LLM returns per type; `[Description]` goes into the schema), `FileExtraction` (one stored document per file) |
-| `Models/` (more) | `ClaimFacts` + `FormFacts`: everything about a claim in one document, the input of module 5 |
+| `Models/` | `Classification` (internal: answer of the classify call). The published shapes `DocumentType`, `Fact<T>`, `DocumentFacts`, `FileExtraction`, `ClaimFacts` + `FormFacts` live in Contracts (spec 06, T6.2) |
 | `Prompts/` | `classify.md`, `invoice.md` (also estimates), `receipt.md`, `police_report.md`: embedded in the DLL (4.13) |
 | `Rules/` | `PromptLibrary` (load prompt, version = name@sha256[..8], build the request with delimiters), `Grounding` (4.11: quote must be in the safe text), `FactsBuilder` (sums, no LLM) |
 | `Ports/` | `ILlmClient` + `LlmRequest` (the only input an LLM gets: instructions + safe text, 3.14) + `LlmResult<T>` (answer, model, tokens); `IExtractionStore` (Cosmos) |

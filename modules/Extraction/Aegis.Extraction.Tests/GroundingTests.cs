@@ -1,3 +1,4 @@
+using Aegis.Contracts.Models;
 using Aegis.Extraction.Models;
 using Aegis.Extraction.Rules;
 

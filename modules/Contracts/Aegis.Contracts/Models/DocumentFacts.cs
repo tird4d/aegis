@@ -1,13 +1,10 @@
 using System.ComponentModel;
 
-namespace Aegis.Extraction.Models;
+namespace Aegis.Contracts.Models;
 
 // What the LLM returns for each document type (4.9). The JSON schema for the model is built
 // from these records (4.10): one definition. [Description] text goes into the schema, so the exact
 // meaning of a field is written here, next to the field (lesson from the test call in T5.1).
-
-// Step 1: the type of one document.
-public record Classification(DocumentType DocumentType);
 
 // Step 2, per type. Invoice and estimate share one shape.
 public record InvoiceFacts(

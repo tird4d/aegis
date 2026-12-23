@@ -1,3 +1,4 @@
+using Aegis.Contracts.Models;
 using System.Text.RegularExpressions;
 using Aegis.Extraction.Models;
 

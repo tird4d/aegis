@@ -13,6 +13,9 @@ public class FakeClaimReader : IClaimReader
     public Dictionary<Guid, Claim> Claims { get; } = [];
 
     public Task<Claim?> GetAsync(Guid claimId) => Task.FromResult(Claims.GetValueOrDefault(claimId));
+
+    // Not used by this module's handler.
+    public Task<int> CountOtherClaimsWithFileAsync(string sha256, Guid claimId) => Task.FromResult(0);
 }
 
 public class FakeReadResults : IReadResults
