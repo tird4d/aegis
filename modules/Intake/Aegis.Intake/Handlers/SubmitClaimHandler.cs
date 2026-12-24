@@ -62,9 +62,15 @@ public class SubmitClaimHandler(IFileStore files, IClaimStore claims)
             ReceivedAt: now);
         var step = new ClaimStep("step", claimId, claim.CorrelationId, StepStatus.Completed, Reason: null, Attempts: 1, FinishedAt: now);
 
-        await claims.CreateAsync(claim, step); // false = a parallel request was faster; same result for the caller
+        if (!await claims.CreateAsync(claim, step))
+        {
+            // 7a. A parallel request with the same key was faster (Conflict). Our claim was not saved,
+            //     so we answer with the stored one: same claimId AND same correlationId for every caller.
+            var winner = await claims.GetAsync(claimId);
+            return Accepted(claimId, winner!.CorrelationId); // it exists: Cosmos just told us so
+        }
 
-        // 7. Done.
+        // 7b. Done.
         return Accepted(claimId, claim.CorrelationId);
     }
 

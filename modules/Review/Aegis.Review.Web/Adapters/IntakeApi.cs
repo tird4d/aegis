@@ -6,6 +6,10 @@ namespace Aegis.Review.Web.Adapters;
 // What the customer fills in on /claim. Same fields as the Intake API (module 1).
 public class ClaimForm
 {
+    // One key per form, not per click: a retry after a timeout or an error sends the SAME key,
+    // so module 1 answers with the same claim (1.13). "Weitere Meldung" creates a new form, so a new key.
+    public string IdempotencyKey { get; } = Guid.NewGuid().ToString();
+
     public string PolicyNumber { get; set; } = "";
     public string Name { get; set; } = "";
     public string? Street { get; set; }
@@ -48,9 +52,8 @@ public class IntakeApi(HttpClient http)
         foreach (var file in files)
             content.Add(new StreamContent(file.OpenReadStream(MaxFileBytes)), "files", file.Name);
 
-        // A new key per submit: a double click inside one submit is still one claim (1.x idempotency).
         using var request = new HttpRequestMessage(HttpMethod.Post, "claims") { Content = content };
-        request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
+        request.Headers.Add("Idempotency-Key", form.IdempotencyKey);
         var response = await http.SendAsync(request);
 
         if (response.IsSuccessStatusCode)

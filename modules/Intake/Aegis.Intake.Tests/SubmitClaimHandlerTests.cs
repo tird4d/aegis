@@ -42,6 +42,20 @@ public class SubmitClaimHandlerTests
     }
 
     [Fact]
+    public async Task Parallel_request_that_loses_gets_the_stored_correlation_id()
+    {
+        var first = await handler.HandleAsync(Request("key-1", Upload("rechnung.pdf", "%PDF-1.7 invoice 1200 EUR")));
+
+        // The second request passes step 4 (it sees no claim yet), then loses at the commit point.
+        claims.MissNextGet = true;
+        var second = await handler.HandleAsync(Request("key-1", Upload("rechnung.pdf", "%PDF-1.7 invoice 1200 EUR")));
+
+        Assert.Equal(first.ClaimId, second.ClaimId);
+        Assert.Equal(first.CorrelationId, second.CorrelationId); // not a new, never-saved one
+        Assert.Single(claims.Saved);
+    }
+
+    [Fact]
     public async Task Missing_idempotency_key_is_rejected()
     {
         var result = await handler.HandleAsync(Request(null, Upload("rechnung.pdf", "%PDF-1.7 invoice")));

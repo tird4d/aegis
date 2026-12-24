@@ -22,8 +22,18 @@ public class FakeClaimStore : IClaimStore
 {
     public Dictionary<Guid, (Claim Claim, ClaimStep Step)> Saved { get; } = [];
 
-    public Task<Claim?> GetAsync(Guid claimId) =>
-        Task.FromResult<Claim?>(Saved.TryGetValue(claimId, out var entry) ? entry.Claim : null);
+    // Simulates a race: the next GetAsync sees nothing, as if the other request had not committed yet.
+    public bool MissNextGet { get; set; }
+
+    public Task<Claim?> GetAsync(Guid claimId)
+    {
+        if (MissNextGet)
+        {
+            MissNextGet = false;
+            return Task.FromResult<Claim?>(null);
+        }
+        return Task.FromResult<Claim?>(Saved.TryGetValue(claimId, out var entry) ? entry.Claim : null);
+    }
 
     public Task<bool> CreateAsync(Claim claim, ClaimStep step) =>
         Task.FromResult(Saved.TryAdd(claim.ClaimId, (claim, step)));
