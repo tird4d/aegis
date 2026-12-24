@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using Aegis.Contracts.Messages;
+using Aegis.Contracts.Tracing;
 using Aegis.Contracts.Models;
 using Aegis.Dispatcher.Handlers;
 using Aegis.Dispatcher.Models;
@@ -59,6 +61,28 @@ public class DispatchHandlerTests
 
         Assert.Equal(2, sent.Count);
         Assert.Equal(2, queues.Sent.Count);
+    }
+
+    [Fact]
+    public async Task Message_continues_the_trace_of_the_step()
+    {
+        // Spans are only created when someone listens (in the hosts: OpenTelemetry). Here: a test listener.
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == ClaimTrace.SourceName,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        const string traceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+        var step = Change("step", "step", StepStatus.Completed) with { TraceParent = $"00-{traceId}-00f067aa0ba902b7-01" };
+
+        await handler.DispatchAsync([step], "claim-received", ToClaimReceived);
+
+        var message = (ClaimReceived)Assert.Single(queues.Sent).Message;
+        Assert.NotNull(message.TraceParent);
+        Assert.Contains(traceId, message.TraceParent);                          // same trace ...
+        Assert.DoesNotContain("00f067aa0ba902b7", message.TraceParent);         // ... but a new span: the Dispatcher's
     }
 
     // ---------- helpers ----------

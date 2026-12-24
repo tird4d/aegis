@@ -1,3 +1,5 @@
+using Aegis.Contracts.Tracing;
+
 namespace Aegis.Contracts.Models;
 
 public enum StepStatus { Completed, NeedsAttention }
@@ -15,4 +17,8 @@ public record ClaimStep(
 {
     // Every stored document says what it is (spec 03, I.12).
     public string Type => "step";
+
+    // The trace this step was written in (I.14). Filled by itself when the step is created;
+    // the Dispatcher continues it, so the next module joins the same trace.
+    public string? TraceParent { get; init; } = ClaimTrace.Current;
 } 

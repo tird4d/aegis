@@ -1,4 +1,5 @@
 using Aegis.Contracts.Models;
+using Aegis.Contracts.Tracing;
 using Aegis.Intake.Models;
 using Aegis.Intake.Ports;
 using Aegis.Intake.Rules;
@@ -52,7 +53,7 @@ public class SubmitClaimHandler(IFileStore files, IClaimStore claims)
         var claim = new Claim(
             Id: claimId,
             ClaimId: claimId,
-            CorrelationId: Guid.NewGuid(),
+            CorrelationId: ClaimTrace.NewCorrelationId(), // = the trace id, so data and telemetry share one id
             PolicyNumber: request.PolicyNumber,
             Peril: request.Peril,
             IncidentDate: request.IncidentDate,

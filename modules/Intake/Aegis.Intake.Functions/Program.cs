@@ -3,6 +3,7 @@ using Aegis.Intake.Functions.Adapters;
 using Aegis.Intake.Handlers;
 using Aegis.Intake.Ports;
 using Azure.Identity;
+using Azure.Monitor.OpenTelemetry.Exporter;
 using Azure.Storage.Blobs;
 using Microsoft.Azure.Cosmos;
 using Microsoft.Azure.Functions.Worker;
@@ -10,18 +11,28 @@ using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Azure.Functions.Worker.OpenTelemetry;
+using OpenTelemetry;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Trace;
 using Microsoft.Extensions.Logging;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
 builder.ConfigureFunctionsWebApplication();
 
-// Application Insights: logs of this worker go to the shared Application Insights (spec 03).
-builder.Services.AddApplicationInsightsTelemetryWorkerService().ConfigureFunctionsApplicationInsights();
-// By default only warnings go to Application Insights; we want our information logs too.
-builder.Logging.Services.Configure<LoggerFilterOptions>(options =>
-    options.Rules.Remove(options.Rules.First(r =>
-        r.ProviderName == "Microsoft.Extensions.Logging.ApplicationInsights.ApplicationInsightsLoggerProvider")));
+// Telemetry: OpenTelemetry (open standard), exported to the shared Application Insights (spec 03, I.16).
+// Azure SDK calls (Blob, Cosmos, queues, AI services) become "dependencies" with their duration.
+AppContext.SetSwitch("Azure.Experimental.EnableActivitySource", true);
+builder.Services.AddOpenTelemetry()
+    .UseFunctionsWorkerDefaults()                                     // one trace per function run
+    .WithTracing(tracing => tracing
+        .AddSource("Azure.*"))
+    .UseAzureMonitorExporter();                                       // reads APPLICATIONINSIGHTS_CONNECTION_STRING
+// Log scopes (ClaimId, CorrelationId) become fields of every log line inside the scope.
+builder.Services.Configure<OpenTelemetryLoggerOptions>(options => options.IncludeScopes = true);
+// ASP.NET Core writes several lines per request; only its warnings are interesting.
+builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 
 // One identity for all Azure calls, no keys (1.8).
 // Locally: your `az login`. On Azure: the Function App's managed identity.

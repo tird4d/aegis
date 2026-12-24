@@ -8,7 +8,11 @@ using Aegis.Review.Ports;
 using Aegis.Review.Web.Adapters;
 using Aegis.Review.Web.Components;
 using Azure.Identity;
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.Azure.Cosmos;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +22,20 @@ System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = new("de-DE");
 
 // Blazor Server: components run on the server, the browser gets HTML updates over SignalR.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+
+// Telemetry: OpenTelemetry → the shared Application Insights (spec 03, I.16), like the Functions hosts.
+// The connection string is not in the repo: locally from user secrets, on Azure from an app setting.
+// The distro also records incoming page requests and outgoing HTTP calls; the call to module 1 carries
+// the trace id, so form submit and Intake show up as ONE trace.
+if (builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"] is { Length: > 0 } appInsights)
+{
+    AppContext.SetSwitch("Azure.Experimental.EnableActivitySource", true); // Cosmos calls as dependencies
+    builder.Services.AddOpenTelemetry()
+        .ConfigureResource(resource => resource.AddService("aegis-review"))  // name in Application Insights
+        .WithTracing(tracing => tracing.AddSource("Azure.*"))
+        .UseAzureMonitor(options => options.ConnectionString = appInsights);
+    builder.Services.Configure<OpenTelemetryLoggerOptions>(options => options.IncludeScopes = true);
+}
 
 // One identity for all Azure calls, no keys (1.8).
 var credential = new DefaultAzureCredential();

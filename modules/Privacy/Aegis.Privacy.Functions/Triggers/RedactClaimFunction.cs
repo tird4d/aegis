@@ -1,3 +1,4 @@
+using Aegis.Contracts.Tracing;
 using Aegis.Contracts.Messages;
 using Aegis.Privacy.Handlers;
 using Microsoft.Azure.Functions.Worker;
@@ -13,6 +14,9 @@ public class RedactClaimFunction(RedactClaimHandler handler, ILogger<RedactClaim
     [Function("RedactClaim")]
     public async Task Run([QueueTrigger("claim-read", Connection = "ClaimQueue")] ClaimRead message)
     {
+        // Join the claim's trace (I.14): everything below, also the step we write at the end, is part of it.
+        using var trace = ClaimTrace.Continue(message.TraceParent, "RedactClaim");
+
         using var scope = logger.BeginScope(new Dictionary<string, object>
         {
             ["ClaimId"] = message.ClaimId,
