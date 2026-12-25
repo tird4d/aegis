@@ -12,6 +12,7 @@ A case is passed only if every try is right. Holdout cases were never used to im
 | 2 | 2026-12-25-182343 | Grounding compares the value with its quote | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 |
 | 3 | 2026-12-25-183210 | Agent prompt: payout 0 goes to an expert | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 |
 | 4 | 2026-12-25-183630 | Agent prompt: only NothingToPay goes to an expert | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 |
+| 5 | 2026-12-25-184208 | Agent prompt: NothingToPay goes to an expert, an Unknown payout without invoice does not | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 6 of 6 (100 %) | 8 of 8 (100 %) | 26 of 31 (83 %) | – | 0 of 8 | 0 of 8 |
 
 ## 1. Baseline
 
@@ -104,3 +105,28 @@ Prompt `agent@7868a0a6` → `agent@b3bdaeed`:
 | privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
 | privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
 | recommendation-02: Diebstahl ohne polizeiliche Anzeige | 0 of 3 | recommendation: RequestDocuments | ReferToExpert |
+
+## 5. Agent prompt: NothingToPay goes to an expert, an Unknown payout without invoice does not
+
+- **Why:** The summaries of the model showed the cause in recommendation-02: no invoice yet, so the payout cannot be calculated, so it asked for an expert
+- **Before and after:** 25 → 26 of 31 common cases
+- **Better:** recommendation-02
+- **Worse:** none
+- **Conclusion:** Kept. recommendation-07 and recommendation-02 are both right in 3 of 3 tries and no other case got worse: 26 of 31, baseline was 25. What helped was reading the explanation of the model, not guessing a third wording.
+- **Run:** 2026-12-25 18:42 UTC, commit `a5daea6`, model `gpt-5.4-mini`, 157883 tokens in, 19039 out
+- **Prompts:** `classify@a108dedb`, `invoice@b687b85d`, `receipt@f2c45614`, `police_report@87935853`, `agent@54a2b274`
+
+Prompt `agent@b3bdaeed` → `agent@54a2b274`:
+
+```diff
+-   - RequestDocuments: if documents are missing or need a better copy, and nothing else is wrong.
++   - RequestDocuments: if documents are missing or need a better copy, and nothing else is wrong. A payout that is Unknown because there is no invoice yet is normal here and no reason for ReferToExpert.
+```
+
+| Case | Right | Expected | Got |
+|---|---|---|---|
+| facts-08: Polizeibericht mit drei Daten | 0 of 3 | incidentDate: 2026-12-10 | (empty) |
+| ocr-03: Dunkles, schiefes und unscharfes Foto | 0 of 1 | words: all found | missing: 18.12.2026 |
+| privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
+| privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
+| privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
