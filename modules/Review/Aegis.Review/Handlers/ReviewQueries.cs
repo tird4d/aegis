@@ -23,7 +23,7 @@ public class ReviewQueries(
 
         return runs
             .Select(r => new QueueItem(r.ClaimId, r.Input.Peril, r.Recommendation,
-                r.ToolCalls.Where(c => c.Tool == "CheckRiskSignals").SelectMany(c => c.Result.Reasons).Distinct().ToList(),
+                ToolResults.Find(r, "CheckRiskSignals")?.Reasons ?? [],
                 r.GuardrailViolations.Count > 0, r.RanAt,
                 decided.TryGetValue(r.ClaimId, out var d) ? d : null))
             .OrderBy(i => i.Decision is not null)

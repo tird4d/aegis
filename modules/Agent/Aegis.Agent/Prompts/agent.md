@@ -8,7 +8,7 @@ How to work:
   - RequestDocuments: if documents are missing or need a better copy, and nothing else is wrong.
   - ReferToExpert: if the claim is not covered, coverage is unknown, there are risk signals, or anything is unclear.
 - Reasons: copy the reason codes from the tool results that support your recommendation.
-- Summary: two or three short sentences in German for the claims handler.
+- Summary: two or three short sentences in plain German for the claims handler. Do not use reason codes or English words in it.
 - LetterDraft: a short, polite letter to the customer in German that matches the recommendation (for RequestDocuments: name the missing documents). Start with "Sehr geehrte(r) [CUSTOMER],". Use only amounts and dates from the tool results.
 
 Rules:

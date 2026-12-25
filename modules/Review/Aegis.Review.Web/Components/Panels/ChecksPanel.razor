@@ -39,10 +39,10 @@
             <MudExpansionPanels Elevation="0" Class="mt-3">
                 <MudExpansionPanel Text="Technische Details" Dense="true">
                     <MudText Typo="Typo.body2" Class="mb-2 break">@run.Model, @run.PromptVersion, @(run.InputTokens + run.OutputTokens) Tokens, Trace @(Review.Claim?.CorrelationId.ToString("N") ?? "unbekannt")</MudText>
-                    @foreach (var call in run.ToolCalls)
+                    @foreach (var result in ToolResults.All(run))
                     {
-                        <MudText Typo="Typo.body2"><strong>@call.Tool</strong>: @call.Result.Verdict</MudText>
-                        <pre class="break" style="white-space:pre-wrap;font-size:.8rem">@JsonSerializer.Serialize(call.Result.Inputs, Json)</pre>
+                        <MudText Typo="Typo.body2"><strong>@result.Tool</strong>: @result.Verdict@(run.ToolCalls.Any(c => c.Tool == result.Tool) ? "" : " (nicht von der KI aufgerufen)")</MudText>
+                        <pre class="break" style="white-space:pre-wrap;font-size:.8rem">@JsonSerializer.Serialize(result.Inputs, Json)</pre>
                     }
                 </MudExpansionPanel>
             </MudExpansionPanels>

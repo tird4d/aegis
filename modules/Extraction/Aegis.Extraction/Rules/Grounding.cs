@@ -9,7 +9,9 @@ namespace Aegis.Extraction.Rules;
 // hallucinations: we check the output against the source, not the model's reasoning (4.12).
 public static class Grounding
 {
-    private static readonly Regex HtmlTag = new("<[^>]+>");
+    // Comments are opened, not removed: module 2 writes page headers as <!-- PageHeader: Firma GmbH -->,
+    // and the company name often stands only there.
+    private static readonly Regex HtmlTag = new("<!--|-->|<[^>]+>");
     private static readonly Regex Spaces = new(@"\s+");
 
     public static InvoiceFacts Check(InvoiceFacts facts, string text, List<string> unverified) => new(

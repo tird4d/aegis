@@ -53,7 +53,8 @@ public class RunAgentHandler(
         var result = outcome.Result;
         await store.SaveRunAsync(new AgentRun(claimId, final, result.Recommendation, result.Reasons,
             result.Summary, result.LetterDraft, calls, violations, input, prompt.Version,
-            outcome.Model, outcome.InputTokens, outcome.OutputTokens, now));
+            outcome.Model, outcome.InputTokens, outcome.OutputTokens, now,
+            AllResults: all.Values.ToList()));   // the human sees every check, not only the ones the model asked for
 
         // 5. The step: Completed = a recommendation is ready for the human (module 7).
         await store.SaveStepAsync(new ClaimStep("step", claimId, message.CorrelationId, StepStatus.Completed,

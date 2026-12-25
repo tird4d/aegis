@@ -1,5 +1,6 @@
 /* The panel itself uses MudBlazor (theme: AegisTheme.cs). Here is only what MudBlazor has no component for. */
 .card-section { border:1px solid var(--mud-palette-lines-default); padding:1.25rem; margin-bottom:1.25rem; }
+#unterlagen { scroll-margin-top:64px; }   /* not hidden behind the app bar */
 .recommendation { background:#e8f1fc; border-radius:8px; padding:1.1rem; }
 .check-row { display:flex; gap:.8rem; align-items:flex-start; padding:.75rem 0; border-bottom:1px solid var(--mud-palette-lines-default); }
 .check-row:last-child { border-bottom:0; }

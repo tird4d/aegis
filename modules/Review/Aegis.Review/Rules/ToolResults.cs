@@ -9,8 +9,11 @@ namespace Aegis.Review.Rules;
 // value is a JsonElement; so we always go through JSON and get the same answer for new and stored runs.
 public static class ToolResults
 {
-    public static ToolResult? Find(AgentRun run, string tool) =>
-        run.ToolCalls.FirstOrDefault(c => c.Tool == tool)?.Result;
+    // All tool results; runs from before spec 10 have only the ones the model called.
+    public static IReadOnlyList<ToolResult> All(AgentRun run) =>
+        run.AllResults ?? run.ToolCalls.Select(c => c.Result).ToList();
+
+    public static ToolResult? Find(AgentRun run, string tool) => All(run).FirstOrDefault(r => r.Tool == tool);
 
     // File id → codes of the risk rules that name this file. Runs from before spec 10 have no "files".
     public static ILookup<string, string> WarningsByFile(AgentRun run)
@@ -24,7 +27,7 @@ public static class ToolResults
             .ToLookup(x => x.File, x => x.Code);
     }
 
-    // Null if the agent did not call the tool, or if there was nothing to calculate (no policy, no invoice).
+    // Null if there is no result, or if there was nothing to calculate (no policy, no invoice).
     public static PayoutBasis? Payout(AgentRun run)
     {
         if (Find(run, "CalculatePayout") is not { } result)

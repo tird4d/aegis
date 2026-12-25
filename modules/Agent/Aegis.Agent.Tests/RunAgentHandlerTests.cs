@@ -31,6 +31,7 @@ public class RunAgentHandlerTests
         Assert.Equal(Recommendation.Approve, store.Run!.Recommendation);
         Assert.Empty(store.Run.GuardrailViolations);
         Assert.Equal(["CheckCoverage", "CalculatePayout"], store.Run.ToolCalls.Select(c => c.Tool));
+        Assert.Equal(5, store.Run.AllResults!.Count);   // also the tools the model did not call (I.24)
         Assert.StartsWith("agent@", store.Run.PromptVersion);
         Assert.Equal(StepStatus.Completed, store.Step!.Status);
     }

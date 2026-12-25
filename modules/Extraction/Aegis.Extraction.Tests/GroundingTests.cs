@@ -16,6 +16,14 @@ public class GroundingTests
         </tr>
         """;
 
+    // Found with a real claim (spec 10): the company name stood only in the page header, which module 2 writes as a comment.
+    [Fact]
+    public void A_quote_from_a_page_header_comment_is_found()
+    {
+        Assert.Equal("sanitär muster gmbh [address_1] rechnung",
+            Grounding.Normalize("<!-- PageHeader: Sanitär Muster GmbH [ADDRESS_1] -->\n# Rechnung").Replace("pageheader: ", "").Replace("# ", ""));
+    }
+
     [Fact]
     public void A_quote_across_table_cells_with_other_case_and_spaces_is_found()
     {

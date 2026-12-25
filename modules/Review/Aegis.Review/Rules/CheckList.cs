@@ -92,7 +92,7 @@ public static class CheckList
         _ => (code, ""),
     };
 
-    // The model chooses the tools; if it skipped one, the human must know (I.24).
+    // Only runs from before spec 10, when a tool the model skipped left no result (I.24).
     private static CheckItem NotRun(string title) =>
-        new(CheckLevel.Warning, title, "Die KI hat diese Prüfung nicht ausgeführt. Bitte prüfen Sie selbst.", []);
+        new(CheckLevel.Warning, title, "Zu dieser Prüfung gibt es kein Ergebnis. Bitte prüfen Sie selbst.", []);
 }

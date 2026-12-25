@@ -30,7 +30,7 @@
                                     <strong class="break">@TitleOf(document)</strong>
                                     @if (AmountOf(document) is { } amount) { <span class="numbers" style="white-space:nowrap">@GermanFormat.Euro(amount)</span> }
                                 </MudStack>
-                                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="break">@document.FileName</MudText>
+                                @if (TitleOf(document) != document.FileName) { <MudText Typo="Typo.body2" Color="Color.Secondary" Class="break">@document.FileName</MudText> }
                                 @foreach (var warning in WarningsOf(document))
                                 {
                                     <MudChip T="string" Label="true" Size="Size.Small" Variant="Variant.Text" Color="Color.Warning">@warning</MudChip>

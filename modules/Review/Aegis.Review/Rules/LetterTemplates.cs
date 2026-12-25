@@ -14,7 +14,7 @@ public static class LetterTemplates
     {
         var body = decision switch
         {
-            HumanDecision.Approve => Approve(review, amount ?? 0, countedInvoices),
+            HumanDecision.Approve => Approve(review, amount, countedInvoices),
             HumanDecision.RequestDocuments => RequestDocuments(review),
             _ => $"wir haben {Damage(review)} geprüft. Auf Grundlage der eingereichten Unterlagen können wir die Kosten leider nicht übernehmen."
                  + "\n\nWenn Sie Fragen haben, melden Sie sich bitte bei uns.",
@@ -23,12 +23,13 @@ public static class LetterTemplates
         return $"Guten Tag {LetterRenderer.CustomerToken},\n\n{body}\n\nMit freundlichen Grüßen\nIhr Schaden-Team";
     }
 
-    private static string Approve(ClaimReview review, decimal amount, IReadOnlyList<ReviewDocument> invoices)
+    private static string Approve(ClaimReview review, decimal? amount, IReadOnlyList<ReviewDocument> invoices)
     {
         var text = $"wir haben {Damage(review)} geprüft und übernehmen die Kosten.";
         if (invoices.Count > 0)
             text += "\n\nDiese Rechnungen haben wir berücksichtigt:\n" + string.Join("\n", invoices.Select(InvoiceLine));
-        text += $"\n\nWir überweisen Ihnen {Euro(amount)}.";
+        // Without an amount the placeholder stays visible, and the page warns about it.
+        text += $"\n\nWir überweisen Ihnen {(amount is { } sum ? Euro(sum) : "[BETRAG]")}.";
 
         // Only if it is true: the human may have typed another amount.
         if (review.Payout is { Deductible: > 0 } payout && invoices.Sum(i => i.InvoiceTotal) - payout.Deductible == amount)

@@ -121,7 +121,24 @@ public class MultiDocumentTests
 
         Assert.Equal(["f1", "f3"], checks.Single(c => c.Title == "Rechnung vermutlich doppelt").Files);
         Assert.Equal(["f4"], checks.Single(c => c.Title == "Nicht alle Dateien sind gut lesbar").Files);
-        Assert.Contains("nicht ausgeführt", checks.Single(c => c.Title == "Deckung").Text);   // CheckCoverage was never called
+        Assert.Contains("kein Ergebnis", checks.Single(c => c.Title == "Deckung").Text);
+    }
+
+    // Found with the first real claim: the model did not call CalculatePayout, and the panel had no amount.
+    [Fact]
+    public void A_tool_the_model_skipped_still_has_a_result()
+    {
+        var payout = new ToolResult("CalculatePayout", "Calculated", [], new Dictionary<string, object?> { ["deductible"] = 500m, ["sumInsured"] = 50000m, ["payout"] = 4415m });
+
+        Assert.Equal(4415m, ToolResults.Payout(run with { ToolCalls = [], AllResults = [payout] })!.Payout);
+    }
+
+    [Fact]
+    public async Task A_letter_without_an_amount_shows_an_open_placeholder()
+    {
+        var letter = LetterTemplates.Build(HumanDecision.Approve, (await LoadAsync())!, null, []);
+
+        Assert.Equal(["[CUSTOMER]", "[BETRAG]"], LetterRenderer.UnresolvedTokens(letter));
     }
 
     [Fact]

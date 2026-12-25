@@ -21,7 +21,7 @@
                                     <MudCheckBox T="bool" Value="counted" ValueChanged="value => CountAsync(invoice, value)" Color="Color.Primary"
                                                  Disabled="IsDecided" AriaLabel="@($"{invoice.FileName} berücksichtigen")" />
                                 </td>
-                                <td class="break"><strong>@(invoice.Facts!.Invoice?.Vendor?.Value ?? invoice.FileName)</strong><br />@invoice.FileName
+                                <td class="break"><strong>@(invoice.Facts!.Invoice?.Vendor?.Value ?? invoice.FileName)</strong>@if (invoice.Facts.Invoice?.Vendor is not null) { <br />@invoice.FileName }
                                     @foreach (var code in invoice.Warnings)
                                     {
                                         <MudText Typo="Typo.body2" Color="Color.Warning">@CheckList.RiskText(code).Title</MudText>

@@ -20,7 +20,9 @@ public record AgentRun(
     string Model,
     int InputTokens,
     int OutputTokens,
-    DateTimeOffset RanAt)
+    DateTimeOffset RanAt,
+    IReadOnlyList<ToolResult>? AllResults = null)   // every tool, computed in C# even if the model did not call it (I.24);
+                                                    // null in runs from before spec 10
 {
     public string Id => "run";
     public string Type => "run";
