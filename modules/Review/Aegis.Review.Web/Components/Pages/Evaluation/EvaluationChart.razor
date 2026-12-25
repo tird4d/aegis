@@ -1,0 +1,108 @@
+@* The progress over time, one column per run, with two scales: the blue line is the share of passed cases (left),
+   the orange line is the number of cases (right). The share falls when harder cases come in, and here you see why.
+   Changes that were taken back are hollow and not on the blue line.
+   Used twice: big for all cases, and Compact for one step. With many runs only some labels are written; every point has a tooltip.
+   A <text> inside an @if stands in a <g>, because Razor has its own meaning for a bare <text>. *@
+
+<div class="progress @(Compact ? "compact" : "")">
+    <svg viewBox="0 0 @width @height" role="img" aria-label="@Description">
+        @foreach (var percent in GridLines)
+        {
+            <g>
+                <line x1="@left" x2="@right" y1="@Y(percent)" y2="@Y(percent)" class="grid" />
+                <text x="@(left - 8)" y="@(Y(percent) + 4)" text-anchor="end">@percent %</text>
+                <text x="@(right + 8)" y="@(Y(percent) + 4)">@((percent - Lowest) * countTop / (100 - Lowest))</text>
+            </g>
+        }
+        <polyline points="@CountLine" class="count" />
+        <polyline points="@Line" />
+        @foreach (var p in points)
+        {
+            <g>
+                <title>@($"Lauf {p.Number}: {p.Change}. {p.Passed} von {p.Total} bestanden ({p.Percent} %){(p.Kept ? "" : ", verworfen")}")</title>
+                <rect x="@(p.X - hit)" y="@top" width="@(2 * hit)" height="@(bottom - top)" class="hit" />
+                @if (p.ShowMarker)
+                {
+                    @if (!Compact || p.Number == points.Count)
+                    {
+                        <rect x="@(p.X - 3)" y="@(p.CountY - 3)" width="6" height="6" class="count" />
+                    }
+                    <circle cx="@p.X" cy="@p.Y" r="@(Compact ? 4 : 6)" class="@(p.Kept ? "point" : "point hollow")" />
+                }
+                @if (!Compact && p.ShowPercent)
+                {
+                    <g><text x="@p.X" y="@(p.Y - 14)" text-anchor="middle" class="value">@p.Percent %</text></g>
+                }
+                @if (!Compact && p.ShowTotal)
+                {
+                    <g><text x="@p.X" y="@(p.CountY + 20)" text-anchor="middle" class="value count">@p.Total</text></g>
+                }
+                @if (p.ShowNumber)
+                {
+                    <g><text x="@p.X" y="@(height - 6)" text-anchor="middle">Lauf @p.Number</text></g>
+                }
+            </g>
+        }
+    </svg>
+</div>
+
+@code {
+    private record Point(int Number, string Change, bool Kept, int Passed, int Total, int Percent, int X, int Y, int CountY,
+        bool ShowMarker, bool ShowPercent, bool ShowTotal, bool ShowNumber);
+
+    [Parameter, EditorRequired] public IReadOnlyList<EvalRun> Runs { get; set; } = [];
+    [Parameter] public string? Group { get; set; }        // null = all steps
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public int Lowest { get; set; } = 60;     // start of the left scale; the right scale starts at 0
+
+    private IReadOnlyList<Point> points = [];
+    private int width, height, left, right, top, bottom, hit;
+    private int countTop;   // number of cases at the 100 % line
+
+    private int[] GridLines => Compact ? [Lowest, 100] : Enumerable.Range(0, (100 - Lowest) / 10 + 1).Select(i => Lowest + 10 * i).ToArray();
+
+    protected override void OnParametersSet()
+    {
+        (width, height) = Compact ? (250, 150) : (1240, 290);
+        (left, right, top, bottom) = (52, width - 34, 24, height - 34);
+
+        var shares = Runs.Select(r => r.Cases.Where(c => !c.Holdout && (Group is null || c.Group == Group)).ToList())
+            .Select(cases => (Passed: cases.Count(c => c.Passed), Total: cases.Count)).ToList();
+
+        // The same grid lines for both scales. The biggest number of cases stands at 40 % of the height:
+        // the orange line stays below the blue one, and the two do not cover each other.
+        var steps = Compact ? 1 : (100 - Lowest) / 10;
+        countTop = steps * (int)Math.Ceiling(shares.Max(s => s.Total) / 0.4 / steps);
+
+        var last = Runs.Count - 1;
+        var space = (right - left - (Compact ? 36 : 80)) / (double)Math.Max(1, last);
+        hit = Math.Max(3, (int)(space / 2));
+        var every = Compact ? Math.Max(1, last) : (int)Math.Ceiling(60 / Math.Max(space, 1));   // "Lauf 12" needs about 60 pixels
+
+        var crowded = space < 60;   // many runs: write only the first and the last value
+        var lastPercent = -100;   // the last percent we wrote, to write only changes
+        var crowdedCompact = space < 10;
+        points = Runs.Select((run, i) =>
+        {
+            var (passed, total) = shares[i];
+            var percent = total == 0 ? 0 : 100 * passed / total;
+            var kept = run.Kept != false;
+            var show = kept && percent != lastPercent;
+            if (show) lastPercent = percent;
+            return new Point(i + 1, run.Change, kept, passed, total, percent,
+                X: (int)(left + (Compact ? 18 : 40) + i * space), Y: Y(total == 0 ? 0 : 100.0 * passed / total),
+                CountY: bottom - (bottom - top) * total / Math.Max(1, countTop),
+                ShowMarker: !Compact || i == last || !kept && !crowdedCompact,
+                ShowPercent: i == last ? kept : show && (i == 0 || !crowded),
+                ShowTotal: i == 0 || i == last || !crowded && total != shares[i - 1].Total,
+                ShowNumber: i % every == 0);
+        }).ToList();
+    }
+
+    // Whole pixels only: a German "83,9" would not be valid SVG.
+    private int Y(double percent) => (int)Math.Round(bottom - (Math.Max(percent, Lowest) - Lowest) / (100 - Lowest) * (bottom - top));
+
+    private string Line => string.Join(' ', points.Where(p => p.Kept).Select(p => $"{p.X},{p.Y}"));
+    private string CountLine => string.Join(' ', points.Select(p => $"{p.X},{p.CountY}"));
+    private string Description => "Bestandene Testfälle: " + string.Join(", ", points.Select(p => $"Lauf {p.Number} {p.Passed} von {p.Total}{(p.Kept ? "" : " (verworfen)")}"));
+}

@@ -22,32 +22,30 @@
     </div>
 </section>
 
-<div class="eval-two">
-<EvaluationProgress Runs="Runs" />
-
 <section class="card-section">
-    <MudStack Row="true" Wrap="Wrap.Wrap" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-3">
-        <MudText Typo="Typo.h6" HtmlTag="h2">Jeder Schritt vom Dokument bis zur Empfehlung</MudText>
-        <div class="legend"><span class="dot old"></span>Ausgangslage<span class="dot"></span>Heute (Lauf @NumberOf(Current))</div>
+    <MudStack Row="true" Wrap="Wrap.Wrap" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
+        <MudText Typo="Typo.h6" HtmlTag="h2">Entwicklung der Tests</MudText>
+        <div class="legend"><span class="dot"></span>Anteil bestanden (links)<span class="dot hollow"></span>Änderung verworfen<span class="dot count"></span>Anzahl Testfälle (rechts)</div>
     </MudStack>
-    @foreach (var group in EvaluationTexts.Groups)
-    {
-        var (a, b) = (Of(before, group.Id), Of(now, group.Id));
-        <div class="eval-row">
-            <div>
-                <MudLink OnClick="() => OnGroup.InvokeAsync(group.Id)"><strong>@group.Name</strong></MudLink>
-                <MudText Typo="Typo.body2" Color="Color.Secondary">@group.Question</MudText>
-            </div>
-            <div class="track" role="img" aria-label="@($"Ausgangslage {Percent(a)}, heute {Percent(b)}")">
-                <span class="dot old" style="left:@(Value(a))%" title="@($"Ausgangslage: {Count(a)}")"></span>
-                <span class="dot" style="left:@(Value(b))%" title="@($"Heute: {Count(b)}")"></span>
-            </div>
-            <div class="numbers">@if (Count(a) != Count(b)) { <span class="quiet">@Count(a) →&nbsp;</span> }<strong>@Count(b)</strong></div>
-        </div>
-    }
-</section>
+    <EvaluationChart Runs="Runs" Lowest="lowest" />
 
-</div>
+    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mt-6 mb-2">Jeder Schritt vom Dokument bis zur Empfehlung</MudText>
+    <div class="eval-steps">
+        @foreach (var group in EvaluationTexts.Groups)
+        {
+            var (a, b) = (Of(before, group.Id), Of(now, group.Id));
+            <div>
+                <div class="eval-step">
+                    <MudLink OnClick="() => OnGroup.InvokeAsync(group.Id)" title="@group.Question"><strong>@group.Name</strong></MudLink>
+                    <strong class="numbers">@Count(b)</strong>
+                </div>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@Percent(b), Ausgangslage @Percent(a)</MudText>
+                <EvaluationChart Runs="Runs" Group="@group.Id" Compact="true" Lowest="0" />
+            </div>
+        }
+    </div>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">Ein Lauf pro Änderung, ohne die Gegenprobe. Die große linke Skala beginnt bei @lowest %, alle anderen bei 0.</MudText>
+</section>
 
 <section class="card-section">
     <MudText Typo="Typo.h6" HtmlTag="h2">Was passiert bei einem Angriff?</MudText>
@@ -67,12 +65,14 @@
 
     private IReadOnlyList<CaseResult> before = [], now = [];
     private AttackScore attacks = new(0, 0, 0);
+    private int lowest = 60;   // start of the big scale, lower if a run was worse than that
 
     protected override void OnParametersSet()
     {
         before = Normal(Runs[0]);
         now = Normal(Current);
         attacks = RunSummary.Attacks(Current with { Cases = now });
+        lowest = Math.Min(60, Runs.Min(r => Value(Normal(r))) / 10 * 10);
     }
 
     private int NumberOf(EvalRun run) => Runs.ToList().IndexOf(run) + 1;

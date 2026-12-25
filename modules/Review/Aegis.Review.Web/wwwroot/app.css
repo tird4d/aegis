@@ -65,20 +65,20 @@ h1:focus { outline:none; }   /* Blazor focuses the title after navigation (for s
 .legend .dot:not(:first-child) { margin-left:.8rem; }
 .dot { width:12px; height:12px; border-radius:50%; background:#2f6fbd; flex:none; }
 .dot.old { background:#8d9aab; }
-.eval-row { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,5fr) 150px; gap:.5rem 2rem; align-items:center; padding:.75rem 0; border-top:1px solid var(--mud-palette-lines-default); }
-.eval-row > .numbers { text-align:right; white-space:nowrap; }
-.track { position:relative; height:16px; margin:0 8px; background:linear-gradient(#dce2ea,#dce2ea) center/100% 2px no-repeat; }
-.track .dot { position:absolute; top:2px; margin-left:-6px; }
-.track .dot.old { width:20px; height:20px; top:-2px; margin-left:-10px; }   /* bigger, so it stays visible behind an equal value */
-.eval-two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.25rem; }
-.eval-two .eval-row { grid-template-columns:minmax(0,5fr) minmax(0,4fr) 148px; gap:.5rem 1rem; }
-@media (max-width:1100px) { .eval-two { grid-template-columns:minmax(0,1fr); } }
+.eval-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:1rem; }
+.eval-steps > div { border:1px solid var(--mud-palette-lines-default); border-radius:8px; padding:.8rem .9rem .5rem; }
+.eval-step { display:flex; justify-content:space-between; gap:.5rem; }
 .dot.count { background:#c2571a; border-radius:2px; }
 .dot.hollow { background:#fff; border:2px solid #6b7889; }
-.progress { overflow-x:auto; }
-.progress svg { display:block; width:100%; min-width:460px; }
+.progress { overflow-x:auto; border:1px solid var(--mud-palette-lines-default); border-radius:8px; padding:1rem 1rem .6rem; margin:.8rem 0 2.5rem; }
+.progress.compact { border:0; padding:0; margin:.4rem 0 0; }
+.progress svg { display:block; width:100%; min-width:900px; }
+.progress.compact svg { min-width:0; }
+.progress.compact text { font-size:11px; }
+.progress.compact polyline { stroke-width:2; }
 .progress polyline.count { stroke:#c2571a; stroke-width:2; }
-.progress rect.count { fill:#c2571a; stroke:#fff; stroke-width:2; }
+.progress rect.count { fill:#c2571a; }
+.progress text.count { fill:#a3440f; }
 .progress text { font-size:13px; fill:var(--mud-palette-text-secondary); }
 .progress .value { font-weight:700; font-size:14px; fill:var(--mud-palette-text-primary); }
 .progress .grid { stroke:#e1e6ed; }
@@ -97,8 +97,6 @@ h1:focus { outline:none; }   /* Blazor focuses the title after navigation (for s
 .diff .added { background:#e3f4e9; }
 .diff .removed { background:#fdebe9; }
 @media (max-width:800px) {
-    .eval-row, .eval-two .eval-row { grid-template-columns:minmax(0,1fr) auto; }
-    .eval-row .track { grid-row:2; grid-column:1 / -1; }
     .eval-cases { grid-template-columns:minmax(0,1fr); }
     .eval-list { max-height:300px; }
     .eval-cases .mud-simple-table { overflow-x:auto; }
