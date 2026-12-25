@@ -31,8 +31,11 @@ stages:
               packageType: sdk
               version: 10.0.x
 
+          - script: dotnet restore Aegis.slnx -v normal
+            displayName: Restore packages
+
           # All tests. A failing test stops the pipeline: nothing is deployed.
-          - script: dotnet test --configuration Release
+          - script: dotnet test Aegis.slnx --configuration Release --no-restore
             displayName: Build and test
 
           # One zip per Function App. The commit id goes into the assembly (service.version in telemetry).
