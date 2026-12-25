@@ -11,8 +11,8 @@
         var hidden = withHoldout.Cases.Where(c => c.Holdout).ToList();
         <div>
             <div class="eval-number small">@Percent(hidden)</div>
-            <div><strong>@Count(hidden)</strong> zurückgehaltenen Fällen bestanden</div>
-            <MudText Typo="Typo.body2" Color="Color.Secondary">Nie für eine Verbesserung benutzt, gemessen in Lauf @NumberOf(withHoldout)</MudText>
+            <div><strong>@Count(hidden)</strong> Fällen der Gegenprobe bestanden</div>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">Nie zum Verbessern benutzt, gemessen in Lauf @NumberOf(withHoldout)</MudText>
         </div>
     }
     <div>

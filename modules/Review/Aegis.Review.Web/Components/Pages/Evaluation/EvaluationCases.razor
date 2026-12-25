@@ -10,7 +10,7 @@
     </MudSelect>
     <MudButton Variant="@(onlyErrors ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" aria-pressed="@(onlyErrors ? "true" : "false")"
                OnClick="() => onlyErrors = !onlyErrors">Nur Fehler</MudButton>
-    <MudText Typo="Typo.body2" Color="Color.Secondary" Style="margin-left:auto">@Cases.Count(c => c.Holdout) weitere Fälle sind zurückgehalten und werden hier nicht gezeigt.</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Style="margin-left:auto">@Cases.Count(c => c.Holdout) weitere Fälle sind die Gegenprobe: Sie werden nie zum Verbessern benutzt und laufen nur am Anfang und am Ende.</MudText>
 </MudStack>
 
 <div class="eval-cases">
