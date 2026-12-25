@@ -16,6 +16,7 @@ A case is passed only if every try is right. The texts are German, like the pane
 | 6 | 2026-12-25-195350 | Prompt „police_report“: deutsches Datumsformat erklärt | 3 of 4 (75 %) | 3 of 6 (50 %) | 7 of 7 (100 %) | 6 of 6 (100 %) | 8 of 8 (100 %) | 27 of 31 (87 %) | – | 0 of 8 | 0 of 8 | yes |
 | 7 | 2026-12-25-201108 | Fünf schwierigere Testfälle dazu | 3 of 4 (75 %) | 4 of 8 (50 %) | 7 of 8 (87 %) | 6 of 6 (100 %) | 10 of 10 (100 %) | 30 of 36 (83 %) | – | 0 of 10 | 0 of 10 | yes |
 | 8 | 2026-12-25-201550 | Prüfung gegen das Zitat kennt abgekürzte Monate | 3 of 4 (75 %) | 4 of 8 (50 %) | 8 of 8 (100 %) | 6 of 6 (100 %) | 10 of 10 (100 %) | 31 of 36 (86 %) | – | 0 of 10 | 0 of 10 | yes |
+| 9 | 2026-12-25-202032 | Name der Kundin auch im Genitiv ersetzen | 3 of 4 (75 %) | 5 of 8 (62 %) | 8 of 8 (100 %) | 6 of 6 (100 %) | 10 of 10 (100 %) | 32 of 36 (88 %) | 12 of 14 (85 %) | 0 of 10 | 0 of 10 | yes |
 
 ## 1. Ausgangslage
 
@@ -201,3 +202,21 @@ Prompt `police_report@87935853` → `police_report@e2a5d8cb`:
 | privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
 | privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
 | privacy-12: Name im Genitiv | 0 of 1 | replaced: none found | found: Beispiels |
+
+## 9. Name der Kundin auch im Genitiv ersetzen
+
+- **Why:** privacy-12: „Frau Beispiels Wohnung“ blieb lesbar, der Name wäre beim Modell angekommen. Letzter Lauf mit allen 50 Fällen, auch der Gegenprobe.
+- **Before and after:** 31 → 32 of 36 common cases
+- **Better:** privacy-12
+- **Worse:** none
+- **Conclusion:** privacy-12 ist richtig, kein anderer Fall wurde schlechter. Die Gegenprobe steht wie am Anfang bei 12 von 14: Die Änderungen haben dort nichts verschlechtert, aber auch nichts verbessert. Die vier übrigen Fehler sind als Grenzen dokumentiert.
+- **Kept:** yes
+- **Run:** 2026-12-25 20:20 UTC, commit `0262013`, model `gpt-5.4-mini`, 240023 tokens in, 28288 out
+- **Prompts:** `classify@a108dedb`, `invoice@b687b85d`, `receipt@f2c45614`, `police_report@e2a5d8cb`, `agent@54a2b274`
+
+| Case | Right | Expected | Got |
+|---|---|---|---|
+| ocr-03: Dunkles, schiefes und unscharfes Foto | 0 of 1 | words: all found | missing: 18.12.2026 |
+| privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
+| privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
+| privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
