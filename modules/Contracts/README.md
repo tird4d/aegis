@@ -1,6 +1,6 @@
 # Contracts
 
-Shared types that more than one module needs. **No logic, no Azure packages.** Every project may reference it.
+Shared types that more than one module needs. **No Azure packages, and no logic with one exception (`Rules/PayoutRule.cs`).** Every project may reference it.
 
 | File | What it is | Owner (who decides its shape) |
 |---|---|---|
@@ -21,6 +21,7 @@ Shared types that more than one module needs. **No logic, no Azure packages.** E
 | `Models/AgentRun.cs`, `AgentResult.cs`, `AgentInput.cs`, `ToolResult.cs` | What the agent did for one claim: recommendation, tool calls with results, guardrail, letter draft. Moved here so module 7 can read it (spec 07) | Module 5 · Agent (ToolResult: module 6) |
 | `Readers/IAgentResults.cs` | The window of module 5: one run, or the newest runs (work queue) | Module 5 · Agent |
 | `Readers/IPiiVaultReader.cs` | A **separate** window of module 3: token → real value. Only module 7 registers it (7.3) | Module 3 · Privacy |
+| `Rules/PayoutRule.cs` | The payout formula. The one piece of logic here, because two modules must calculate the same amount: the tool (6) and the review panel (7) (spec 10, decision E) | Module 6 · Tools |
 
 **Folders = role:** `Models/` published shapes, `Messages/` queue messages, `Readers/` windows (D.9). Namespace follows the folder (`Aegis.Contracts.Models`, ...).
 

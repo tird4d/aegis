@@ -35,7 +35,8 @@ internal static class Cologne
         var facts = new ClaimFacts(ClaimId,
             new FormFacts(peril, incident ?? new DateOnly(2026, 12, 1), "51000", "Wasserschaden an der Fassade"),
             docs, invoiceTotal, EstimateTotal: 0, DateTimeOffset.UtcNow);
-        return new ClaimContext(ClaimId, facts, "POL-1001", noPolicy ? null : policy ?? Policy, read ?? [], sameFile);
+        return new ClaimContext(ClaimId, facts, "POL-1001", noPolicy ? null : policy ?? Policy, read ?? [],
+            sameFile > 0 ? new Dictionary<string, int> { ["f1"] = sameFile } : new Dictionary<string, int>());
     }
 }
 
@@ -216,6 +217,37 @@ public class CheckRiskSignalsTests
         ]);
 
         Assert.Contains("UnverifiedOrUnclassified", Tool().Run(context).Reasons);
+    }
+
+    // I.20: the PDF and a photo of the same invoice have different hashes, so only date and total show it.
+    [Fact]
+    public void Two_invoices_with_the_same_date_and_total_are_probably_the_same()
+    {
+        var pdf = Cologne.Invoice(new DateOnly(2026, 12, 18), 1284.50m);
+        var photo = pdf with { Id = "f2", FileName = "IMG_2041.jpg" };
+        var other = Cologne.Invoice(new DateOnly(2026, 12, 22), 2346m) with { Id = "f3" };
+
+        var signal = new PossibleDuplicateInvoice().Check(Cologne.Context(documents: [pdf, photo, other]))!;
+
+        Assert.Equal(["f1", "f2"], (IEnumerable<string>)signal.Inputs["files"]!);
+    }
+
+    [Fact]
+    public void Same_total_on_another_day_is_not_a_duplicate()
+    {
+        var first = Cologne.Invoice(new DateOnly(2026, 12, 18), 100m);
+        var second = Cologne.Invoice(new DateOnly(2026, 12, 19), 100m) with { Id = "f2" };
+
+        Assert.Null(new PossibleDuplicateInvoice().Check(Cologne.Context(documents: [first, second])));
+    }
+
+    [Fact]
+    public void An_estimate_is_not_a_duplicate_of_its_invoice()
+    {
+        var invoice = Cologne.Invoice(new DateOnly(2026, 12, 18), 100m);
+        var estimate = invoice with { Id = "f2", DocumentType = DocumentType.Estimate };
+
+        Assert.Null(new PossibleDuplicateInvoice().Check(Cologne.Context(documents: [invoice, estimate])));
     }
 
     // Extension point (spec 06): a new risk signal is one new class, nothing else changes.

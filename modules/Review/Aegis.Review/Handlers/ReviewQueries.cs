@@ -10,6 +10,7 @@ public class ReviewQueries(
     IAgentResults agent,          // module 5
     IExtractionResults facts,     // module 4
     IClaimReader claims,          // module 1: customer name
+    IReadResults readResults,     // module 2: could each file be read?
     IPiiVaultReader vault,        // module 3: tokens → real values, only here (7.3)
     IDecisionStore decisions)     // own data
 {
@@ -37,8 +38,10 @@ public class ReviewQueries(
         if (run is null)
             return null;
         var claim = await claims.GetAsync(claimId);
-        return new ClaimReview(claimId, claim?.Claimant.Name ?? "", run,
-            await facts.GetFactsAsync(claimId), await decisions.GetAsync(claimId));
+        var claimFacts = await facts.GetFactsAsync(claimId);
+        var documents = DocumentList.Build(claim?.Files ?? [], await readResults.GetDocumentsAsync(claimId), claimFacts, run);
+        return new ClaimReview(claimId, claim?.Claimant.Name ?? "", run, claimFacts, documents,
+            ToolResults.Payout(run), await decisions.GetAsync(claimId));
     }
 
     // The letter as the customer would read it: tokens replaced with real values.

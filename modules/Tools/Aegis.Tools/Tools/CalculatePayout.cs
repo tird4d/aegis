@@ -1,4 +1,5 @@
 using Aegis.Contracts.Models;
+using Aegis.Contracts.Rules;
 using Aegis.Tools.Models;
 
 namespace Aegis.Tools.Tools;
@@ -31,7 +32,7 @@ public class CalculatePayout : IClaimTool
         if (facts.InvoiceTotal <= 0)
             return new(Name, Unknown, ["NoVerifiedInvoiceTotal"], inputs);
 
-        var payout = Math.Clamp(facts.InvoiceTotal - policy.Deductible, 0, policy.SumInsured);
+        var payout = PayoutRule.Calculate(facts.InvoiceTotal, policy.Deductible, policy.SumInsured);
         inputs["deductible"] = policy.Deductible;
         inputs["sumInsured"] = policy.SumInsured;
         inputs["payout"] = payout;

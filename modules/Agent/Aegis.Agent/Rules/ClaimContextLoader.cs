@@ -22,13 +22,17 @@ public class ClaimContextLoader(
         var claim = await claims.GetAsync(claimId)
             ?? throw new InvalidOperationException($"Claim {claimId} not found.");
 
-        var sameFile = 0;
+        var filesInOtherClaims = new Dictionary<string, int>();
         foreach (var file in claim.Files)
-            sameFile += await claims.CountOtherClaimsWithFileAsync(file.Sha256, claimId);
+        {
+            var count = await claims.CountOtherClaimsWithFileAsync(file.Sha256, claimId);
+            if (count > 0)
+                filesInOtherClaims[file.FileId] = count;
+        }
 
         return new ClaimContext(claimId, facts, form.PolicyNumber,
             await policies.GetAsync(form.PolicyNumber),
             await readResults.GetDocumentsAsync(claimId),
-            sameFile);
+            filesInOtherClaims);
     }
 }

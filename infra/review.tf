@@ -37,9 +37,9 @@ resource "azurerm_role_assignment" "review_acr" {
   principal_id         = azurerm_user_assigned_identity.review.principal_id
 }
 
-# Data roles: reads the windows of modules 1, 4, 5 and the vault (only module 7, 7.3); writes only "decisions".
+# Data roles: reads the windows of modules 1, 2, 4, 5 and the vault (only module 7, 7.3); writes only "decisions".
 resource "azurerm_cosmosdb_sql_role_assignment" "review_read" {
-  for_each            = toset(["claims", "extractions", "agent-runs", "pii-vault"])
+  for_each            = toset(["claims", "documents", "extractions", "agent-runs", "pii-vault"])
   resource_group_name = azurerm_resource_group.main.name
   account_name        = azurerm_cosmosdb_account.main.name
   role_definition_id  = local.cosmos_reader
@@ -129,6 +129,10 @@ resource "azurerm_container_app" "review" {
       env {
         name  = "CosmosEndpoint"
         value = azurerm_cosmosdb_account.main.endpoint
+      }
+      env {
+        name  = "BlobEndpoint"
+        value = azurerm_storage_account.main.primary_blob_endpoint
       }
       env {
         name  = "IntakeUrl"

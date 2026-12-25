@@ -6,8 +6,8 @@ The web app for people: a **customer** reports a claim (`/claim`), a **claims ha
 
 | Project | What it does | References | Used by |
 |---|---|---|---|
-| `Aegis.Review` | **Logic**, pure C#: decision model, `LetterRenderer`, `ReviewQueries` (read side), `DecideClaimHandler` (write side), port `IDecisionStore` | Contracts only | Review.Web, Review.Tests |
-| `Aegis.Review.Web` | **Host**: Blazor Server (ASP.NET Core). Pages, panels, adapters `CosmosDecisionStore` and `IntakeApi` (calls the HTTP door of module 1) | Aegis.Review, Intake/Privacy/Extraction/Agent `.Client` | browser, http://localhost:5080; on Azure: Container App `ca-aegis-review` (image from `Dockerfile`, build context = repo root) |
+| `Aegis.Review` | **Logic**, pure C#: decision model, `LetterTemplates` (one letter per decision), `LetterRenderer`, `DocumentList` (every file with its outcome and warnings), `ToolResults` (reads the tool results of a run), `ReviewQueries` (read side), `DecideClaimHandler` (write side), port `IDecisionStore` | Contracts only | Review.Web, Review.Tests |
+| `Aegis.Review.Web` | **Host**: Blazor Server (ASP.NET Core). Pages, panels, adapters `CosmosDecisionStore` and `IntakeApi` (calls the HTTP door of module 1) | Aegis.Review, Intake/Reading/Privacy/Extraction/Agent `.Client` | browser, http://localhost:5080; on Azure: Container App `ca-aegis-review` (image from `Dockerfile`, build context = repo root) |
 | `Aegis.Review.Tests` | xUnit tests with fakes | Aegis.Review | `dotnet test` |
 
 ## Pages
@@ -22,6 +22,6 @@ The web app for people: a **customer** reports a claim (`/claim`), a **claims ha
 
 ## Data it owns
 
-- Cosmos container `decisions` (partition key `/claimId`): one `decision` (final decision, note, letter with tokens, followed the agent or not, who, when) and one `step` per claim
+- Cosmos container `decisions` (partition key `/claimId`): one `decision` (final decision, note, approved amount, counted invoices, letter with tokens, followed the agent: yes / no / null after ReferToExpert, who, when) and one `step` per claim
 
-It reads through the windows: `IAgentResults` (5), `IExtractionResults` (4), `IClaimReader` (1, customer name), `IPiiVaultReader` (3, only here).
+It reads through the windows: `IAgentResults` (5), `IExtractionResults` (4), `IReadResults` (2, could the file be read), `IClaimReader` (1, customer name and list of files), `IPiiVaultReader` (3, only here).

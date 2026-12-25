@@ -2,10 +2,12 @@ using Aegis.Contracts.Models;
 using Aegis.Contracts.Readers;
 using Aegis.Review.Models;
 using Aegis.Review.Ports;
+using Aegis.Review.Rules;
 
 namespace Aegis.Review.Handlers;
 
-public record DecideClaim(Guid ClaimId, HumanDecision Decision, string? Note, string Letter, string DecidedBy);
+public record DecideClaim(Guid ClaimId, HumanDecision Decision, string? Note, string Letter, string DecidedBy,
+    decimal? Amount = null, IReadOnlyList<string>? CountedInvoices = null);   // only for Approve
 
 public record DecideResult(IReadOnlyList<string> Errors)
 {
@@ -23,25 +25,32 @@ public class DecideClaimHandler(IAgentResults agent, IClaimReader claims, IDecis
         if (await decisions.GetAsync(command.ClaimId) is not null)
             return new(["AlreadyDecided"]);   // a decision is final; a change would be a new process
 
-        // Not following the agent is fine, but the human says why: later we evaluate the agent with it.
+        var approve = command.Decision == HumanDecision.Approve;
+        if (approve && command.Amount is not > 0)
+            return new(["AmountRequired"]);
+
+        // Another decision or another amount is fine, but the human says why: later we evaluate the agent with it.
         var followed = Follows(command.Decision, run.Recommendation);
-        if (!followed && string.IsNullOrWhiteSpace(command.Note))
-            return new(["NoteRequiredWhenNotFollowingAgent"]);
+        var otherAmount = approve && command.Amount != ToolResults.Payout(run)?.Payout;
+        if ((followed != true || otherAmount) && string.IsNullOrWhiteSpace(command.Note))
+            return new(["NoteRequired"]);
 
         var claim = await claims.GetAsync(command.ClaimId);
         var now = DateTimeOffset.UtcNow;
         await decisions.SaveAsync(new ReviewDecision(command.ClaimId, command.Decision, command.Note, command.Letter,
-            run.Recommendation.ToString(), followed, command.DecidedBy, now));
+            run.Recommendation.ToString(), followed, command.DecidedBy, now,
+            approve ? command.Amount : null, approve ? command.CountedInvoices : null));
         await decisions.SaveStepAsync(new ClaimStep("step", command.ClaimId, claim?.CorrelationId ?? Guid.Empty,
             StepStatus.Completed, Reason: command.Decision.ToString(), Attempts: 1, FinishedAt: now));
         return new([]);
     }
 
-    // ReferToExpert means "a human must look": any decision of the expert follows it.
-    public static bool Follows(HumanDecision decision, Recommendation recommendation) => recommendation switch
+    // ReferToExpert means "a human must look": the agent recommended no decision, so there is nothing
+    // to follow (7.5). Null keeps these claims out of the agreement rate.
+    public static bool? Follows(HumanDecision decision, Recommendation recommendation) => recommendation switch
     {
         Recommendation.Approve => decision == HumanDecision.Approve,
         Recommendation.RequestDocuments => decision == HumanDecision.RequestDocuments,
-        _ => true,
+        _ => null,
     };
 }

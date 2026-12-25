@@ -6,7 +6,7 @@
 {
     <p class="big"><Badge Text="@decided.Decision.ToString()" />
         <span class="muted">by @decided.DecidedBy, @decided.DecidedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-            · @(decided.FollowedAgent ? "followed the agent" : "did not follow the agent")</span></p>
+            · @(decided.FollowedAgent switch { true => "followed the agent", false => "did not follow the agent", null => "the agent asked for an expert" })</span></p>
     @if (decided.Note is not null) { <p>Note: @decided.Note</p> }
     <h3>Letter to the customer</h3>
     <pre class="letter">@preview</pre>
@@ -33,10 +33,14 @@ else
     <div class="actions">
         @foreach (var option in Enum.GetValues<HumanDecision>())
         {
-            <label class="option"><input type="radio" name="decision" checked="@(choice == option)" @onchange="() => choice = option" /> @option</label>
+            <label class="option"><input type="radio" name="decision" checked="@(choice == option)" @onchange="() => ChooseAsync(option)" /> @option</label>
         }
     </div>
-    <label class="wide">Note (required if you do not follow the agent)
+    @if (choice == HumanDecision.Approve)
+    {
+        <label>Approved amount in euro <input type="number" step="0.01" @bind="amount" @bind:after="RebuildLetterAsync" /></label>
+    }
+    <label class="wide">Note (required if you do not follow the agent or change the amount)
         <textarea rows="2" @bind="note"></textarea>
     </label>
     @if (errors.Count > 0)
@@ -51,14 +55,31 @@ else
     private string preview = "";
     private IReadOnlyList<string> unresolved = [];
     private HumanDecision? choice;
+    private decimal? amount;
     private string? note;
     private IReadOnlyList<string> errors = [];
 
     protected override async Task OnParametersSetAsync()
     {
-        letter = Review.Decision?.Letter ?? Review.Run.LetterDraft;
+        letter = Review.Decision?.Letter ?? "";
+        amount = Review.Payout?.Payout;
         await PreviewAsync();
     }
+
+    private Task ChooseAsync(HumanDecision option)
+    {
+        choice = option;
+        return RebuildLetterAsync();
+    }
+
+    // The letter always matches the decision (7.4). Choosing invoices comes with stage 2 of spec 10.
+    private Task RebuildLetterAsync()
+    {
+        letter = LetterTemplates.Build(choice!.Value, Review, amount, Invoices);
+        return PreviewAsync();
+    }
+
+    private IReadOnlyList<ReviewDocument> Invoices => Review.Documents.Where(d => d.InvoiceTotal > 0).ToList();
 
     // Real names only here, in C#, for the human (7.3). The stored letter keeps the tokens.
     private async Task PreviewAsync()
@@ -70,7 +91,8 @@ else
     private async Task SaveAsync()
     {
         // No login yet in the prototype; with Entra ID this becomes the signed-in user (spec 07).
-        var result = await Decide.HandleAsync(new DecideClaim(Review.ClaimId, choice!.Value, note, letter, "claims-handler"));
+        var result = await Decide.HandleAsync(new DecideClaim(Review.ClaimId, choice!.Value, note, letter, "claims-handler",
+            amount, Invoices.Select(i => i.FileId).ToList()));
         errors = result.Errors;
         if (result.IsSaved)
             await Changed.InvokeAsync();

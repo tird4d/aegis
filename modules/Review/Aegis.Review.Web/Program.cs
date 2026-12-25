@@ -3,6 +3,7 @@ using Aegis.Contracts.Json;
 using Aegis.Extraction.Client;
 using Aegis.Intake.Client;
 using Aegis.Privacy.Client;
+using Aegis.Reading.Client;
 using Aegis.Review.Handlers;
 using Aegis.Review.Ports;
 using Aegis.Review.Web.Adapters;
@@ -42,8 +43,9 @@ var credential = new DefaultAzureCredential();
 string Setting(string name) =>
     builder.Configuration[name] ?? throw new InvalidOperationException($"Setting '{name}' is missing.");
 
-// The windows of modules 1, 3, 4, 5 (D.9). The vault window only here (7.3).
+// The windows of modules 1 to 5 (D.9). The vault window only here (7.3).
 builder.Services.AddClaimReader(Setting("CosmosEndpoint"), credential);
+builder.Services.AddReadResults(Setting("CosmosEndpoint"), Setting("BlobEndpoint"), credential);
 builder.Services.AddExtractionResults(Setting("CosmosEndpoint"), credential);
 builder.Services.AddAgentResults(Setting("CosmosEndpoint"), credential);
 builder.Services.AddPiiVaultReader(Setting("CosmosEndpoint"), credential);

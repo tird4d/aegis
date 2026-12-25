@@ -19,4 +19,6 @@ public record ClaimReview(
     string CustomerName,                   // real name: module 7 is for the human, behind a login (7.3)
     AgentRun Run,
     ClaimFacts? Facts,
+    IReadOnlyList<ReviewDocument> Documents,   // every file, also the ones that could not be read
+    PayoutBasis? Payout,                       // null = the agent calculated no payout
     ReviewDecision? Decision);

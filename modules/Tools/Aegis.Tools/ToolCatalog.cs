@@ -12,6 +12,7 @@ public static class ToolCatalog
         new IncidentSoonAfterPolicyStart(),
         new InvoiceDateBeforeIncident(),
         new SameFileInOtherClaim(),
+        new PossibleDuplicateInvoice(),
         new UnverifiedOrUnclassified(),
     ];
 

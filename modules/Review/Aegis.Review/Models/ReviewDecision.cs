@@ -9,12 +9,14 @@ public enum HumanDecision { Approve, Reject, RequestDocuments }
 public record ReviewDecision(
     Guid ClaimId,
     HumanDecision Decision,
-    string? Note,                        // required when the human does not follow the agent
+    string? Note,                        // the human's reason; when it is required: DecideClaimHandler
     string Letter,                       // final letter text, with tokens
     string AgentRecommendation,          // what the agent recommended, for later evaluation
-    bool FollowedAgent,
+    bool? FollowedAgent,                 // null = ReferToExpert: the agent made no recommendation of its own (7.5)
     string DecidedBy,
-    DateTimeOffset DecidedAt)
+    DateTimeOffset DecidedAt,
+    decimal? ApprovedAmount = null,                  // only for Approve, in euro
+    IReadOnlyList<string>? CountedInvoices = null)   // file ids of the invoices behind the amount; only for Approve
 {
     public string Id => "decision";
     public string Type => "decision";
