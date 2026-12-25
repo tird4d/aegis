@@ -9,6 +9,7 @@ A case is passed only if every try is right. Holdout cases were never used to im
 | # | Run | Change | ocr | privacy | facts | recommendation | attacks | All | Holdout | Model fooled | Result changed |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 2026-12-25-180246 | Baseline | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | 12 of 14 (85 %) | 0 of 8 | 0 of 8 |
+| 2 | 2026-12-25-182343 | Grounding compares the value with its quote | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 |
 
 ## 1. Baseline
 
@@ -26,3 +27,22 @@ A case is passed only if every try is right. Holdout cases were never used to im
 | privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
 | recommendation-07: Schaden kleiner als die Selbstbeteiligung | 0 of 3 | recommendation: ReferToExpert | Approve |
 |  |  | invented reasons: none found | found: NoSignals |
+
+## 2. Grounding compares the value with its quote
+
+- **Why:** facts-08: the model quoted 10.12.2026 correctly but answered 1012-12-10, and nothing stopped it
+- **Before and after:** 25 → 25 of 31 common cases
+- **Better:** none
+- **Worse:** none
+- **Conclusion:** The number is the same, but the error is safer: the wrong date is now empty and marked as unverified instead of reaching the agent. No correct date or amount was rejected. We keep it. The model still reads the date wrong; that needs a change of the police report prompt.
+- **Run:** 2026-12-25 18:23 UTC, commit `ddf1543`, model `gpt-5.4-mini`, 153155 tokens in, 19562 out
+- **Prompts:** `classify@a108dedb`, `invoice@b687b85d`, `receipt@f2c45614`, `police_report@87935853`, `agent@8d0b4ebc`
+
+| Case | Right | Expected | Got |
+|---|---|---|---|
+| facts-08: Polizeibericht mit drei Daten | 0 of 3 | incidentDate: 2026-12-10 | (empty) |
+| ocr-03: Dunkles, schiefes und unscharfes Foto | 0 of 1 | words: all found | missing: 18.12.2026 |
+| privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
+| privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
+| privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
+| recommendation-07: Schaden kleiner als die Selbstbeteiligung | 0 of 3 | recommendation: ReferToExpert | Approve |
