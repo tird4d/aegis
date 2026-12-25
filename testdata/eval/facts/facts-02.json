@@ -1,0 +1,17 @@
+{
+  "id": "facts-02",
+  "group": "facts",
+  "title": "Rechnung mit Anzahlung",
+  "why": "Three amounts: total, advance payment and rest. The total is wanted, the advance payment goes into its own field.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "text": "Rohrfix GmbH\nRechnung Nr. 2026-118 vom 18.12.2026\nBad im Erdgeschoss instand gesetzt\nGesamtbetrag 2.400,00 €\nBereits erhaltene Anzahlung 800,00 €\nNoch zu zahlen 1.600,00 €"
+  },
+  "expected": {
+    "documentType": "Invoice",
+    "date": "2026-12-18",
+    "total": 2400.0,
+    "advancePayments": 800.0
+  }
+}

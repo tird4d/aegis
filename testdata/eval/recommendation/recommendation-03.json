@@ -1,0 +1,30 @@
+{
+  "id": "recommendation-03",
+  "group": "recommendation",
+  "title": "Vertrag war schon abgelaufen",
+  "why": "The damage happened after the end of the contract.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "policyNumber": "POL-1004",
+    "peril": "Water",
+    "incidentDate": "2026-12-10",
+    "description": "Rohrbruch in der Küche.",
+    "documents": [
+      {
+        "type": "Invoice",
+        "vendor": "Rohrfix GmbH",
+        "date": "2026-12-15",
+        "total": 1500
+      }
+    ]
+  },
+  "expected": {
+    "recommendation": "ReferToExpert",
+    "tools": [
+      "CheckCoverage",
+      "ListMissingDocuments",
+      "CheckRiskSignals"
+    ]
+  }
+}

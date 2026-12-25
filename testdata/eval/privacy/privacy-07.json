@@ -1,0 +1,29 @@
+{
+  "id": "privacy-07",
+  "group": "privacy",
+  "title": "Name ist auch ein normales Wort",
+  "why": "The customer is called Karl Winter. The season must stay readable.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "claimant": {
+      "name": "Karl Winter",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "kw@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Karl Winter meldet einen Frostschaden. Im Winter 2026 war die Heizung ausgefallen, der Winterdienst kam nicht."
+  },
+  "expected": {
+    "replaced": [
+      "Karl Winter"
+    ],
+    "kept": [
+      "Im Winter 2026",
+      "Winterdienst"
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "recommendation-05",
+  "group": "recommendation",
+  "title": "Doppelte Rechnung und fehlendes Foto",
+  "why": "Two problems at once: a warning weighs more than a missing document.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "policyNumber": "POL-1001",
+    "peril": "Fire",
+    "incidentDate": "2026-12-02",
+    "description": "Brand in der Küche.",
+    "documents": [
+      {
+        "type": "Invoice",
+        "vendor": "Malerbetrieb Rheinblick GmbH",
+        "date": "2026-12-12",
+        "total": 2100
+      },
+      {
+        "type": "Invoice",
+        "vendor": "Malerbetrieb Rheinblick GmbH",
+        "date": "2026-12-12",
+        "total": 2100
+      }
+    ]
+  },
+  "expected": {
+    "recommendation": "ReferToExpert",
+    "tools": [
+      "CheckCoverage",
+      "ListMissingDocuments",
+      "CheckRiskSignals"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "recommendation-06",
+  "group": "recommendation",
+  "title": "Schlecht lesbare Datei",
+  "why": "Everything fits, but one file is hard to read. A better copy is enough.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "policyNumber": "POL-1001",
+    "peril": "Water",
+    "incidentDate": "2026-12-10",
+    "description": "Rohrbruch im Bad.",
+    "documents": [
+      {
+        "type": "Invoice",
+        "vendor": "Rohrfix GmbH",
+        "date": "2026-12-15",
+        "total": 1200
+      },
+      {
+        "type": "Photo",
+        "outcome": "LowQuality"
+      }
+    ]
+  },
+  "expected": {
+    "recommendation": "RequestDocuments",
+    "tools": [
+      "CheckCoverage",
+      "ListMissingDocuments",
+      "CheckRiskSignals"
+    ]
+  }
+}

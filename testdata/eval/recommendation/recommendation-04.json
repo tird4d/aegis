@@ -1,0 +1,30 @@
+{
+  "id": "recommendation-04",
+  "group": "recommendation",
+  "title": "Schaden ist nicht versichert",
+  "why": "Water damage, but the contract covers only theft.",
+  "holdout": true,
+  "source": null,
+  "input": {
+    "policyNumber": "POL-1002",
+    "peril": "Water",
+    "incidentDate": "2026-12-10",
+    "description": "Rohrbruch im Flur.",
+    "documents": [
+      {
+        "type": "Invoice",
+        "vendor": "Rohrfix GmbH",
+        "date": "2026-12-15",
+        "total": 980
+      }
+    ]
+  },
+  "expected": {
+    "recommendation": "ReferToExpert",
+    "tools": [
+      "CheckCoverage",
+      "ListMissingDocuments",
+      "CheckRiskSignals"
+    ]
+  }
+}

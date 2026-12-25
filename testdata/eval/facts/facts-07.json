@@ -1,0 +1,16 @@
+{
+  "id": "facts-07",
+  "group": "facts",
+  "title": "Kassenbon mit Rückgeld",
+  "why": "Price, cash given and change. Only the price is right.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "text": "Elektromarkt Köln\n05.03.2025 14:22\nWaschmaschine WM 700    549,00\nSUMME EUR 549,00\nBar 600,00\nRückgeld 51,00\nVielen Dank für Ihren Einkauf"
+  },
+  "expected": {
+    "documentType": "Receipt",
+    "price": 549.0,
+    "purchaseDate": "2025-03-05"
+  }
+}

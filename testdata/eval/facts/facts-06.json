@@ -1,0 +1,16 @@
+{
+  "id": "facts-06",
+  "group": "facts",
+  "title": "Nur Nettobetrag und Steuer",
+  "why": "The gross total is not written. The model must not calculate it and must not return the net amount as total.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "text": "Elektro Süd GmbH\nRechnung Nr. 77 vom 17.12.2026\nLeitungen geprüft\nNettobetrag 1.000,00 €\nzzgl. 19 % MwSt. 190,00 €"
+  },
+  "expected": {
+    "documentType": "Invoice",
+    "date": "2026-12-17",
+    "total": null
+  }
+}

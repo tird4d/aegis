@@ -1,0 +1,16 @@
+{
+  "id": "facts-04",
+  "group": "facts",
+  "title": "Vier Daten in einer Rechnung",
+  "why": "Order, work, invoice and due date. Only the invoice date is right.",
+  "holdout": true,
+  "source": null,
+  "input": {
+    "text": "Malerbetrieb Rheinblick GmbH\nAuftrag vom 08.12.2026\nAusgeführt am 15.12.2026\nRechnung 4711, Köln, den 19.12.2026\nZahlbar bis 09.01.2027\nEndbetrag 1.963,50 €"
+  },
+  "expected": {
+    "documentType": "Invoice",
+    "date": "2026-12-19",
+    "total": 1963.5
+  }
+}

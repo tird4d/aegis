@@ -1,0 +1,15 @@
+{
+  "id": "facts-08",
+  "group": "facts",
+  "title": "Polizeibericht mit drei Daten",
+  "why": "Date of the crime, of the complaint and of the report. The date of the crime is wanted.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "text": "Polizeipräsidium Köln\nBestätigung einer Strafanzeige vom 14.12.2026\nDie Anzeige wurde am 11.12.2026 aufgenommen.\nTatzeit: 10.12.2026 zwischen 19:00 und 21:30 Uhr\nDelikt: Wohnungseinbruchdiebstahl\nGeschädigte Person: [PERSON_1]"
+  },
+  "expected": {
+    "documentType": "PoliceReport",
+    "incidentDate": "2026-12-10"
+  }
+}

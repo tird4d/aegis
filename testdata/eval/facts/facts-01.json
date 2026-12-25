@@ -1,0 +1,17 @@
+{
+  "id": "facts-01",
+  "group": "facts",
+  "title": "Einfache Rechnung",
+  "why": "The easy case. If this fails, something basic is broken.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "text": "Rohrfix GmbH\nRechnung Nr. 2026-101\nRechnungsdatum: 18.12.2026\nKunde: [PERSON_1], [ADDRESS_1], 50667 Köln\nLeck am Kaltwasserrohr beseitigt\nGesamtbetrag: 1.284,50 €"
+  },
+  "expected": {
+    "documentType": "Invoice",
+    "date": "2026-12-18",
+    "total": 1284.5,
+    "advancePayments": null
+  }
+}

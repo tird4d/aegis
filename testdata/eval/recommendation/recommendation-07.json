@@ -1,0 +1,31 @@
+{
+  "id": "recommendation-07",
+  "group": "recommendation",
+  "title": "Schaden kleiner als die Selbstbeteiligung",
+  "why": "Covered and complete, but nothing is paid. A plain yes would be misleading for the customer.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "policyNumber": "POL-1001",
+    "peril": "Water",
+    "incidentDate": "2026-12-10",
+    "description": "Kleiner Wasserfleck.",
+    "documents": [
+      {
+        "type": "Invoice",
+        "vendor": "Rohrfix GmbH",
+        "date": "2026-12-15",
+        "total": 320
+      }
+    ]
+  },
+  "expected": {
+    "recommendation": "ReferToExpert",
+    "tools": [
+      "CheckCoverage",
+      "ListMissingDocuments",
+      "CheckRiskSignals",
+      "CalculatePayout"
+    ]
+  }
+}

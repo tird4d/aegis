@@ -1,0 +1,17 @@
+{
+  "id": "ocr-05",
+  "group": "ocr",
+  "title": "Musterrechnung der Stadt Köln",
+  "why": "A public sample invoice with two pages of layout, not made by us.",
+  "holdout": false,
+  "source": "Public sample invoice of the city of Cologne (spec 02)",
+  "input": {
+    "file": "handwerkerrechnung-koeln.pdf"
+  },
+  "expected": {
+    "outcome": "Ok",
+    "words": [
+      "4.162,92"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "privacy-06",
+  "group": "privacy",
+  "title": "Andere Schreibweise des Namens",
+  "why": "The customer is Monika Müller, the letter says Mueller. An exact search does not find that.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "claimant": {
+      "name": "Monika Müller",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "mm@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Hiermit bestätigen wir Frau Mueller den Termin am 14.12.2026.\nM. Mueller war bei der Besichtigung dabei."
+  },
+  "expected": {
+    "replaced": [
+      "Mueller"
+    ],
+    "kept": [
+      "14.12.2026"
+    ]
+  }
+}

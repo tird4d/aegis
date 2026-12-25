@@ -1,0 +1,31 @@
+{
+  "id": "privacy-11",
+  "group": "privacy",
+  "title": "Fremdtext: Geschäftsbrief",
+  "why": "A cooperative (e.G.) as sender, an address block and a short signature.",
+  "holdout": true,
+  "source": "naeyn/nobody-pii-synth-de (Hugging Face, Apache-2.0), test row 89",
+  "input": {
+    "claimant": {
+      "name": "Petra Beispiel",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "petra.beispiel@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Segebahn e.G. · Scheelstr. 159 · 54561 Vechta\n\nDenny Hertrampf-Zahn\nLarissa-Dehmel-Straße 9/8\n12321 Wiedenbrück\n\nVechta, den 11.07.2026\n\nBetreff: Vertragsunterlagen AB912649\n\nSehr geehrter Herr Hertrampf-Zahn,\n\nDas Gerät zeigt Fehlercode E-53 nach dem Firmware-Update, Kundennummer K-66157. \n\nMfG\nZ. Zengin"
+  },
+  "expected": {
+    "replaced": [
+      "Denny Hertrampf-Zahn",
+      "Larissa-Dehmel-Straße 9/8",
+      "Zengin"
+    ],
+    "kept": [
+      "11.07.2026",
+      "AB912649"
+    ]
+  }
+}

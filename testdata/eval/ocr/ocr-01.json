@@ -1,0 +1,15 @@
+{
+  "id": "ocr-01",
+  "group": "ocr",
+  "title": "Foto vom Schaden ohne Text",
+  "why": "A photo of the damage has no text. The module must say so and not invent any.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "file": "multi-document/foto-decke.jpg"
+  },
+  "expected": {
+    "outcome": "NoText",
+    "words": []
+  }
+}

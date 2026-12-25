@@ -1,0 +1,30 @@
+{
+  "id": "recommendation-02",
+  "group": "recommendation",
+  "title": "Diebstahl ohne polizeiliche Anzeige",
+  "why": "Only one document is missing, nothing else is wrong.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "policyNumber": "POL-1002",
+    "peril": "Theft",
+    "incidentDate": "2026-12-10",
+    "description": "Einbruch, der Laptop fehlt.",
+    "documents": [
+      {
+        "type": "Receipt",
+        "item": "Laptop",
+        "price": 899,
+        "date": "2025-05-02"
+      }
+    ]
+  },
+  "expected": {
+    "recommendation": "RequestDocuments",
+    "tools": [
+      "CheckCoverage",
+      "ListMissingDocuments",
+      "CheckRiskSignals"
+    ]
+  }
+}

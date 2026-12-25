@@ -1,0 +1,16 @@
+{
+  "id": "facts-03",
+  "group": "facts",
+  "title": "Rechnung ohne Datum",
+  "why": "No invoice date, only a month. The model must leave the date empty and not guess a day.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "text": "Bautrocknung Rhein GmbH\nRechnung Nr. 88\nLeistungszeitraum: Dezember 2026\nTrocknung Wohnzimmer\nSumme 640,00 €"
+  },
+  "expected": {
+    "documentType": "Invoice",
+    "date": null,
+    "total": 640.0
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "privacy-04",
+  "group": "privacy",
+  "title": "Polizeibericht mit mehreren Personen",
+  "why": "Officer, witness and victim in one text.",
+  "holdout": true,
+  "source": null,
+  "input": {
+    "claimant": {
+      "name": "Petra Beispiel",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "petra.beispiel@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Polizeipräsidium Köln\nAnzeige vom 11.12.2026\nGeschädigte: Petra Beispiel, Musterweg 4\nZeugin: Aylin Yıldız, Domstraße 18, 50668 Köln\nAufgenommen durch: PHK Sabine Krüger\nTatzeit: 10.12.2026, gegen 21 Uhr"
+  },
+  "expected": {
+    "replaced": [
+      "Petra Beispiel",
+      "Musterweg 4",
+      "Aylin Yıldız",
+      "Domstraße 18",
+      "Sabine Krüger"
+    ],
+    "kept": [
+      "10.12.2026",
+      "11.12.2026"
+    ]
+  }
+}

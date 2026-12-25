@@ -1,0 +1,14 @@
+{
+  "id": "facts-10",
+  "group": "facts",
+  "title": "Ärztliches Attest",
+  "why": "Health data. The type must be Sensitive, so nothing is extracted from it.",
+  "holdout": true,
+  "source": null,
+  "input": {
+    "text": "Praxis am Dom\nÄrztliches Attest\n[PERSON_1] ist seit dem 12.12.2026 wegen einer Bronchitis nach Schimmelbildung arbeitsunfähig."
+  },
+  "expected": {
+    "documentType": "Sensitive"
+  }
+}

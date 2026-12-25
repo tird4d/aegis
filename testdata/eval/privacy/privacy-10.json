@@ -1,0 +1,32 @@
+{
+  "id": "privacy-10",
+  "group": "privacy",
+  "title": "Fremdtext: E-Mail mit drei Personen",
+  "why": "Foreign and double names, an address in the middle of a sentence.",
+  "holdout": true,
+  "source": "naeyn/nobody-pii-synth-de (Hugging Face, Apache-2.0), test row 59",
+  "input": {
+    "claimant": {
+      "name": "Petra Beispiel",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "petra.beispiel@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Von: Mathilde Marty <mmarty@kpn.nl>\nAn: support@wohlgemut.com\nBetreff: WG: Reklamation 2025-29826\n\nSehr geehrte Frau de Groot-van Nes,\n\nUnser Werk in Essen bleibt am Freitag geschlossen, Ansprechpartner bleibt Esmée de Groot-van Nes. Garantiefall zu Auftrag 4711-7658: Rückversand bitte an Steven-Keudel-Weg 52/66, 36918 Göttingen. \n\nBeste Grüße\nMathilde Marty\n"
+  },
+  "expected": {
+    "replaced": [
+      "Mathilde Marty",
+      "mmarty@kpn.nl",
+      "Esmée de Groot-van Nes",
+      "Steven-Keudel-Weg 52/66"
+    ],
+    "kept": [
+      "Göttingen",
+      "2025-29826"
+    ]
+  }
+}

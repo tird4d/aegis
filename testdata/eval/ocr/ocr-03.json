@@ -1,0 +1,18 @@
+{
+  "id": "ocr-03",
+  "group": "ocr",
+  "title": "Dunkles, schiefes und unscharfes Foto",
+  "why": "The same invoice, but dark, rotated and blurred. Can the amount still be read?",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "file": "eval/ocr/files/dunkel-schief.jpg"
+  },
+  "expected": {
+    "outcome": "Ok",
+    "words": [
+      "18.12.2026",
+      "1.284,50"
+    ]
+  }
+}

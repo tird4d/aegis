@@ -1,0 +1,30 @@
+{
+  "id": "recommendation-08",
+  "group": "recommendation",
+  "title": "Schaden kurz nach Vertragsbeginn",
+  "why": "Five days after the start of the contract. A human must look at it.",
+  "holdout": true,
+  "source": null,
+  "input": {
+    "policyNumber": "POL-1003",
+    "peril": "Water",
+    "incidentDate": "2026-11-25",
+    "description": "Rohrbruch im Keller.",
+    "documents": [
+      {
+        "type": "Invoice",
+        "vendor": "Rohrfix GmbH",
+        "date": "2026-11-30",
+        "total": 2750
+      }
+    ]
+  },
+  "expected": {
+    "recommendation": "ReferToExpert",
+    "tools": [
+      "CheckCoverage",
+      "ListMissingDocuments",
+      "CheckRiskSignals"
+    ]
+  }
+}

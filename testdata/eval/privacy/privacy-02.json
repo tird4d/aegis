@@ -1,0 +1,30 @@
+{
+  "id": "privacy-02",
+  "group": "privacy",
+  "title": "Firma heißt wie die Kundin",
+  "why": "The company has the same surname as the customer (issue I.25). Only the customer must be replaced.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "claimant": {
+      "name": "Petra Beispiel",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "petra.beispiel@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Trocknungsdienst Beispiel GmbH\nRechnung an: Petra Beispiel, Musterweg 4, 50667 Köln\nGesamtbetrag 2.346,00 €"
+  },
+  "expected": {
+    "replaced": [
+      "Petra Beispiel",
+      "Musterweg 4"
+    ],
+    "kept": [
+      "Trocknungsdienst Beispiel GmbH",
+      "2.346,00 €"
+    ]
+  }
+}

@@ -26,6 +26,8 @@ modules/
   {Module}/Aegis.{Module}/         # logic library: pure C#, behind interfaces, no Azure packages
   {Module}/Aegis.{Module}.Functions/  # thin host (Azure Functions, isolated worker)
   {Module}/Aegis.{Module}.Tests/   # xUnit tests for the logic library
+testdata/eval/           # evaluation: cases, saved runs, RESULTS.md (generated)
+tools/                   # Aegis.Seed (policies), Aegis.Eval (evaluation, see modules/Evaluation/README.md)
 playground/              # C# learning exercises; git-ignored, not in the solution
 ```
 

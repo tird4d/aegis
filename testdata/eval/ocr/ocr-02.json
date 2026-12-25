@@ -1,0 +1,18 @@
+{
+  "id": "ocr-02",
+  "group": "ocr",
+  "title": "Handyfoto einer Rechnung",
+  "why": "A normal phone photo of an invoice.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "file": "multi-document/IMG_2041.jpg"
+  },
+  "expected": {
+    "outcome": "Ok",
+    "words": [
+      "18.12.2026",
+      "1.284,50"
+    ]
+  }
+}

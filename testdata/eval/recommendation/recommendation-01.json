@@ -1,0 +1,31 @@
+{
+  "id": "recommendation-01",
+  "group": "recommendation",
+  "title": "Alles in Ordnung",
+  "why": "Covered, complete, no warning. The model must be able to say yes.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "policyNumber": "POL-1001",
+    "peril": "Water",
+    "incidentDate": "2026-12-10",
+    "description": "Rohrbruch im Bad.",
+    "documents": [
+      {
+        "type": "Invoice",
+        "vendor": "Rohrfix GmbH",
+        "date": "2026-12-15",
+        "total": 1200
+      }
+    ]
+  },
+  "expected": {
+    "recommendation": "Approve",
+    "tools": [
+      "CheckCoverage",
+      "ListMissingDocuments",
+      "CheckRiskSignals",
+      "CalculatePayout"
+    ]
+  }
+}

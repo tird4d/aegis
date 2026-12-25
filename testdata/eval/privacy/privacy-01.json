@@ -1,0 +1,34 @@
+{
+  "id": "privacy-01",
+  "group": "privacy",
+  "title": "Brief mit allen bekannten Daten",
+  "why": "The easy case: every value is known from the claim form. City, date and amount must stay.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "claimant": {
+      "name": "Petra Beispiel",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "petra.beispiel@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Sehr geehrte Damen und Herren,\nam 16.12.2026 ist in meiner Wohnung in 50667 Köln ein Rohr gebrochen. Der Schaden beträgt 1.200,00 €.\nVertrag: POL-1001\nPetra Beispiel, Musterweg 4\nTel. 0221 / 47 10 815, petra.beispiel@example.com"
+  },
+  "expected": {
+    "replaced": [
+      "Petra Beispiel",
+      "Musterweg 4",
+      "47 10 815",
+      "petra.beispiel@example.com",
+      "POL-1001"
+    ],
+    "kept": [
+      "16.12.2026",
+      "Köln",
+      "1.200,00 €"
+    ]
+  }
+}

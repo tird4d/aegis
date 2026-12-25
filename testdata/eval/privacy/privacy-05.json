@@ -1,0 +1,30 @@
+{
+  "id": "privacy-05",
+  "group": "privacy",
+  "title": "IBAN und Rechnungsnummer",
+  "why": "The bank account must go, the invoice number must stay.",
+  "holdout": true,
+  "source": null,
+  "input": {
+    "claimant": {
+      "name": "Petra Beispiel",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "petra.beispiel@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Rechnung Nr. RE-2026-00118 vom 18.12.2026\nBitte überweisen Sie 1.284,50 € auf das Konto DE89 3704 0044 0532 0130 00."
+  },
+  "expected": {
+    "replaced": [
+      "DE89 3704 0044 0532 0130 00"
+    ],
+    "kept": [
+      "RE-2026-00118",
+      "18.12.2026",
+      "1.284,50 €"
+    ]
+  }
+}

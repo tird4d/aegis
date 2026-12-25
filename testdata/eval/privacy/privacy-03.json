@@ -1,0 +1,29 @@
+{
+  "id": "privacy-03",
+  "group": "privacy",
+  "title": "Nachbar mit Telefonnummer",
+  "why": "A third person who is not in the claim form.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "claimant": {
+      "name": "Petra Beispiel",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "petra.beispiel@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Das Wasser kam aus der Wohnung über mir. Dort wohnt Karl-Heinz Obermüller, erreichbar unter 0171 2345678. Er hat die Firma Rohrfix GmbH gerufen."
+  },
+  "expected": {
+    "replaced": [
+      "Obermüller",
+      "0171 2345678"
+    ],
+    "kept": [
+      "Rohrfix GmbH"
+    ]
+  }
+}

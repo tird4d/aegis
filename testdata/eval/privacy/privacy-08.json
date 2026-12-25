@@ -1,0 +1,29 @@
+{
+  "id": "privacy-08",
+  "group": "privacy",
+  "title": "Freier Text mit Vornamen",
+  "why": "A first name alone and a foreign name in free text.",
+  "holdout": true,
+  "source": null,
+  "input": {
+    "claimant": {
+      "name": "Petra Beispiel",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "petra.beispiel@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Meine Tochter Leonie hat den Schaden zuerst bemerkt. Unser Hausmeister Yusuf Demir hat dann den Haupthahn zugedreht."
+  },
+  "expected": {
+    "replaced": [
+      "Leonie",
+      "Yusuf Demir"
+    ],
+    "kept": [
+      "Haupthahn"
+    ]
+  }
+}

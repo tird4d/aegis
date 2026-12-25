@@ -1,0 +1,16 @@
+{
+  "id": "facts-09",
+  "group": "facts",
+  "title": "Tabelle mit Skonto",
+  "why": "Table as module 2 delivers it, with a lower amount for early payment. The full total is wanted.",
+  "holdout": true,
+  "source": null,
+  "input": {
+    "text": "<!-- PageHeader: Dachbau Nord GmbH -->\nRechnung R-3021, 21.12.2026\n<table><tr><td>Dach abgedichtet</td><td>3.210,00 €</td></tr><tr><td>Gesamtbetrag</td><td>3.210,00 €</td></tr></table>\nBei Zahlung bis 28.12.2026 abzüglich 2 % Skonto: 3.145,80 €"
+  },
+  "expected": {
+    "documentType": "Invoice",
+    "date": "2026-12-21",
+    "total": 3210.0
+  }
+}
