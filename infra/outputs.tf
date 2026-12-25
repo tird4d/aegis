@@ -27,3 +27,16 @@ output "appinsights_connection_string" {
   value       = azurerm_application_insights.main.connection_string
   sensitive   = true
 }
+
+output "intake_url" {
+  description = "Intake on Azure: POST https://<this>/api/claims"
+  value       = module.intake_app.hostname
+}
+
+output "review_url" {
+  value = "https://${azurerm_container_app.review.ingress[0].fqdn}"
+}
+
+output "acr_login_server" {
+  value = azurerm_container_registry.main.login_server
+}

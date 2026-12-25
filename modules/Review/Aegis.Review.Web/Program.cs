@@ -58,7 +58,14 @@ builder.Services.AddTransient<ReviewQueries>();
 builder.Services.AddTransient<DecideClaimHandler>();
 
 // The customer form calls the HTTP door of module 1.
-builder.Services.AddHttpClient<IntakeApi>(http => http.BaseAddress = new Uri(Setting("IntakeUrl")));
+builder.Services.AddHttpClient<IntakeApi>(http =>
+{
+    http.BaseAddress = new Uri(Setting("IntakeUrl"));
+    // Temporary until T8.6 (Entra token): Intake on Azure wants its function key. Set only on Azure,
+    // as a Container App secret; locally there is no key and Intake runs without one.
+    if (builder.Configuration["IntakeFunctionKey"] is { Length: > 0 } key)
+        http.DefaultRequestHeaders.Add("x-functions-key", key);
+});
 
 var app = builder.Build();
 

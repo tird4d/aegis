@@ -1,0 +1,9 @@
+# Allow-list: the build context gets only what the Review image needs to build.
+# Everything else stays out, above all secrets (local.settings.json, *.tfvars, terraform state).
+*
+!Directory.Build.props
+!modules/
+**/bin/
+**/obj/
+**/local.settings.json
+**/*.Tests/

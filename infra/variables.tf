@@ -14,3 +14,9 @@ variable "prefix" {
   type        = string
   default     = "aegis"
 }
+
+variable "review_image_tag" {
+  description = "Tag of the Review image in ACR. Set by hand for the first deploy; later the pipeline builds and sets it."
+  type        = string
+  default     = "v1"
+}

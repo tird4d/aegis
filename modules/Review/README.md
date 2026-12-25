@@ -7,7 +7,7 @@ The web app for people: a **customer** reports a claim (`/claim`), a **claims ha
 | Project | What it does | References | Used by |
 |---|---|---|---|
 | `Aegis.Review` | **Logic**, pure C#: decision model, `LetterRenderer`, `ReviewQueries` (read side), `DecideClaimHandler` (write side), port `IDecisionStore` | Contracts only | Review.Web, Review.Tests |
-| `Aegis.Review.Web` | **Host**: Blazor Server (ASP.NET Core). Pages, panels, adapters `CosmosDecisionStore` and `IntakeApi` (calls the HTTP door of module 1) | Aegis.Review, Intake/Privacy/Extraction/Agent `.Client` | browser, http://localhost:5080 |
+| `Aegis.Review.Web` | **Host**: Blazor Server (ASP.NET Core). Pages, panels, adapters `CosmosDecisionStore` and `IntakeApi` (calls the HTTP door of module 1) | Aegis.Review, Intake/Privacy/Extraction/Agent `.Client` | browser, http://localhost:5080; on Azure: Container App `ca-aegis-review` (image from `Dockerfile`, build context = repo root) |
 | `Aegis.Review.Tests` | xUnit tests with fakes | Aegis.Review | `dotnet test` |
 
 ## Pages
