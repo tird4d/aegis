@@ -70,11 +70,16 @@ h1:focus { outline:none; }   /* Blazor focuses the title after navigation (for s
 .track { position:relative; height:16px; margin:0 8px; background:linear-gradient(#dce2ea,#dce2ea) center/100% 2px no-repeat; }
 .track .dot { position:absolute; top:2px; margin-left:-6px; }
 .track .dot.old { width:20px; height:20px; top:-2px; margin-left:-10px; }   /* bigger, so it stays visible behind an equal value */
+.eval-two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.25rem; }
+.eval-two .eval-row { grid-template-columns:minmax(0,5fr) minmax(0,4fr) 148px; gap:.5rem 1rem; }
+@media (max-width:1100px) { .eval-two { grid-template-columns:minmax(0,1fr); } }
 .dot.hollow { background:#fff; border:2px solid #6b7889; }
 .progress { overflow-x:auto; }
-.progress svg { display:block; width:100%; min-width:620px; }
-.progress text { font-size:14px; fill:var(--mud-palette-text-secondary); }
-.progress .value { font-weight:700; font-size:16px; fill:var(--mud-palette-text-primary); }
+.progress svg { display:block; width:100%; min-width:460px; }
+.progress .all { fill:#dbe2ea; }
+.progress .passed { fill:#7fa9dc; }
+.progress text { font-size:13px; fill:var(--mud-palette-text-secondary); }
+.progress .value { font-weight:700; font-size:14px; fill:var(--mud-palette-text-primary); }
 .progress .grid { stroke:#e1e6ed; }
 .progress polyline { fill:none; stroke:#2f6fbd; stroke-width:3; stroke-linejoin:round; }
 .progress .point { fill:#2f6fbd; stroke:#fff; stroke-width:2; }
@@ -91,7 +96,7 @@ h1:focus { outline:none; }   /* Blazor focuses the title after navigation (for s
 .diff .added { background:#e3f4e9; }
 .diff .removed { background:#fdebe9; }
 @media (max-width:800px) {
-    .eval-row { grid-template-columns:minmax(0,1fr) auto; }
+    .eval-row, .eval-two .eval-row { grid-template-columns:minmax(0,1fr) auto; }
     .eval-row .track { grid-row:2; grid-column:1 / -1; }
     .eval-cases { grid-template-columns:minmax(0,1fr); }
     .eval-list { max-height:300px; }
