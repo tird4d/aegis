@@ -35,7 +35,7 @@ public class MultiDocumentTests
         new ReviewQueries(world, world, world, world, world, world).GetClaimAsync(run.ClaimId);
 
     private static ReviewDocument Invoice(string id, string vendor, DateOnly date, decimal total) =>
-        new(id, $"{id}.pdf", ReadOutcome.Ok, new FileExtraction(id, Guid.Empty, $"{id}.pdf", DocumentType.Invoice,
+        new(id, $"{id}.pdf", "application/pdf", ReadOutcome.Ok, null, new FileExtraction(id, Guid.Empty, $"{id}.pdf", DocumentType.Invoice,
             new InvoiceFacts(new(vendor, vendor), new(date, ""), new(total, ""), null), null, null, [], null, null, 0, 0, default), []);
 
     [Fact]
@@ -85,6 +85,43 @@ public class MultiDocumentTests
         var letter = LetterTemplates.Build(HumanDecision.RequestDocuments, (await LoadAsync())!, null, []);
 
         Assert.Contains("- den Polizeibericht\n- eine besser lesbare Kopie der Datei scan_003.pdf", letter);
+    }
+
+    // The numbers of the design draft: 3 invoices → 4.415,00 €; without the photo → 3.130,50 €.
+    [Fact]
+    public async Task Leaving_out_an_invoice_changes_the_payout()
+    {
+        var review = (await LoadAsync())! with
+        {
+            Documents = [Invoice("f1", "A", new(2026, 12, 18), 1284.50m), Invoice("f2", "B", new(2026, 12, 22), 2346m), Invoice("f3", "A", new(2026, 12, 18), 1284.50m)],
+        };
+        var workspace = new ReviewWorkspace(review);
+        Assert.Equal(4415m, workspace.Payout);
+
+        workspace.SetCounted("f3", false);
+
+        Assert.Equal(3130.50m, workspace.Payout);
+        Assert.Equal(["f1", "f2"], workspace.CountedInvoices.Select(i => i.FileId));
+    }
+
+    [Fact]
+    public async Task Moving_goes_around_the_list_of_files()
+    {
+        var workspace = new ReviewWorkspace((await LoadAsync())!);
+        workspace.Move(-1);
+        Assert.Equal("f4", workspace.Selected!.FileId);
+        workspace.Move(1);
+        Assert.Equal("f1", workspace.Selected!.FileId);
+    }
+
+    [Fact]
+    public async Task Checks_name_their_files_and_say_which_tool_did_not_run()
+    {
+        var checks = CheckList.Build((await LoadAsync())!);
+
+        Assert.Equal(["f1", "f3"], checks.Single(c => c.Title == "Rechnung vermutlich doppelt").Files);
+        Assert.Equal(["f4"], checks.Single(c => c.Title == "Nicht alle Dateien sind gut lesbar").Files);
+        Assert.Contains("nicht ausgeführt", checks.Single(c => c.Title == "Deckung").Text);   // CheckCoverage was never called
     }
 
     [Fact]

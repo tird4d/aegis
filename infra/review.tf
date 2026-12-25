@@ -55,6 +55,13 @@ resource "azurerm_cosmosdb_sql_role_assignment" "review_write" {
   scope               = "${local.cosmos_container_scope}/${azurerm_cosmosdb_sql_container.decisions.name}"
 }
 
+# Blob: read only, the original files for the document preview (spec 10, decision I).
+resource "azurerm_role_assignment" "review_blob_read" {
+  scope                = "${local.blob_container_scope}/claims"
+  role_definition_name = "Storage Blob Data Reader"
+  principal_id         = azurerm_user_assigned_identity.review.principal_id
+}
+
 # Environment = the shared "cluster" for container apps; logs go to the existing Log Analytics workspace.
 # Consumption only: no fixed cost, billed per second of use.
 resource "azurerm_container_app_environment" "main" {

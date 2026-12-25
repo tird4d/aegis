@@ -1,0 +1,26 @@
+@inherits ReviewPanel
+
+<MudPaper Elevation="0" Class="card-section">
+    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-3">Verlauf</MudText>
+    <div class="history">
+        @foreach (var (name, time) in Steps())
+        {
+            <div class="@(time is null ? "open" : "")">
+                <MudText><strong>@name</strong></MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@(time is { } t ? GermanFormat.DateTime(t) : "Offen")</MudText>
+            </div>
+        }
+    </div>
+</MudPaper>
+
+@code {
+    private IEnumerable<(string Name, DateTimeOffset? Time)> Steps()
+    {
+        var read = Review.Documents.Count(d => d.Outcome is not null and not ReadOutcome.Unreadable);
+        yield return ("Eingegangen", Review.Claim?.ReceivedAt);
+        yield return ($"{read} von {Review.Documents.Count} Dateien gelesen", Review.Documents.Max(d => d.ReadAt));
+        yield return ("Fakten erfasst", Review.Facts?.BuiltAt);
+        yield return ("KI-Prüfung", Review.Run.RanAt);
+        yield return ("Entscheidung", Review.Decision?.DecidedAt);
+    }
+}

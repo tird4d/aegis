@@ -2,84 +2,147 @@
 @inject ReviewQueries Queries
 @inject DecideClaimHandler Decide
 
-@if (Review.Decision is { } decided)
-{
-    <p class="big"><Badge Text="@decided.Decision.ToString()" />
-        <span class="muted">by @decided.DecidedBy, @decided.DecidedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
-            · @(decided.FollowedAgent switch { true => "followed the agent", false => "did not follow the agent", null => "the agent asked for an expert" })</span></p>
-    @if (decided.Note is not null) { <p>Note: @decided.Note</p> }
-    <h3>Letter to the customer</h3>
-    <pre class="letter">@preview</pre>
-}
-else
-{
-    <div class="decision">
-        <div>
-            <h3>Letter draft (with tokens, as stored)</h3>
-            <textarea rows="10" @bind="letter" @bind:event="oninput"></textarea>
-            <button class="secondary" @onclick="PreviewAsync">Preview with real names</button>
-        </div>
-        <div>
-            <h3>Preview (as the customer reads it)</h3>
-            <pre class="letter">@preview</pre>
-            @if (unresolved.Count > 0)
-            {
-                <p class="alert">Unknown tokens: @string.Join(", ", unresolved)</p>
-            }
-        </div>
-    </div>
-
-    <h3>Your decision</h3>
-    <div class="actions">
-        @foreach (var option in Enum.GetValues<HumanDecision>())
-        {
-            <label class="option"><input type="radio" name="decision" checked="@(choice == option)" @onchange="() => ChooseAsync(option)" /> @option</label>
-        }
-    </div>
-    @if (choice == HumanDecision.Approve)
+<MudPaper Elevation="0" Class="card-section" id="entscheidung">
+    @if (Review.Decision is { } decided)
     {
-        <label>Approved amount in euro <input type="number" step="0.01" @bind="amount" @bind:after="RebuildLetterAsync" /></label>
+        <MudText Typo="Typo.h5" HtmlTag="h2">Entscheidung: @GermanTexts.Of(decided.Decision)</MudText>
+        <MudText Color="Color.Secondary">@GermanFormat.DateTime(decided.DecidedAt), @decided.DecidedBy</MudText>
+        @if (decided.Note is not null) { <MudText Class="mt-3"><strong>Begründung:</strong> @decided.Note</MudText> }
+        <MudText Typo="Typo.h6" HtmlTag="h3" Class="mt-4 mb-2">Brief an die Kundin oder den Kunden</MudText>
+        <div class="letter">@preview</div>
     }
-    <label class="wide">Note (required if you do not follow the agent or change the amount)
-        <textarea rows="2" @bind="note"></textarea>
-    </label>
-    @if (errors.Count > 0)
+    else
     {
-        <ul class="errors">@foreach (var e in errors) { <li>@e</li> }</ul>
+        <MudText Typo="Typo.h5" HtmlTag="h2" Class="mb-3">Ihre Entscheidung</MudText>
+        <MudGrid Spacing="6">
+            <MudItem xs="12" md="6">
+                <MudRadioGroup T="HumanDecision?" Value="Workspace.Choice" ValueChanged="ChooseAsync">
+                    @foreach (var option in Enum.GetValues<HumanDecision>())
+                    {
+                        <MudRadio T="HumanDecision?" Value="option" Color="Color.Primary">@GermanTexts.Of(option)</MudRadio>
+                    }
+                </MudRadioGroup>
+                @if (Workspace.Choice == HumanDecision.Approve)
+                {
+                    <MudNumericField T="decimal?" Value="amount" ValueChanged="ChangeAmountAsync" Label="Auszahlung in Euro" Variant="Variant.Outlined"
+                                     Culture="GermanFormat.Culture" Format="N2" HideSpinButtons="true" Class="mt-3" />
+                }
+                <MudTextField @bind-Value="note" Immediate="true" Lines="4" Variant="Variant.Outlined" Class="mt-3"
+                              Label="@(NoteRequired ? "Begründung (Pflicht)" : "Begründung")" HelperText="Nur intern. Sie steht nicht im Brief." />
+                @foreach (var error in errors)
+                {
+                    <MudAlert Severity="Severity.Error" Class="mt-3">@GermanTexts.Error(error)</MudAlert>
+                }
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Class="mt-4" OnClick="SaveAsync"
+                           Disabled="@(saving || Workspace.Choice is null || (NoteRequired && string.IsNullOrWhiteSpace(note)))">Endgültig entscheiden</MudButton>
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">Die Entscheidung kann danach nicht geändert werden.</MudText>
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
+                    <MudText Typo="Typo.h6" HtmlTag="h3">Brief an die Kundin oder den Kunden</MudText>
+                    @if (Workspace.Choice is not null)
+                    {
+                        <MudButton Color="Color.Primary" OnClick="ToggleEditAsync">@(editing ? "Vorschau" : "Bearbeiten")</MudButton>
+                    }
+                </MudStack>
+                @if (Workspace.Choice is null)
+                {
+                    <MudText Color="Color.Secondary">Der Brief erscheint, sobald Sie eine Entscheidung gewählt haben.</MudText>
+                }
+                else if (editing)
+                {
+                    <MudTextField @bind-Value="letter" Immediate="true" Lines="14" Variant="Variant.Outlined"
+                                  HelperText="Platzhalter wie [CUSTOMER] werden in der Vorschau durch echte Namen ersetzt." />
+                }
+                else
+                {
+                    <div class="letter">@preview</div>
+                }
+                @if (letter != template && template != editedFrom)
+                {
+                    <MudAlert Severity="Severity.Warning" Class="mt-3">
+                        Sie haben den Brief geändert, danach haben sich Betrag oder Rechnungen geändert. Bitte prüfen Sie den Text.
+                        <MudButton Color="Color.Primary" Size="Size.Small" OnClick="ResetLetterAsync">Vorlage neu laden</MudButton>
+                    </MudAlert>
+                }
+                @if (unresolved.Count > 0)
+                {
+                    <MudAlert Severity="Severity.Warning" Class="mt-3">Unbekannte Platzhalter: @string.Join(", ", unresolved)</MudAlert>
+                }
+            </MudItem>
+        </MudGrid>
     }
-    <button @onclick="SaveAsync" disabled="@(choice is null)">Save final decision</button>
-}
+</MudPaper>
 
 @code {
-    private string letter = "";
-    private string preview = "";
+    private string letter = "";       // with tokens, as it will be stored
+    private string template = "";     // the current text of the template
+    private string editedFrom = "";   // the template the human started to edit
+    private string preview = "";      // with real names, only shown
     private IReadOnlyList<string> unresolved = [];
-    private HumanDecision? choice;
+    private bool editing;
+    private bool saving;
     private decimal? amount;
+    private decimal? lastPayout;
+    private HumanDecision? lastChoice;
     private string? note;
     private IReadOnlyList<string> errors = [];
 
+    private bool NoteRequired => Workspace.Choice is { } choice && DecideClaimHandler.NoteRequired(Review.Run, choice, amount);
+
+    // Runs after every change in any panel: another set of invoices means another amount and another letter.
     protected override async Task OnParametersSetAsync()
     {
-        letter = Review.Decision?.Letter ?? "";
-        amount = Review.Payout?.Payout;
-        await PreviewAsync();
+        if (Review.Decision is { } decided)
+        {
+            preview = await Queries.RenderLetterAsync(Review, decided.Letter);
+            return;
+        }
+        if (Workspace.Payout != lastPayout)
+            amount = lastPayout = Workspace.Payout;
+        await UpdateLetterAsync();
     }
 
-    private Task ChooseAsync(HumanDecision option)
+    private Task ChooseAsync(HumanDecision? choice)
     {
-        choice = option;
-        return RebuildLetterAsync();
+        Workspace.Choice = choice;
+        return UpdateLetterAsync();
     }
 
-    // The letter always matches the decision (7.4). Choosing invoices comes with stage 2 of spec 10.
-    private Task RebuildLetterAsync()
+    private Task ChangeAmountAsync(decimal? value)
     {
-        letter = LetterTemplates.Build(choice!.Value, Review, amount, Invoices);
+        amount = value;
+        return UpdateLetterAsync();
+    }
+
+    private async Task UpdateLetterAsync()
+    {
+        if (Workspace.Choice is not { } choice)
+            return;
+        var next = LetterTemplates.Build(choice, Review, amount, Workspace.CountedInvoices);
+        if (next == template)
+            return;
+
+        // An edited letter is kept (with a warning), but never for another decision: it would contradict it.
+        var edited = letter != template && choice == lastChoice;
+        template = next;
+        lastChoice = choice;
+        if (!edited)
+            await ResetLetterAsync();
+    }
+
+    private Task ResetLetterAsync()
+    {
+        letter = editedFrom = template;
+        editing = false;
         return PreviewAsync();
     }
 
-    private IReadOnlyList<ReviewDocument> Invoices => Review.Documents.Where(d => d.InvoiceTotal > 0).ToList();
+    private Task ToggleEditAsync()
+    {
+        editing = !editing;
+        return editing ? Task.CompletedTask : PreviewAsync();
+    }
 
     // Real names only here, in C#, for the human (7.3). The stored letter keeps the tokens.
     private async Task PreviewAsync()
@@ -90,11 +153,13 @@ else
 
     private async Task SaveAsync()
     {
-        // No login yet in the prototype; with Entra ID this becomes the signed-in user (spec 07).
-        var result = await Decide.HandleAsync(new DecideClaim(Review.ClaimId, choice!.Value, note, letter, "claims-handler",
-            amount, Invoices.Select(i => i.FileId).ToList()));
+        saving = true;   // no second click while saving
+        // No login yet in the prototype; with Entra ID this becomes the signed-in user (spec 08, T8.5).
+        var result = await Decide.HandleAsync(new DecideClaim(Review.ClaimId, Workspace.Choice!.Value, note, letter, "claims-handler",
+            amount, Workspace.CountedInvoices.Select(i => i.FileId).ToList()));
+        saving = false;
         errors = result.Errors;
         if (result.IsSaved)
-            await Changed.InvokeAsync();
+            await Saved.InvokeAsync();
     }
 }

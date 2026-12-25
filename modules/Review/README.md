@@ -6,8 +6,8 @@ The web app for people: a **customer** reports a claim (`/claim`), a **claims ha
 
 | Project | What it does | References | Used by |
 |---|---|---|---|
-| `Aegis.Review` | **Logic**, pure C#: decision model, `LetterTemplates` (one letter per decision), `LetterRenderer`, `DocumentList` (every file with its outcome and warnings), `ToolResults` (reads the tool results of a run), `ReviewQueries` (read side), `DecideClaimHandler` (write side), port `IDecisionStore` | Contracts only | Review.Web, Review.Tests |
-| `Aegis.Review.Web` | **Host**: Blazor Server (ASP.NET Core). Pages, panels, adapters `CosmosDecisionStore` and `IntakeApi` (calls the HTTP door of module 1) | Aegis.Review, Intake/Reading/Privacy/Extraction/Agent `.Client` | browser, http://localhost:5080; on Azure: Container App `ca-aegis-review` (image from `Dockerfile`, build context = repo root) |
+| `Aegis.Review` | **Logic**, pure C#: decision model, `LetterTemplates` (one letter per decision), `LetterRenderer`, `DocumentList` (every file with its outcome and warnings), `ToolResults` (reads the tool results of a run), `CheckList` and `GermanTexts` (codes → German), `ReviewWorkspace` (what the human does before saving), `ReviewQueries` (read side), `DecideClaimHandler` (write side), port `IDecisionStore` | Contracts only | Review.Web, Review.Tests |
+| `Aegis.Review.Web` | **Host**: Blazor Server (ASP.NET Core) with MudBlazor. Pages, panels, adapters `CosmosDecisionStore` and `IntakeApi` (calls the HTTP door of module 1) | Aegis.Review, Intake/Reading/Privacy/Extraction/Agent `.Client` | browser, http://localhost:5080; on Azure: Container App `ca-aegis-review` (image from `Dockerfile`, build context = repo root) |
 | `Aegis.Review.Tests` | xUnit tests with fakes | Aegis.Review | `dotnet test` |
 
 ## Pages
@@ -16,12 +16,13 @@ The web app for people: a **customer** reports a claim (`/claim`), a **claims ha
 |---|---|---|
 | `/claim` | customer | form + file upload → `POST /api/claims` of module 1; the form stores nothing itself |
 | `/review` | claims handler | work queue: open first, agent recommendation, risk signals, guardrail flag |
-| `/review/{claimId}` | claims handler | panels: agent recommendation, claim facts (with quotes), tool results, decision + letter |
+| `/review/{claimId}` | claims handler | panels: overview, AI recommendation + checks, documents with preview, payout (choose invoices), decision + letter, history |
+| `/review/{claimId}/files/{fileId}` | the preview | endpoint in `Program.cs`: streams one original file from the private Blob |
 
-**Extension point:** the detail page renders `ReviewPanels.All` (`Components/Panels/ReviewPanel.cs`). A new section (AI chat about the claim, similar claims, policy text) = one component inheriting `ReviewPanel` + one line in that list.
+**Extension point:** the detail page renders `ReviewPanels.All` (`Components/Panels/ReviewPanel.cs`). All panels share one `ReviewWorkspace` (open file, counted invoices, chosen decision); a panel that changes it calls `Refresh`. A new section (AI chat about the claim, similar claims, policy text) = one component inheriting `ReviewPanel` + one line in that list.
 
 ## Data it owns
 
 - Cosmos container `decisions` (partition key `/claimId`): one `decision` (final decision, note, approved amount, counted invoices, letter with tokens, followed the agent: yes / no / null after ReferToExpert, who, when) and one `step` per claim
 
-It reads through the windows: `IAgentResults` (5), `IExtractionResults` (4), `IReadResults` (2, could the file be read), `IClaimReader` (1, customer name and list of files), `IPiiVaultReader` (3, only here).
+It reads through the windows: `IAgentResults` (5), `IExtractionResults` (4), `IReadResults` (2, could the file be read), `IClaimReader` (1, customer name and list of files), `IClaimFileReader` (1, original files, only here), `IPiiVaultReader` (3, only here).

@@ -11,6 +11,7 @@ Shared types that more than one module needs. **No Azure packages, and no logic 
 | `Messages/ClaimReceived.cs` | Queue message `claim-received`: only IDs, no data (Q.4) | Module 1 · Intake |
 | `Json/AegisJson.cs` | The one JSON format for all stored documents (camelCase, enums as text) | All modules |
 | `Readers/IClaimReader.cs` | The "window" of module 1: other modules read a claim only through it (D.9). `CountOtherClaimsWithFileAsync` returns only a number (risk signal, 6.5) | Module 1 · Intake |
+| `Readers/IClaimFileReader.cs` | A **separate** window of module 1: the original files with raw personal data. Only module 7 registers it (spec 10) | Module 1 · Intake |
 | `Readers/IReadResults.cs` | The window of module 2: files of a claim and their markdown (D.9) | Module 2 · Reading |
 | `Models/SafeFileRecord.cs`, `Models/FormContext.cs` | One redacted file and the form without personal data, as module 3 publishes them | Module 3 · Privacy |
 | `Readers/IRedactedResults.cs` | The window of module 3: safe files, safe text, form. Never the pii-vault (D.9, 3.12) | Module 3 · Privacy |

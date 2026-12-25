@@ -35,10 +35,11 @@ public static class ToolResults
             : null;
     }
 
-    private static IEnumerable<string> FilesOf(JsonElement inputs, string code) =>
+    // The file ids one risk rule names.
+    public static IEnumerable<string> FilesOf(JsonElement inputs, string code) =>
         inputs.TryGetProperty(code, out var signal) && signal.TryGetProperty("files", out var files)
             ? files.EnumerateArray().Select(f => f.GetString()!)
             : [];
 
-    private static JsonElement ToJson(ToolResult result) => JsonSerializer.SerializeToElement(result.Inputs, AegisJson.Options);
+    public static JsonElement ToJson(ToolResult result) => JsonSerializer.SerializeToElement(result.Inputs, AegisJson.Options);
 }

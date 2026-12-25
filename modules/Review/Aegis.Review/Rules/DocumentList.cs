@@ -12,10 +12,13 @@ public static class DocumentList
     {
         var warnings = ToolResults.WarningsByFile(run);
         return files
-            .Select(file => new ReviewDocument(file.FileId, file.FileName,
-                read.FirstOrDefault(d => d.Id == file.FileId)?.Outcome,
-                facts?.Documents.FirstOrDefault(d => d.Id == file.FileId),
-                warnings[file.FileId].ToList()))
+            .Select(file =>
+            {
+                var record = read.FirstOrDefault(d => d.Id == file.FileId);
+                return new ReviewDocument(file.FileId, file.FileName, file.ContentType, record?.Outcome, record?.ReadAt,
+                    facts?.Documents.FirstOrDefault(d => d.Id == file.FileId),
+                    warnings[file.FileId].ToList());
+            })
             .ToList();
     }
 }

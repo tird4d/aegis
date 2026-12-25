@@ -10,7 +10,9 @@ using Aegis.Review.Web.Adapters;
 using Aegis.Review.Web.Components;
 using Azure.Identity;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
+using Aegis.Contracts.Readers;
 using Microsoft.Azure.Cosmos;
+using MudBlazor.Services;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -23,6 +25,7 @@ System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = new("de-DE");
 
 // Blazor Server: components run on the server, the browser gets HTML updates over SignalR.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddMudServices();   // UI components of the panel (spec 10, decision H)
 
 // Telemetry: OpenTelemetry → the shared Application Insights (spec 03, I.16), like the Functions hosts.
 // The connection string is not in the repo: locally from user secrets, on Azure from an app setting.
@@ -45,6 +48,7 @@ string Setting(string name) =>
 
 // The windows of modules 1 to 5 (D.9). The vault window only here (7.3).
 builder.Services.AddClaimReader(Setting("CosmosEndpoint"), credential);
+builder.Services.AddClaimFileReader(Setting("BlobEndpoint"), credential);   // original files, only here
 builder.Services.AddReadResults(Setting("CosmosEndpoint"), Setting("BlobEndpoint"), credential);
 builder.Services.AddExtractionResults(Setting("CosmosEndpoint"), credential);
 builder.Services.AddAgentResults(Setting("CosmosEndpoint"), credential);
@@ -79,6 +83,19 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAntiforgery();
 app.MapStaticAssets();
+
+// Document preview (spec 10, decision I): the browser asks this app, this app reads the private Blob.
+// No file name in the answer, so the browser shows the file instead of downloading it.
+// Shows personal data: needs the login of spec 08 (T8.5) before real data may be used.
+app.MapGet("/review/{claimId:guid}/files/{fileId}", async (Guid claimId, string fileId, IClaimFileReader files, HttpContext http) =>
+{
+    if (await files.OpenAsync(claimId, fileId) is not { } file)
+        return Results.NotFound();
+    http.Response.Headers.XContentTypeOptions = "nosniff";      // the browser must not guess another type
+    http.Response.Headers.CacheControl = "private, no-store";   // personal data stays out of caches
+    return Results.Stream(file.Content, file.ContentType);
+});
+
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.Run();

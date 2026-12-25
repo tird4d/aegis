@@ -29,21 +29,24 @@ public class DecideClaimHandler(IAgentResults agent, IClaimReader claims, IDecis
         if (approve && command.Amount is not > 0)
             return new(["AmountRequired"]);
 
-        // Another decision or another amount is fine, but the human says why: later we evaluate the agent with it.
-        var followed = Follows(command.Decision, run.Recommendation);
-        var otherAmount = approve && command.Amount != ToolResults.Payout(run)?.Payout;
-        if ((followed != true || otherAmount) && string.IsNullOrWhiteSpace(command.Note))
+        if (NoteRequired(run, command.Decision, command.Amount) && string.IsNullOrWhiteSpace(command.Note))
             return new(["NoteRequired"]);
 
         var claim = await claims.GetAsync(command.ClaimId);
         var now = DateTimeOffset.UtcNow;
         await decisions.SaveAsync(new ReviewDecision(command.ClaimId, command.Decision, command.Note, command.Letter,
-            run.Recommendation.ToString(), followed, command.DecidedBy, now,
+            run.Recommendation.ToString(), Follows(command.Decision, run.Recommendation), command.DecidedBy, now,
             approve ? command.Amount : null, approve ? command.CountedInvoices : null));
         await decisions.SaveStepAsync(new ClaimStep("step", command.ClaimId, claim?.CorrelationId ?? Guid.Empty,
             StepStatus.Completed, Reason: command.Decision.ToString(), Attempts: 1, FinishedAt: now));
         return new([]);
     }
+
+    // Another decision or another amount is fine, but the human says why: later we evaluate the agent with it.
+    // Also used by the page, so the field is marked before the human clicks.
+    public static bool NoteRequired(AgentRun run, HumanDecision decision, decimal? amount) =>
+        Follows(decision, run.Recommendation) != true
+        || (decision == HumanDecision.Approve && amount != ToolResults.Payout(run)?.Payout);
 
     // ReferToExpert means "a human must look": the agent recommended no decision, so there is nothing
     // to follow (7.5). Null keeps these claims out of the agreement rate.

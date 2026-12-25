@@ -1,0 +1,76 @@
+@inherits ReviewPanel
+
+@if (Workspace.Invoices.Count > 0)
+{
+    <MudPaper Elevation="0" Class="card-section">
+        <MudText Typo="Typo.h5" HtmlTag="h2">Auszahlung berechnen</MudText>
+        @if (!IsDecided)
+        {
+            <MudText Color="Color.Secondary">Wählen Sie, welche Rechnungen zählen. Der Betrag passt sich sofort an.</MudText>
+        }
+        <MudGrid Spacing="6" Class="mt-1">
+            <MudItem xs="12" md="8">
+                <MudSimpleTable Elevation="0" Class="numbers">
+                    <thead><tr><th>Zählt</th><th>Rechnung</th><th>Datum</th><th style="text-align:right">Betrag</th></tr></thead>
+                    <tbody>
+                        @foreach (var invoice in Workspace.Invoices)
+                        {
+                            var counted = Workspace.IsCounted(invoice.FileId);
+                            <tr>
+                                <td>
+                                    <MudCheckBox T="bool" Value="counted" ValueChanged="value => CountAsync(invoice, value)" Color="Color.Primary"
+                                                 Disabled="IsDecided" AriaLabel="@($"{invoice.FileName} berücksichtigen")" />
+                                </td>
+                                <td class="break"><strong>@(invoice.Facts!.Invoice?.Vendor?.Value ?? invoice.FileName)</strong><br />@invoice.FileName
+                                    @foreach (var code in invoice.Warnings)
+                                    {
+                                        <MudText Typo="Typo.body2" Color="Color.Warning">@CheckList.RiskText(code).Title</MudText>
+                                    }
+                                </td>
+                                <td>@(invoice.Facts.Invoice?.Date is { } date ? GermanFormat.Date(date.Value) : "Unbekannt")</td>
+                                <td style="text-align:right" class="@(counted ? "" : "left-out")">
+                                    @(invoice.Facts.Invoice?.Total is { } total ? GermanFormat.Euro(total.Value) : "Nicht bestätigt")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+                @if (Review.Facts is { EstimateTotal: > 0 } facts)
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-3">Kostenvoranschläge über @GermanFormat.Euro(facts.EstimateTotal) zählen nicht. Bezahlt wird erst nach der Arbeit, mit einer Rechnung.</MudText>
+                }
+                @if (Advance > 0)
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">Die Anzahlung von @GermanFormat.Euro(Advance) ist nicht abgezogen. Bitte prüfen Sie, wer sie bezahlt hat.</MudText>
+                }
+            </MudItem>
+            <MudItem xs="12" md="4" Class="numbers">
+                <MudStack Row="true" Justify="Justify.SpaceBetween"><span>Summe der Rechnungen</span><span>@GermanFormat.Euro(Workspace.InvoiceTotal)</span></MudStack>
+                @if (Review.Payout is { } basis)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mt-2"><span>Selbstbeteiligung</span><span>−@GermanFormat.Euro(basis.Deductible)</span></MudStack>
+                    <MudDivider Class="my-3" />
+                    <MudStack Row="true" Justify="Justify.SpaceBetween"><MudText Typo="Typo.h6">Auszahlung</MudText><MudText Typo="Typo.h6">@GermanFormat.Euro(Workspace.Payout!.Value)</MudText></MudStack>
+                    @if (Workspace.Payout == basis.SumInsured)
+                    {
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">Begrenzt auf die Versicherungssumme.</MudText>
+                    }
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Warning" Class="mt-3">Die Auszahlung konnte nicht berechnet werden. Bitte geben Sie den Betrag unten selbst ein.</MudAlert>
+                }
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+}
+
+@code {
+    private decimal Advance => Workspace.CountedInvoices.Sum(i => i.Facts!.Invoice?.AdvancePayments?.Value ?? 0);
+
+    private Task CountAsync(ReviewDocument invoice, bool counted)
+    {
+        Workspace.SetCounted(invoice.FileId, counted);
+        return Refresh.InvokeAsync();
+    }
+}

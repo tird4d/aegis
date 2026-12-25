@@ -1,6 +1,7 @@
-using System.Globalization;
 using Aegis.Contracts.Models;
 using Aegis.Review.Models;
+
+using static Aegis.Review.Rules.GermanFormat;
 
 namespace Aegis.Review.Rules;
 
@@ -9,9 +10,6 @@ namespace Aegis.Review.Rules;
 // The name stays a token here; LetterRenderer puts it in when the letter is shown (7.3).
 public static class LetterTemplates
 {
-    // Fixed culture: the letter must look the same on every machine.
-    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
-
     public static string Build(HumanDecision decision, ClaimReview review, decimal? amount, IReadOnlyList<ReviewDocument> countedInvoices)
     {
         var body = decision switch
@@ -75,7 +73,4 @@ public static class LetterTemplates
         };
         return review.Run.Input.IncidentDate is { } date ? $"{peril} vom {Date(date)}" : peril;
     }
-
-    private static string Date(DateOnly date) => date.ToString("dd.MM.yyyy", German);
-    private static string Euro(decimal amount) => amount.ToString("N2", German) + " €";
 }

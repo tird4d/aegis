@@ -1,6 +1,7 @@
 using Aegis.Contracts.Json;
 using Aegis.Contracts.Readers;
 using Azure.Core;
+using Azure.Storage.Blobs;
 using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,5 +23,13 @@ public static class IntakeClientSetup
 
         var container = cosmos.GetContainer("claimscopilot", "claims");
         return services.AddSingleton<IClaimReader>(new CosmosClaimReader(container));
+    }
+
+    // The original files, only for module 7. Needs AddClaimReader too.
+    public static IServiceCollection AddClaimFileReader(
+        this IServiceCollection services, string blobEndpoint, TokenCredential credential)
+    {
+        var blobs = new BlobServiceClient(new Uri(blobEndpoint), credential);
+        return services.AddSingleton<IClaimFileReader>(p => new BlobClaimFileReader(p.GetRequiredService<IClaimReader>(), blobs));
     }
 }

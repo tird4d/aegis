@@ -40,7 +40,7 @@ public class ReviewQueries(
         var claim = await claims.GetAsync(claimId);
         var claimFacts = await facts.GetFactsAsync(claimId);
         var documents = DocumentList.Build(claim?.Files ?? [], await readResults.GetDocumentsAsync(claimId), claimFacts, run);
-        return new ClaimReview(claimId, claim?.Claimant.Name ?? "", run, claimFacts, documents,
+        return new ClaimReview(claimId, claim?.Claimant.Name ?? "", claim, run, claimFacts, documents,
             ToolResults.Payout(run), await decisions.GetAsync(claimId));
     }
 

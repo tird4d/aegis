@@ -1,0 +1,31 @@
+@inherits ReviewPanel
+
+<MudPaper Elevation="0" Class="card-section">
+    <MudGrid>
+        @foreach (var (label, value) in Values())
+        {
+            <MudItem xs="6" md="4" lg="2">
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@label</MudText>
+                <MudText Class="numbers"><strong>@value</strong></MudText>
+            </MudItem>
+        }
+    </MudGrid>
+    @if (Review.Run.Input.Description is { Length: > 0 } description)
+    {
+        <MudText Class="mt-4"><strong>Beschreibung:</strong> @description</MudText>
+    }
+</MudPaper>
+
+@code {
+    private IEnumerable<(string, string)> Values()
+    {
+        var unreadable = Review.Documents.Count(d => d.Outcome == ReadOutcome.Unreadable);
+        yield return ("Vertrag", Review.Claim?.PolicyNumber ?? "Unbekannt");
+        yield return ("Schadentag", Review.Run.Input.IncidentDate is { } date ? GermanFormat.Date(date) : "Nicht angegeben");
+        yield return ("Unterlagen", $"{Review.Documents.Count}" + (unreadable > 0 ? $", {unreadable} nicht lesbar" : ""));
+        yield return ("Berücksichtigte Rechnungen", $"{Workspace.CountedInvoices.Count} von {Workspace.Invoices.Count}");
+        yield return Review.Decision?.ApprovedAmount is { } approved
+            ? ("Genehmigter Betrag", GermanFormat.Euro(approved))
+            : ("Berechnete Auszahlung", Workspace.Payout is { } payout ? GermanFormat.Euro(payout) : "Nicht berechnet");
+    }
+}

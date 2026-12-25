@@ -1,0 +1,84 @@
+@inherits ReviewPanel
+@inject NavigationManager Navigation
+@using System.Text.Json
+
+<MudPaper Elevation="0" Class="card-section">
+    <MudGrid Spacing="6">
+        <MudItem xs="12" md="4">
+            <div class="recommendation">
+                <MudText Typo="Typo.body2" Color="Color.Primary"><strong>Empfehlung der KI</strong></MudText>
+                <MudText Typo="Typo.h5" HtmlTag="h2" Class="mb-2">@GermanTexts.Of(run.Recommendation)</MudText>
+                <MudText>@run.Summary</MudText>
+            </div>
+            @if (run.GuardrailViolations.Count > 0)
+            {
+                <MudAlert Severity="Severity.Warning" Class="mt-3">
+                    Die KI wollte „@GermanTexts.Of(run.ModelRecommendation)“. Die festen Regeln haben das gestoppt:
+                    @string.Join(", ", run.GuardrailViolations.Select(GermanTexts.Guardrail)).
+                </MudAlert>
+            }
+        </MudItem>
+        <MudItem xs="12" md="8">
+            <MudText Typo="Typo.h6" HtmlTag="h2">Prüfungen</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">Feste Regeln, nicht von der KI berechnet.</MudText>
+            @foreach (var check in checks)
+            {
+                <div class="check-row">
+                    <MudChip T="string" Label="true" Size="Size.Small" Variant="Variant.Text" Color="@ColorOf(check.Level)" Style="min-width:84px">@LabelOf(check.Level)</MudChip>
+                    <div>
+                        <MudText><strong>@check.Title</strong></MudText>
+                        <MudText>@check.Text</MudText>
+                        @foreach (var file in check.Files)
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Class="mt-2 mr-2"
+                                       OnClick="() => OpenAsync(file)">@NameOf(file)</MudButton>
+                        }
+                    </div>
+                </div>
+            }
+            <MudExpansionPanels Elevation="0" Class="mt-3">
+                <MudExpansionPanel Text="Technische Details" Dense="true">
+                    <MudText Typo="Typo.body2" Class="mb-2 break">@run.Model, @run.PromptVersion, @(run.InputTokens + run.OutputTokens) Tokens, Trace @(Review.Claim?.CorrelationId.ToString("N") ?? "unbekannt")</MudText>
+                    @foreach (var call in run.ToolCalls)
+                    {
+                        <MudText Typo="Typo.body2"><strong>@call.Tool</strong>: @call.Result.Verdict</MudText>
+                        <pre class="break" style="white-space:pre-wrap;font-size:.8rem">@JsonSerializer.Serialize(call.Result.Inputs, Json)</pre>
+                    }
+                </MudExpansionPanel>
+            </MudExpansionPanels>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
+@code {
+    private static readonly JsonSerializerOptions Json = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private AgentRun run => Review.Run;
+    private IReadOnlyList<CheckItem> checks = [];
+
+    protected override void OnParametersSet() => checks = CheckList.Build(Review);
+
+    // Opens the file in the panel "Unterlagen" and jumps there.
+    private async Task OpenAsync(string fileId)
+    {
+        Workspace.Select(fileId);
+        await Refresh.InvokeAsync();
+        Navigation.NavigateTo($"review/{Review.ClaimId}#unterlagen");
+    }
+
+    private string NameOf(string fileId) => Review.Documents.FirstOrDefault(d => d.FileId == fileId)?.FileName ?? fileId;
+
+    private static string LabelOf(CheckLevel level) => level switch
+    {
+        CheckLevel.Ok => "Erfüllt",
+        CheckLevel.Warning => "Auffällig",
+        _ => "Nicht erfüllt",
+    };
+
+    private static Color ColorOf(CheckLevel level) => level switch
+    {
+        CheckLevel.Ok => Color.Success,
+        CheckLevel.Warning => Color.Warning,
+        _ => Color.Error,
+    };
+}

@@ -3,6 +3,8 @@
 
 <PageTitle>Sachbearbeitung</PageTitle>
 
+<div class="plain">
+
 <h1>Sachbearbeitung</h1>
 <p class="muted">Claims the agent has checked. Open claims first.</p>
 
@@ -26,7 +28,7 @@ else
                 <tr class="@(item.Decision is null ? "open" : "done")">
                     <td><a href="review/@item.ClaimId"><code>@item.ClaimId.ToString()[..8]</code></a></td>
                     <td>@item.Peril</td>
-                    <td><Badge Text="@item.Recommendation.ToString()" />
+                    <td><strong>@GermanTexts.Of(item.Recommendation)</strong>
                         @if (item.GuardrailFired) { <span class="chip warn" title="Guardrail changed the model's answer">guardrail</span> }
                     </td>
                     <td>@foreach (var risk in item.RiskSignals) { <span class="chip warn">@risk</span> }</td>
@@ -37,6 +39,7 @@ else
         </tbody>
     </table>
 }
+</div>
 
 @code {
     private IReadOnlyList<QueueItem>? items;

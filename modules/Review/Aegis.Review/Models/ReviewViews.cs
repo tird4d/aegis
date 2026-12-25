@@ -17,6 +17,7 @@ public record QueueItem(
 public record ClaimReview(
     Guid ClaimId,
     string CustomerName,                   // real name: module 7 is for the human, behind a login (7.3)
+    Claim? Claim,
     AgentRun Run,
     ClaimFacts? Facts,
     IReadOnlyList<ReviewDocument> Documents,   // every file, also the ones that could not be read

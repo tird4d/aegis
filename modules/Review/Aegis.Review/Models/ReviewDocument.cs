@@ -6,7 +6,9 @@ namespace Aegis.Review.Models;
 public record ReviewDocument(
     string FileId,
     string FileName,
+    string ContentType,                // checked by module 1: PDF, JPG or PNG
     ReadOutcome? Outcome,              // module 2; null = not read yet
+    DateTimeOffset? ReadAt,
     FileExtraction? Facts,             // module 4; null for a file that could not be read
     IReadOnlyList<string> Warnings)    // codes of the risk rules that name this file
 {

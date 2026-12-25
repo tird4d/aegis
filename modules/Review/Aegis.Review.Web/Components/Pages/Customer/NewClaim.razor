@@ -3,6 +3,8 @@
 
 <PageTitle>Schaden melden</PageTitle>
 
+<div class="plain">
+
 <h1>Schaden melden</h1>
 
 @if (result?.ClaimId is { } claimId)
@@ -58,6 +60,7 @@ else
         <button type="submit" disabled="@sending">@(sending ? "Wird gesendet …" : "Schaden melden")</button>
     </EditForm>
 }
+</div>
 
 @code {
     private ClaimForm form = new();

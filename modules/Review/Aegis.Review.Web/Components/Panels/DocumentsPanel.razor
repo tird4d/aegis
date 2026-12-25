@@ -1,0 +1,144 @@
+@inherits ReviewPanel
+
+<MudPaper Elevation="0" Class="card-section" id="unterlagen">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-3">
+        <MudText Typo="Typo.h5" HtmlTag="h2" Style="flex:1">Unterlagen</MudText>
+        @if (Review.Documents.Count > 1)
+        {
+            <MudButton Variant="Variant.Outlined" OnClick="() => MoveAsync(-1)">Vorherige</MudButton>
+            <MudText Class="numbers">@(Workspace.Position + 1) von @Review.Documents.Count</MudText>
+            <MudButton Variant="Variant.Outlined" OnClick="() => MoveAsync(1)">Nächste</MudButton>
+        }
+    </MudStack>
+
+    @if (Workspace.Selected is not { } selected)
+    {
+        <MudText>Zu diesem Fall wurden keine Dateien eingereicht.</MudText>
+    }
+    else
+    {
+        <div class="documents">
+            <div class="document-list">
+                @foreach (var group in Review.Documents.GroupBy(GermanTexts.Group))
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2"><strong>@group.Key (@group.Count())</strong></MudText>
+                    <MudList T="string" Dense="true" Padding="false">
+                        @foreach (var document in group)
+                        {
+                            <MudListItem T="string" Class="@(document == selected ? "selected" : "")" OnClick="() => SelectAsync(document)">
+                                <MudStack Row="true" Justify="Justify.SpaceBetween" Spacing="2">
+                                    <strong class="break">@TitleOf(document)</strong>
+                                    @if (AmountOf(document) is { } amount) { <span class="numbers" style="white-space:nowrap">@GermanFormat.Euro(amount)</span> }
+                                </MudStack>
+                                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="break">@document.FileName</MudText>
+                                @foreach (var warning in WarningsOf(document))
+                                {
+                                    <MudChip T="string" Label="true" Size="Size.Small" Variant="Variant.Text" Color="Color.Warning">@warning</MudChip>
+                                }
+                            </MudListItem>
+                        }
+                    </MudList>
+                }
+            </div>
+
+            <div class="viewer">
+                @if (selected.Outcome == ReadOutcome.Unreadable)
+                {
+                    <MudPaper Elevation="0" Class="pa-6 ma-4 text-center">
+                        <MudText Typo="Typo.h6">Diese Datei konnte nicht gelesen werden</MudText>
+                        <MudText Class="my-3">Aus ihr wurde nichts übernommen. Fordern Sie eine neue Kopie an.</MudText>
+                        @if (!IsDecided)
+                        {
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RequestCopyAsync">Neue Kopie anfordern</MudButton>
+                        }
+                    </MudPaper>
+                }
+                else if (selected.ContentType == "application/pdf")
+                {
+                    <iframe @key="selected.FileId" src="@(UrlOf(selected) + "#navpanes=0")" title="@selected.FileName"></iframe>
+                }
+                else
+                {
+                    <img @key="selected.FileId" src="@UrlOf(selected)" alt="@selected.FileName" />
+                }
+            </div>
+
+            <div>
+                <MudText Typo="Typo.h6" HtmlTag="h3" Class="break">@TitleOf(selected)</MudText>
+                <MudLink Href="@UrlOf(selected)" Target="_blank" Class="break">@selected.FileName</MudLink>
+                @if (selected.Facts?.DocumentType == DocumentType.Photo)
+                {
+                    <MudText Class="mt-3">Die KI hat dieses Foto nicht ausgewertet. Bitte prüfen Sie selbst, ob es zum Schaden passt.</MudText>
+                }
+                @foreach (var code in selected.Warnings)
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3">@CheckList.RiskText(code).Text</MudAlert>
+                }
+                @if (FactsOf(selected).ToList() is { Count: > 0 } facts)
+                {
+                    <MudText Class="mt-4"><strong>Erkannte Werte</strong></MudText>
+                    @foreach (var (name, value, quote) in facts)
+                    {
+                        <div class="py-2" style="border-bottom:1px solid var(--mud-palette-lines-default)">
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">@name</MudText>
+                            <MudText Class="break"><strong>@value</strong></MudText>
+                            <MudText Typo="Typo.body2" Class="break">Textstelle: „@quote“</MudText>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+</MudPaper>
+
+@code {
+    private Task SelectAsync(ReviewDocument document)
+    {
+        Workspace.Select(document.FileId);
+        return Refresh.InvokeAsync();
+    }
+
+    private Task MoveAsync(int step)
+    {
+        Workspace.Move(step);
+        return Refresh.InvokeAsync();
+    }
+
+    private Task RequestCopyAsync()
+    {
+        Workspace.Choice = HumanDecision.RequestDocuments;
+        return Refresh.InvokeAsync();
+    }
+
+    // Our own endpoint (Program.cs); the browser never gets a storage address.
+    private string UrlOf(ReviewDocument document) => $"review/{Review.ClaimId}/files/{document.FileId}";
+
+    private static string TitleOf(ReviewDocument document) =>
+        document.Facts?.Invoice?.Vendor?.Value ?? document.Facts?.Receipt?.Item?.Value ?? document.FileName;
+
+    private static decimal? AmountOf(ReviewDocument document) =>
+        document.Facts?.Invoice?.Total?.Value ?? document.Facts?.Receipt?.Price?.Value;
+
+    private static IEnumerable<string> WarningsOf(ReviewDocument document) =>
+        document.Warnings.Select(code => CheckList.RiskText(code).Title)
+            .Concat(document.NeedsNewCopy ? ["Neue Kopie nötig"] : []);
+
+    private static IEnumerable<(string Name, string Value, string Quote)> FactsOf(ReviewDocument document)
+    {
+        if (document.Facts?.Invoice is { } invoice)
+        {
+            if (invoice.Vendor is { } vendor) yield return ("Firma", vendor.Value, vendor.Quote);
+            if (invoice.Date is { } date) yield return ("Datum", GermanFormat.Date(date.Value), date.Quote);
+            if (invoice.Total is { } total) yield return ("Betrag", GermanFormat.Euro(total.Value), total.Quote);
+            if (invoice.AdvancePayments is { } advance) yield return ("Schon angezahlt", GermanFormat.Euro(advance.Value), advance.Quote);
+        }
+        if (document.Facts?.Receipt is { } receipt)
+        {
+            if (receipt.Item is { } item) yield return ("Gekauft", item.Value, item.Quote);
+            if (receipt.PurchaseDate is { } bought) yield return ("Kaufdatum", GermanFormat.Date(bought.Value), bought.Quote);
+            if (receipt.Price is { } price) yield return ("Preis", GermanFormat.Euro(price.Value), price.Quote);
+        }
+        if (document.Facts?.PoliceReport?.IncidentDate is { } incident)
+            yield return ("Tattag", GermanFormat.Date(incident.Value), incident.Quote);
+    }
+}

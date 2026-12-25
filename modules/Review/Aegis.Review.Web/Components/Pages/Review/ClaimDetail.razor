@@ -1,51 +1,74 @@
 @page "/review/{ClaimId:guid}"
 @inject ReviewQueries Queries
 
-<PageTitle>Claim @ClaimId.ToString()[..8]</PageTitle>
+<PageTitle>Schadenfall @ShortId</PageTitle>
 
-<p><a href="review">← Sachbearbeitung</a></p>
+<MudLink Href="review">Zurück zu den Schadenfällen</MudLink>
 
 @if (loading)
 {
-    <p>Loading …</p>
+    <MudProgressLinear Indeterminate="true" Class="my-6" />
 }
-else if (review is null)
+else if (workspace is null)
 {
-    <p>The agent has not finished this claim yet. Try again in a moment.</p>
+    <MudAlert Severity="Severity.Info" Class="my-6">Die Prüfung dieses Falls läuft noch. Bitte versuchen Sie es in einer Minute wieder.</MudAlert>
 }
 else
 {
-    <h1>Claim <code>@ClaimId.ToString()[..8]</code> · @review.CustomerName</h1>
+    var review = workspace.Review;
+    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap" Class="mt-2 mb-5">
+        <div>
+            <MudText Typo="Typo.h4" HtmlTag="h1">@GermanTexts.Of(review.Run.Input.Peril), @review.CustomerName</MudText>
+            <MudText Color="Color.Secondary">Fall @ShortId@(review.Claim is { } claim ? $", eingegangen am {GermanFormat.DateTime(claim.ReceivedAt)}" : "")</MudText>
+        </div>
+        @if (review.Decision is { } decision)
+        {
+            <MudChip T="string" Label="true" Color="Color.Success">Entschieden: @GermanTexts.Of(decision.Decision)</MudChip>
+        }
+        else
+        {
+            <MudChip T="string" Label="true" Color="Color.Warning" Variant="Variant.Text">Wartet auf Ihre Entscheidung</MudChip>
+        }
+    </MudStack>
 
     @* The page is a list of panels (ReviewPanels.All). A new section = one component + one line there. *@
-    <div class="panels">
-        @foreach (var panel in ReviewPanels.All)
-        {
-            <section class="card panel @panel.CssClass">
-                <h2>@panel.Title</h2>
-                <DynamicComponent Type="panel.Component"
-                                  Parameters="@(new Dictionary<string, object> { ["Review"] = review, ["Changed"] = reload })" />
-            </section>
-        }
-    </div>
+    @foreach (var panel in ReviewPanels.All)
+    {
+        <DynamicComponent Type="panel" Parameters="@(new Dictionary<string, object>
+            { ["Workspace"] = workspace, ["Refresh"] = refresh, ["Saved"] = saved })" />
+    }
 }
 
 @code {
     [Parameter] public Guid ClaimId { get; set; }
 
-    private ClaimReview? review;
+    private ReviewWorkspace? workspace;
     private bool loading = true;
-    private EventCallback reload;
+    private Guid loadedId;
+    private EventCallback refresh;
+    private EventCallback saved;
+
+    private string ShortId => ClaimId.ToString()[..8];
+
+    protected override void OnInitialized()
+    {
+        // Blazor draws a component again after each of its own events, so "refresh" has nothing else to do.
+        refresh = EventCallback.Factory.Create(this, () => { });
+        saved = EventCallback.Factory.Create(this, LoadAsync);
+    }
 
     protected override async Task OnParametersSetAsync()
     {
-        reload = EventCallback.Factory.Create(this, LoadAsync);
-        await LoadAsync();
+        if (loadedId != ClaimId)   // a jump inside the page must not throw away the human's work
+            await LoadAsync();
     }
 
     private async Task LoadAsync()
     {
-        review = await Queries.GetClaimAsync(ClaimId);
+        loadedId = ClaimId;
+        loading = true;
+        var review = await Queries.GetClaimAsync(ClaimId);
+        workspace = review is null ? null : new ReviewWorkspace(review);
         loading = false;
     }
 }
