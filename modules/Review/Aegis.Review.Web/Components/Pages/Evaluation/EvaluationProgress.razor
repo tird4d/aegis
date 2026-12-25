@@ -1,0 +1,59 @@
+@* The progress over time: one point per run. Changes that were taken back are hollow and not on the line. *@
+
+<section class="card-section">
+    <MudStack Row="true" Wrap="Wrap.Wrap" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
+        <MudText Typo="Typo.h6" HtmlTag="h2">Entwicklung der bestandenen Testfälle</MudText>
+        <div class="legend"><span class="dot"></span>Behalten<span class="dot hollow"></span>Ausprobiert und verworfen</div>
+    </MudStack>
+    <div class="progress">
+        <svg viewBox="0 0 @Width @Height" role="img" aria-label="@Description">
+            @for (var percent = lowest; percent <= 100; percent += 10)
+            {
+                <g>
+                    <line x1="@Left" x2="@(Width - 20)" y1="@Y(percent)" y2="@Y(percent)" class="grid" />
+                    <text x="@(Left - 12)" y="@(Y(percent) + 5)" text-anchor="end">@percent %</text>
+                </g>
+            }
+            <polyline points="@Line" />
+            @foreach (var p in points)
+            {
+                <g>
+                    <title>@($"Lauf {p.Number}: {p.Change}, {p.Passed} von {p.Total}")</title>
+                    <circle cx="@p.X" cy="@p.Y" r="22" class="hit" />
+                    <circle cx="@p.X" cy="@p.Y" r="7" class="@(p.Kept ? "point" : "point hollow")" />
+                    <text x="@p.X" y="@(p.Kept ? p.Y - 18 : p.Y + 30)" text-anchor="middle" class="@(p.Kept ? "value" : "")">@(p.Kept ? $"{p.Percent} %" : "verworfen")</text>
+                    <text x="@p.X" y="@(Height - 26)" text-anchor="middle" class="value">Lauf @p.Number</text>
+                    <text x="@p.X" y="@(Height - 6)" text-anchor="middle">@p.Passed von @p.Total</text>
+                </g>
+            }
+        </svg>
+    </div>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">Ein Lauf pro Änderung, ohne die zurückgehaltenen Fälle. Die Skala beginnt bei @lowest %.</MudText>
+</section>
+
+@code {
+    private const int Width = 1000, Height = 330, Left = 70, Top = 30, Bottom = 260;
+
+    private record Point(int Number, string Change, bool Kept, int Passed, int Total, int Percent, int X, int Y);
+
+    [Parameter, EditorRequired] public IReadOnlyList<EvalRun> Runs { get; set; } = [];
+
+    private IReadOnlyList<Point> points = [];
+    private int lowest = 60;   // start of the scale
+
+    protected override void OnParametersSet()
+    {
+        var shares = Runs.Select(r => r.Cases.Where(c => !c.Holdout).ToList())
+            .Select(cases => (Passed: cases.Count(c => c.Passed), Total: cases.Count)).ToList();
+        lowest = Math.Min(60, shares.Min(s => 100 * s.Passed / s.Total) / 10 * 10);
+        var step = (Width - Left - 120) / Math.Max(1, Runs.Count - 1);
+        points = Runs.Select((run, i) => new Point(i + 1, run.Change, run.Kept != false, shares[i].Passed, shares[i].Total,
+            100 * shares[i].Passed / shares[i].Total, X: Left + 50 + i * step, Y: Y(100.0 * shares[i].Passed / shares[i].Total))).ToList();
+    }
+
+    // Whole pixels only: a German "83,9" would not be valid SVG.
+    private int Y(double percent) => (int)Math.Round(Bottom - (percent - lowest) / (100 - lowest) * (Bottom - Top));
+
+    private string Line => string.Join(' ', points.Where(p => p.Kept).Select(p => $"{p.X},{p.Y}"));
+    private string Description => "Bestandene Testfälle: " + string.Join(", ", points.Select(p => $"Lauf {p.Number} {p.Percent} Prozent{(p.Kept ? "" : " (verworfen)")}"));
+}
