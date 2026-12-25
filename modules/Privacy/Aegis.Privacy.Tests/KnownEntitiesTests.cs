@@ -46,6 +46,15 @@ public class KnownEntitiesTests
         Assert.Contains(found, e => e.Type == PiiType.Person && e.Text == "MUSTERFRAU");
     }
 
+    // Found by the evaluation (privacy-12).
+    [Fact]
+    public void Finds_the_name_in_the_genitive()
+    {
+        var found = KnownEntities.Find("In Frau Musterfraus Wohnung", Known);
+
+        Assert.Contains(found, e => e.Type == PiiType.Person && e.Text == "Musterfraus");
+    }
+
     [Fact]
     public void Finds_a_phone_number_written_in_another_format()
     {

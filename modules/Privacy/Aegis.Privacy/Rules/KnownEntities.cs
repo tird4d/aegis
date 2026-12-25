@@ -61,6 +61,7 @@ public static class KnownEntities
     // - upper/lower case does not matter
     // - spaces are flexible: "Müllerstr. 100" also finds "Müllerstr.100" and a line break between the words
     // - phone numbers: only the digits count, any separators between them
+    // - a person also with a final "s" (genitive)
     // - not inside a longer word: "Muster" does not match "Musterfrau"
     private static Regex PatternFor(KnownValue value)
     {
@@ -74,6 +75,10 @@ public static class KnownEntities
         {
             var words = value.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Regex.Escape);
             core = string.Join(@"\s*", words);
+            if (value.Type == PiiType.Person)
+            {
+                core += "s?";   // German genitive: "Frau Beispiels Wohnung"
+            }
         }
 
         // (?<!\w) = "no letter/digit before", (?!\w) = "no letter/digit after".
