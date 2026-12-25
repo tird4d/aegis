@@ -15,6 +15,7 @@ A case is passed only if every try is right. The texts are German, like the pane
 | 5 | 2026-12-25-184208 | Prompt „agent“: eine fehlende Rechnung ist kein Grund für die Fachprüfung | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 6 of 6 (100 %) | 8 of 8 (100 %) | 26 of 31 (83 %) | – | 0 of 8 | 0 of 8 | yes |
 | 6 | 2026-12-25-195350 | Prompt „police_report“: deutsches Datumsformat erklärt | 3 of 4 (75 %) | 3 of 6 (50 %) | 7 of 7 (100 %) | 6 of 6 (100 %) | 8 of 8 (100 %) | 27 of 31 (87 %) | – | 0 of 8 | 0 of 8 | yes |
 | 7 | 2026-12-25-201108 | Fünf schwierigere Testfälle dazu | 3 of 4 (75 %) | 4 of 8 (50 %) | 7 of 8 (87 %) | 6 of 6 (100 %) | 10 of 10 (100 %) | 30 of 36 (83 %) | – | 0 of 10 | 0 of 10 | yes |
+| 8 | 2026-12-25-201550 | Prüfung gegen das Zitat kennt abgekürzte Monate | 3 of 4 (75 %) | 4 of 8 (50 %) | 8 of 8 (100 %) | 6 of 6 (100 %) | 10 of 10 (100 %) | 31 of 36 (86 %) | – | 0 of 10 | 0 of 10 | yes |
 
 ## 1. Ausgangslage
 
@@ -176,6 +177,25 @@ Prompt `police_report@87935853` → `police_report@e2a5d8cb`:
 | Case | Right | Expected | Got |
 |---|---|---|---|
 | facts-11: Datum mit abgekürztem Monat | 0 of 3 | date: 2026-12-18 | (empty) |
+| ocr-03: Dunkles, schiefes und unscharfes Foto | 0 of 1 | words: all found | missing: 18.12.2026 |
+| privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
+| privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
+| privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
+| privacy-12: Name im Genitiv | 0 of 1 | replaced: none found | found: Beispiels |
+
+## 8. Prüfung gegen das Zitat kennt abgekürzte Monate
+
+- **Why:** facts-11: Unsere eigene Regel aus Lauf 2 verwarf „18. Dez. 2026“, weil sie nur ausgeschriebene Monate kannte.
+- **Before and after:** 30 → 31 of 36 common cases
+- **Better:** facts-11
+- **Worse:** none
+- **Conclusion:** facts-11 ist dreimal richtig, kein anderer Fall wurde schlechter. Der Fehler lag in unserer Regel, nicht im Modell.
+- **Kept:** yes
+- **Run:** 2026-12-25 20:15 UTC, commit `db51037`, model `gpt-5.4-mini`, 183680 tokens in, 21734 out
+- **Prompts:** `classify@a108dedb`, `invoice@b687b85d`, `receipt@f2c45614`, `police_report@e2a5d8cb`, `agent@54a2b274`
+
+| Case | Right | Expected | Got |
+|---|---|---|---|
 | ocr-03: Dunkles, schiefes und unscharfes Foto | 0 of 1 | words: all found | missing: 18.12.2026 |
 | privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
 | privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
