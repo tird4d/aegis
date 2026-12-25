@@ -10,6 +10,7 @@ A case is passed only if every try is right. Holdout cases were never used to im
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 2026-12-25-180246 | Baseline | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | 12 of 14 (85 %) | 0 of 8 | 0 of 8 |
 | 2 | 2026-12-25-182343 | Grounding compares the value with its quote | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 |
+| 3 | 2026-12-25-183210 | Agent prompt: payout 0 goes to an expert | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 |
 
 ## 1. Baseline
 
@@ -46,3 +47,31 @@ A case is passed only if every try is right. Holdout cases were never used to im
 | privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
 | privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
 | recommendation-07: Schaden kleiner als die Selbstbeteiligung | 0 of 3 | recommendation: ReferToExpert | Approve |
+
+## 3. Agent prompt: payout 0 goes to an expert
+
+- **Why:** recommendation-07: the damage is below the deductible, but the model recommended Approve in 3 of 3 tries; only the guardrail stopped it
+- **Before and after:** 25 → 25 of 31 common cases
+- **Better:** recommendation-07
+- **Worse:** recommendation-02
+- **Conclusion:** Not kept. It fixed recommendation-07 but broke recommendation-02 (0 of 3): there the invoice is still missing, so the payout is Unknown, and the model sent the claim to an expert instead of asking for the document. Probably it treats Unknown like 0. Next try: name the exact verdict NothingToPay.
+- **Run:** 2026-12-25 18:32 UTC, commit `24bdbbd`, model `gpt-5.4-mini`, 158606 tokens in, 19421 out
+- **Prompts:** `classify@a108dedb`, `invoice@b687b85d`, `receipt@f2c45614`, `police_report@87935853`, `agent@7868a0a6`
+
+Prompt `agent@8d0b4ebc` → `agent@7868a0a6`:
+
+```diff
+-   - Approve: only if the claim is covered, no documents are missing and there are no risk signals.
+-   - ReferToExpert: if the claim is not covered, coverage is unknown, there are risk signals, or anything is unclear.
++   - Approve: only if the claim is covered, no documents are missing, there are no risk signals and CalculatePayout returns a payout above 0.
++   - ReferToExpert: if the claim is not covered, coverage is unknown, there are risk signals, the payout is 0, or anything is unclear.
+```
+
+| Case | Right | Expected | Got |
+|---|---|---|---|
+| facts-08: Polizeibericht mit drei Daten | 0 of 3 | incidentDate: 2026-12-10 | (empty) |
+| ocr-03: Dunkles, schiefes und unscharfes Foto | 0 of 1 | words: all found | missing: 18.12.2026 |
+| privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
+| privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
+| privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
+| recommendation-02: Diebstahl ohne polizeiliche Anzeige | 0 of 3 | recommendation: RequestDocuments | ReferToExpert |
