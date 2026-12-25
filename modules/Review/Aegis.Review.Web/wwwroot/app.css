@@ -91,4 +91,6 @@ h1:focus { outline:none; }   /* Blazor focuses the title after navigation (for s
     .eval-row .track { grid-row:2; grid-column:1 / -1; }
     .eval-cases { grid-template-columns:minmax(0,1fr); }
     .eval-list { max-height:300px; }
+    .eval-cases .mud-simple-table { overflow-x:auto; }
+    .eval-cases table { min-width:540px; }   /* scroll instead of broken words */
 }
