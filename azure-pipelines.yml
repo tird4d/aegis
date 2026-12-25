@@ -31,7 +31,12 @@ stages:
               packageType: sdk
               version: 10.0.x
 
-          - script: dotnet restore Aegis.slnx -v normal
+          - script: |
+              dotnet restore Aegis.slnx && exit 0
+              echo "--- restore failed; NuGet sources and the errors kept in project.assets.json:"
+              dotnet nuget list source
+              python3 -c "import json; print(json.load(open('modules/Contracts/Aegis.Contracts/obj/project.assets.json')).get('logs'))"
+              exit 1
             displayName: Restore packages
 
           # All tests. A failing test stops the pipeline: nothing is deployed.
