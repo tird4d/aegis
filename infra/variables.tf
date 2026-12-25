@@ -20,3 +20,15 @@ variable "review_image_tag" {
   type        = string
   default     = "v1"
 }
+
+variable "devops_issuer" {
+  description = "Issuer of the Azure DevOps service connection (shown when it is created). Empty until then."
+  type        = string
+  default     = ""
+}
+
+variable "devops_subject" {
+  description = "Subject of the Azure DevOps service connection, e.g. sc://abbasi-tirdad/aegis/aegis-azure. Empty until then."
+  type        = string
+  default     = ""
+}

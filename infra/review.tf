@@ -63,6 +63,12 @@ resource "azurerm_container_app_environment" "main" {
   location                   = azurerm_resource_group.main.location
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
   tags                       = local.tags
+
+  # Azure adds this serverless profile by itself; written here so Terraform does not try to remove it.
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 }
 
 # Temporary until T8.6 (Entra): the function key of Intake, so the form can call Intake on Azure.
@@ -76,6 +82,7 @@ resource "azurerm_container_app" "review" {
   resource_group_name          = azurerm_resource_group.main.name
   container_app_environment_id = azurerm_container_app_environment.main.id
   revision_mode                = "Single"
+  workload_profile_name        = "Consumption"
   tags                         = local.tags
 
   identity {
@@ -144,6 +151,11 @@ resource "azurerm_container_app" "review" {
         secret_name = "intake-key"
       }
     }
+  }
+
+  # The image belongs to the pipeline (it sets review:<commit>); Terraform must not set it back to v1.
+  lifecycle {
+    ignore_changes = [template[0].container[0].image]
   }
 
   depends_on = [azurerm_role_assignment.review_acr]

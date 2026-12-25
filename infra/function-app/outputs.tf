@@ -14,3 +14,8 @@ output "app_name" {
 output "hostname" {
   value = azurerm_function_app_flex_consumption.app.default_hostname
 }
+
+output "app_id" {
+  description = "Resource id of the Function App (scope for the pipeline's deploy role)."
+  value       = azurerm_function_app_flex_consumption.app.id
+}

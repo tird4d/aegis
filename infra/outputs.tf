@@ -40,3 +40,8 @@ output "review_url" {
 output "acr_login_server" {
   value = azurerm_container_registry.main.login_server
 }
+
+output "pipeline_identity_client_id" {
+  description = "Goes into the Azure DevOps service connection (manual workload identity federation)."
+  value       = azurerm_user_assigned_identity.pipeline.client_id
+}

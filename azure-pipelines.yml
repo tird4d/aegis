@@ -1,0 +1,94 @@
+# CI/CD for Aegis (spec 08, T8.7). One pipeline for everything (decision: build and test all, deploy all):
+# a change in Contracts or a client "window" can affect several modules, and the tests take seconds.
+# Infrastructure is NOT deployed here: terraform apply runs from the laptop (spec 08, decision B).
+
+trigger:
+  branches:
+    include: [main]
+
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  azureSubscription: aegis-azure        # service connection (workload identity federation, no secret)
+  resourceGroup: rg-aegis
+  suffix: emux32                        # random suffix of the resource names (terraform output)
+  acr: acraegisemux32
+  version: $(Build.SourceVersion)       # commit id = version of every package and image
+
+stages:
+  # ---------- 1. Build, test, package ----------
+  - stage: Build
+    jobs:
+      - job: build
+        steps:
+          - task: UseDotNet@2
+            inputs:
+              packageType: sdk
+              version: 10.0.x
+
+          # All tests. A failing test stops the pipeline: nothing is deployed.
+          - script: dotnet test --configuration Release
+            displayName: Build and test
+
+          # One zip per Function App. The commit id goes into the assembly (service.version in telemetry).
+          - script: |
+              set -e
+              for m in Intake Dispatcher Reading Privacy Extraction Agent; do
+                dotnet publish modules/$m/Aegis.$m.Functions -c Release \
+                  -p:InformationalVersion=$(version) -o out/$m
+                (cd out/$m && zip -qr $(Build.ArtifactStagingDirectory)/${m,,}.zip .)
+              done
+            displayName: Package Function Apps
+
+          # The zips are kept with this run: rollback = run the Deploy stage of an older run again.
+          - publish: $(Build.ArtifactStagingDirectory)
+            artifact: functions
+
+  # ---------- 2. Deploy (only for main, not for pull requests) ----------
+  - stage: Deploy
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: functions
+        strategy:
+          matrix:
+            intake:     { module: intake }
+            dispatcher: { module: dispatcher }
+            reading:    { module: reading }
+            privacy:    { module: privacy }
+            extraction: { module: extraction }
+            agent:      { module: agent }
+        steps:
+          - download: current
+            artifact: functions
+          - task: AzureCLI@2
+            displayName: Deploy $(module)
+            inputs:
+              azureSubscription: $(azureSubscription)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az functionapp deployment source config-zip \
+                  -g $(resourceGroup) -n func-aegis-$(module)-$(suffix) \
+                  --src $(Pipeline.Workspace)/functions/$(module).zip
+
+      - job: review
+        steps:
+          # Build the image inside ACR (no Docker on the agent), tag = commit id, then switch the app to it.
+          # Container Apps starts a new revision and moves traffic only when it is healthy.
+          - task: AzureCLI@2
+            displayName: Build and deploy Review
+            inputs:
+              azureSubscription: $(azureSubscription)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -e
+                az acr build -r $(acr) -t review:$(version) -f modules/Review/Aegis.Review.Web/Dockerfile . --no-logs
+                az containerapp update -g $(resourceGroup) -n ca-aegis-review \
+                  --image $(acr).azurecr.io/review:$(version)
