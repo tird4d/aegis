@@ -5,7 +5,7 @@ using Aegis.Evaluation.Ports;
 namespace Aegis.Evaluation.Handlers;
 
 // Runs every case with the runner of its group, repeats it, and collects the results.
-public class RunCasesHandler(IEnumerable<IGroupRunner> runners)
+public class RunCasesHandler(IEnumerable<IGroupRunner> runners, TimeSpan retryDelay)
 {
     // Few at the same time: the model deployment has a token limit per minute and is shared with the app.
     public const int MaxParallel = 3;
@@ -27,7 +27,7 @@ public class RunCasesHandler(IEnumerable<IGroupRunner> runners)
             {
                 try
                 {
-                    var answer = await runner.RunAsync(testCase);
+                    var answer = await RunWithRetryAsync(runner, testCase);
                     attempts.Add(new Attempt(answer.Checks));
                     Interlocked.Add(ref input, answer.InputTokens);
                     Interlocked.Add(ref output, answer.OutputTokens);
@@ -44,5 +44,20 @@ public class RunCasesHandler(IEnumerable<IGroupRunner> runners)
 
         return new EvalRun(started.ToString("yyyy-MM-dd-HHmmss"), started, change, reason, prompts,
             results.OrderBy(r => r.Id).ToList(), input, output);
+    }
+
+    // A second try only after a technical error (mostly 429: the limit counts per minute, so waiting helps).
+    // A wrong answer is never repeated: that would make the result look better than it is.
+    private async Task<Answer> RunWithRetryAsync(IGroupRunner runner, EvalCase testCase)
+    {
+        try
+        {
+            return await runner.RunAsync(testCase);
+        }
+        catch (Exception)
+        {
+            await Task.Delay(retryDelay);
+            return await runner.RunAsync(testCase);
+        }
     }
 }

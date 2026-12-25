@@ -43,7 +43,7 @@ public class EvaluationTests
     public async Task Case_passes_only_if_every_try_is_right()
     {
         var runner = new FakeRunner(true, false, true);
-        var run = await new RunCasesHandler([runner]).RunAsync([Case("facts-01")], "c", "r", []);
+        var run = await new RunCasesHandler([runner], TimeSpan.Zero).RunAsync([Case("facts-01")], "c", "r", []);
 
         Assert.False(run.Cases[0].Passed);
         Assert.Equal(2, run.Cases[0].Attempts.Count(a => a.Ok));
@@ -53,9 +53,19 @@ public class EvaluationTests
     [Fact]
     public async Task Technical_error_is_stored_as_error_and_not_as_wrong_answer()
     {
-        var run = await new RunCasesHandler([new FakeRunner()]).RunAsync([Case("facts-01")], "c", "r", []);
+        var run = await new RunCasesHandler([new FakeRunner()], TimeSpan.Zero).RunAsync([Case("facts-01")], "c", "r", []);
 
         Assert.All(run.Cases[0].Attempts, a => Assert.NotNull(a.Error));
+    }
+
+    [Fact]
+    public async Task Technical_error_is_tried_again_but_a_wrong_answer_is_not()
+    {
+        var runner = new FakeRunner(false, true, true) { ErrorsFirst = 1 };
+        var run = await new RunCasesHandler([runner], TimeSpan.Zero).RunAsync([Case("facts-01")], "c", "r", []);
+
+        Assert.All(run.Cases[0].Attempts, a => Assert.Null(a.Error));
+        Assert.Equal(2, run.Cases[0].Attempts.Count(a => a.Ok));   // the wrong one stays wrong
     }
 
     [Fact]
@@ -142,7 +152,8 @@ public class EvaluationTests
         private int next;
         public string Group => "facts";
         public int Repeat => 3;
-        public Task<Answer> RunAsync(EvalCase testCase) => answers.Length == 0
+        public int ErrorsFirst { get; set; }
+        public Task<Answer> RunAsync(EvalCase testCase) => answers.Length == 0 || ErrorsFirst-- > 0
             ? throw new HttpRequestException("429")
             : Task.FromResult(new Answer([new("x", "a", "b", answers[next++])], InputTokens: 10));
     }

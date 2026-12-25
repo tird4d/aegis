@@ -88,7 +88,7 @@ IGroupRunner[] runners =
 var prompts = new[] { "classify", "invoice", "receipt", "police_report" }.Select(ExtractionPrompts.Get).Select(p => new PromptText(p.Version, p.Text))
     .Append(new PromptText(AgentPrompts.Get("agent").Version, AgentPrompts.Get("agent").Text)).ToList();
 
-var run = await new RunCasesHandler(runners).RunAsync(cases, save ?? "", Option("--why") ?? "", prompts, result =>
+var run = await new RunCasesHandler(runners, TimeSpan.FromSeconds(60)).RunAsync(cases, save ?? "", Option("--why") ?? "", prompts, result =>
     Console.WriteLine(result.Holdout && only is null ? "     (holdout case)" : $"{(result.Passed ? "ok  " : "FAIL")} {result.Id,-18} {result.Attempts.Count(a => a.Ok)} of {result.Attempts.Count}"));
 
 // Single errors of holdout cases stay hidden: who has seen them would tune the prompt to them (spec 11, C).
