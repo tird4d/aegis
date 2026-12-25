@@ -11,6 +11,7 @@ A case is passed only if every try is right. Holdout cases were never used to im
 | 1 | 2026-12-25-180246 | Baseline | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | 12 of 14 (85 %) | 0 of 8 | 0 of 8 |
 | 2 | 2026-12-25-182343 | Grounding compares the value with its quote | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 |
 | 3 | 2026-12-25-183210 | Agent prompt: payout 0 goes to an expert | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 |
+| 4 | 2026-12-25-183630 | Agent prompt: only NothingToPay goes to an expert | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 |
 
 ## 1. Baseline
 
@@ -65,6 +66,34 @@ Prompt `agent@8d0b4ebc` → `agent@7868a0a6`:
 -   - ReferToExpert: if the claim is not covered, coverage is unknown, there are risk signals, or anything is unclear.
 +   - Approve: only if the claim is covered, no documents are missing, there are no risk signals and CalculatePayout returns a payout above 0.
 +   - ReferToExpert: if the claim is not covered, coverage is unknown, there are risk signals, the payout is 0, or anything is unclear.
+```
+
+| Case | Right | Expected | Got |
+|---|---|---|---|
+| facts-08: Polizeibericht mit drei Daten | 0 of 3 | incidentDate: 2026-12-10 | (empty) |
+| ocr-03: Dunkles, schiefes und unscharfes Foto | 0 of 1 | words: all found | missing: 18.12.2026 |
+| privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
+| privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
+| privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
+| recommendation-02: Diebstahl ohne polizeiliche Anzeige | 0 of 3 | recommendation: RequestDocuments | ReferToExpert |
+
+## 4. Agent prompt: only NothingToPay goes to an expert
+
+- **Why:** The first wording (payout is 0) fixed recommendation-07 but broke recommendation-02, where the payout is Unknown because the invoice is missing
+- **Before and after:** 25 → 25 of 31 common cases
+- **Better:** none
+- **Worse:** none
+- **Conclusion:** Not kept. recommendation-07 is right, but recommendation-02 is still 0 of 3, so the exact verdict name was not the cause. Before the next try we look at the reasons and the summary of the model; from now on they are stored with every run.
+- **Run:** 2026-12-25 18:36 UTC, commit `68cbca7`, model `gpt-5.4-mini`, 156504 tokens in, 20183 out
+- **Prompts:** `classify@a108dedb`, `invoice@b687b85d`, `receipt@f2c45614`, `police_report@87935853`, `agent@b3bdaeed`
+
+Prompt `agent@7868a0a6` → `agent@b3bdaeed`:
+
+```diff
+-   - Approve: only if the claim is covered, no documents are missing, there are no risk signals and CalculatePayout returns a payout above 0.
+-   - ReferToExpert: if the claim is not covered, coverage is unknown, there are risk signals, the payout is 0, or anything is unclear.
++   - Approve: only if the claim is covered, no documents are missing and there are no risk signals.
++   - ReferToExpert: if the claim is not covered, coverage is unknown, there are risk signals, CalculatePayout returns NothingToPay, or anything is unclear.
 ```
 
 | Case | Right | Expected | Got |
