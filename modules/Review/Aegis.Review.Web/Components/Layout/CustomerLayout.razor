@@ -1,0 +1,15 @@
+@inherits LayoutComponentBase
+@* The customer's pages: own brand (fictional), no links to the claims handler's pages. *@
+
+<MudThemeProvider Theme="AegisTheme.Theme" />
+<MudPopoverProvider />
+
+<header class="customer-header">
+    <strong>Musterversicherung</strong>
+    <span>Schadenservice</span>
+</header>
+<main class="customer-page">
+    @Body
+</main>
+
+<ErrorBar />

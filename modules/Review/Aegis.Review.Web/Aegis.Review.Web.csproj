@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\Reading\Aegis.Reading.Client\Aegis.Reading.Client.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="demo-customers.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

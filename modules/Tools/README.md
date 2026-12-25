@@ -15,7 +15,7 @@ Deterministic insurance rules in C# that the agent (module 5) calls (6.1): the L
 |---|---|
 | `Models/` | `Policy` + `PolicyClause` (structured data + conditions text), `ClaimContext` (everything a tool may see for one claim, no PII), `ToolResult` (verdict + reason codes + inputs, 6.6) |
 | `Tools/` | `IClaimTool` + `GetPolicy`, `CheckCoverage`, `CalculatePayout`, `ListMissingDocuments`, `CheckRiskSignals` |
-| `Rules/` | `RequiredDocuments` (table: peril → documents), `IRiskRule` + five rules in `RiskRules.cs` |
+| `Rules/` | `IRiskRule` + five rules in `RiskRules.cs` |
 | `Ports/` | `IPolicySource`: today Cosmos; later the conditions PDF (RAG) or the insurer's system via MCP |
 | `ToolCatalog.cs` | the one list of tools and risk rules: a new tool or rule = one class + one line here |
 

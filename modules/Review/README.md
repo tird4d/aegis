@@ -14,7 +14,7 @@ The web app for people: a **customer** reports a claim (`/claim`), a **claims ha
 
 | Route | For | What |
 |---|---|---|
-| `/claim` | customer | form + file upload → `POST /api/claims` of module 1; the form stores nothing itself |
+| `/claim` | customer | form in 4 steps (contract, incident, documents, send) → `POST /api/claims` of module 1; the form stores nothing itself. Own layout `CustomerLayout`, no links to the review pages. No login yet: the visitor picks one of two test customers (`demo-customers.json`). Logic: `ClaimDraft` (what is filled in), `DraftRules` (what is missing, which files are accepted) |
 | `/review` | claims handler | every claim with its status (to decide, stuck, running, decided), filter, search, sort. Rules: `QueueRow` (status, hints), `QueueFilter` |
 | `/review/{claimId}` | claims handler | panels: overview, AI recommendation + checks, documents with preview, payout (choose invoices), decision + letter, history |
 | `/review/{claimId}/files/{fileId}` | the preview | endpoint in `Program.cs`: streams one original file from the private Blob |

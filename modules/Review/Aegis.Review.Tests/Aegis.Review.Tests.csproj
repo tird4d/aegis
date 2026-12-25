@@ -19,4 +19,8 @@
     <ProjectReference Include="..\Aegis.Review\Aegis.Review.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\Aegis.Review.Web\demo-customers.json;..\..\..\testdata\policies.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

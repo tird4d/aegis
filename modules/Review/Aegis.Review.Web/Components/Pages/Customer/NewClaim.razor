@@ -1,88 +1,226 @@
 @page "/claim"
+@layout CustomerLayout
 @inject IntakeApi Intake
+@inject IReadOnlyList<Customer> Customers
+@inject ILogger<NewClaim> Logger
 
 <PageTitle>Schaden melden</PageTitle>
 
-<div class="plain">
-
-<h1>Schaden melden</h1>
-
-@if (result?.ClaimId is { } claimId)
-{
-    <div class="card ok">
-        <h2>Vielen Dank!</h2>
-        <p>Ihre Schadenmeldung ist eingegangen. Aktenzeichen: <code>@claimId</code></p>
-        <p class="muted">The pipeline runs now: reading → privacy → extraction → agent. The claim appears in
-            <a href="review/@claimId">Sachbearbeitung</a> when the agent is done.</p>
-        <button class="secondary" @onclick="Reset">Weitere Meldung</button>
-    </div>
-}
-else
-{
-    <EditForm Model="form" OnValidSubmit="SubmitAsync" class="card form">
-        <fieldset>
-            <legend>Versicherung</legend>
-            <label>Versicherungsnummer <InputText @bind-Value="form.PolicyNumber" required placeholder="POL-1001" /></label>
-            <label>Schadenart
-                <InputSelect @bind-Value="form.Peril">
-                    <option value="Water">Leitungswasser</option>
-                    <option value="Fire">Feuer</option>
-                    <option value="Theft">Einbruchdiebstahl</option>
-                </InputSelect>
-            </label>
-            <label>Schadendatum <InputDate @bind-Value="form.IncidentDate" /></label>
-            <label class="wide">Beschreibung <InputTextArea @bind-Value="form.Description" rows="4" /></label>
-        </fieldset>
-        <fieldset>
-            <legend>Versicherungsnehmer</legend>
-            <label>Name <InputText @bind-Value="form.Name" required /></label>
-            <label>Straße <InputText @bind-Value="form.Street" /></label>
-            <label>PLZ <InputText @bind-Value="form.PostalCode" /></label>
-            <label>Ort <InputText @bind-Value="form.City" /></label>
-            <label>E-Mail <InputText @bind-Value="form.Email" type="email" /></label>
-            <label>Telefon <InputText @bind-Value="form.Phone" /></label>
-        </fieldset>
-        <fieldset>
-            <legend>Unterlagen</legend>
-            <label class="wide">Rechnungen, Fotos, Polizeibericht (PDF, JPG, PNG)
-                <InputFile OnChange="FilesChanged" multiple accept=".pdf,.jpg,.jpeg,.png" />
-            </label>
-            @foreach (var file in files)
-            {
-                <span class="chip">@file.Name (@(file.Size / 1024) KB)</span>
-            }
-        </fieldset>
-
-        @if (result is { Errors.Count: > 0 })
-        {
-            <ul class="errors">@foreach (var error in result.Errors) { <li>@error</li> }</ul>
-        }
-        <button type="submit" disabled="@sending">@(sending ? "Wird gesendet …" : "Schaden melden")</button>
-    </EditForm>
-}
+<div class="demo-bar">
+    <strong>Demo ohne Anmeldung:</strong> Sie sind
+    @foreach (var customer in Customers)
+    {
+        <MudButton Size="Size.Small" Variant="@(draft.Customer == customer ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
+                   aria-pressed="@(draft.Customer == customer ? "true" : "false")" Disabled="busy" OnClick="() => Start(customer)">@customer.Name</MudButton>
+    }
 </div>
 
-@code {
-    private ClaimForm form = new();
-    private List<IBrowserFile> files = [];
-    private SubmitResult? result;
-    private bool sending;
+@if (claimId is { } id)
+{
+    <MudText Typo="Typo.h4" HtmlTag="h1">Vielen Dank, Ihre Meldung ist da.</MudText>
+    <MudPaper Elevation="0" Class="card-section mt-4">
+        <MudText Color="Color.Secondary">Ihre Vorgangsnummer</MudText>
+        <MudText Typo="Typo.h5" Class="numbers mb-4">@id.ToString()[..8]</MudText>
+        <MudText Typo="Typo.h6" HtmlTag="h2">So geht es weiter</MudText>
+        <ol class="ml-5">
+            <li>Unser System liest Ihre Unterlagen und bereitet den Fall vor.</li>
+            <li>Eine Sachbearbeiterin oder ein Sachbearbeiter prüft den Fall und entscheidet.</li>
+            <li>Sie bekommen einen Brief mit der Entscheidung. Wenn Unterlagen fehlen, fragen wir nach.</li>
+        </ol>
+    </MudPaper>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="() => Start(draft.Customer)">Weiteren Schaden melden</MudButton>
+    return;
+}
 
-    private void FilesChanged(InputFileChangeEventArgs e) => files = e.GetMultipleFiles(20).ToList();
+<MudText Typo="Typo.h4" HtmlTag="h1">Schaden melden</MudText>
 
-    private async Task SubmitAsync()
+<ol class="steps">
+    @foreach (var (value, title) in Steps)
     {
-        sending = true;
-        try
-        {
-            result = await Intake.SubmitAsync(form, files);
-        }
-        catch (Exception e)
-        {
-            result = new SubmitResult(null, [e.Message]);
-        }
-        sending = false;
+        <li class="@(value == step ? "current" : value < step ? "done" : "")" aria-current="@(value == step ? "step" : null)">@title</li>
+    }
+</ol>
+
+<MudPaper Elevation="0" Class="card-section">
+    @switch (step)
+    {
+        case DraftStep.Contract:
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-3">Um welchen Vertrag geht es?</MudText>
+            <div class="choices">
+                @foreach (var contract in draft.Customer.Contracts)
+                {
+                    <button type="button" class="choice" disabled="@(!contract.IsActive(Today))"
+                            aria-pressed="@(draft.Contract == contract ? "true" : "false")" @onclick="() => draft.Choose(contract)">
+                        <strong>@contract.Product</strong>
+                        <span>@contract.PolicyNumber</span>
+                        <span>@string.Join(", ", contract.CoveredPerils.Select(GermanTexts.Of))</span>
+                        <span>@(contract.IsActive(Today) ? $"Selbstbeteiligung {GermanFormat.Euro(contract.Deductible)}" : $"Abgelaufen am {GermanFormat.Date(contract.ValidTo)}")</span>
+                    </button>
+                }
+            </div>
+            break;
+
+        case DraftStep.Incident:
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-3">Was ist passiert?</MudText>
+            <div class="choices mb-5">
+                @foreach (var peril in draft.Contract!.CoveredPerils)
+                {
+                    <button type="button" class="choice" aria-pressed="@(draft.Peril == peril ? "true" : "false")" @onclick="() => draft.Peril = peril">
+                        <strong>@GermanTexts.Of(peril)</strong>
+                    </button>
+                }
+            </div>
+            <MudDatePicker Label="Wann ist es passiert?" Variant="Variant.Outlined" Editable="true" DateFormat="dd.MM.yyyy" Placeholder="TT.MM.JJJJ"
+                           MaxDate="Today.ToDateTime(TimeOnly.MinValue)" Date="draft.IncidentDate?.ToDateTime(TimeOnly.MinValue)" DateChanged="SetDate" Class="mb-4" />
+            @if (draft.IncidentDate is { } date && (date < draft.Contract.ValidFrom || date > draft.Contract.ValidTo))
+            {
+                <MudAlert Severity="Severity.Warning" Class="mb-4">An diesem Tag war der Vertrag nicht gültig. Sie können den Schaden trotzdem melden, wir prüfen das.</MudAlert>
+            }
+            <MudTextField @bind-Value="draft.Description" Immediate="true" Label="Beschreiben Sie kurz den Schaden" Lines="4" MaxLength="2000" Variant="Variant.Outlined"
+                          HelperText="Zum Beispiel: Was ist beschädigt, und wodurch?" />
+            break;
+
+        case DraftStep.Documents:
+            <MudText Typo="Typo.h6" HtmlTag="h2">Unterlagen hinzufügen</MudText>
+            <MudText Class="mt-2">Für einen @GermanTexts.Of(draft.Peril!.Value) brauchen wir:</MudText>
+            <ul class="ml-5 mb-2">
+                @foreach (var group in RequiredDocuments.ByPeril[draft.Peril!.Value])
+                {
+                    <li>@string.Join(" oder ", group.Select(GermanTexts.Of))</li>
+                }
+            </ul>
+            <MudText Color="Color.Secondary" Class="mb-4">Fehlt noch etwas? Senden Sie, was Sie haben. Wir melden uns, wenn wir mehr brauchen.</MudText>
+            <div class="drop-zone">
+                <strong>Dateien hierher ziehen oder auswählen</strong>
+                <div>PDF, JPG oder PNG, je Datei höchstens 10 MB</div>
+                <InputFile OnChange="AddFilesAsync" multiple accept="@string.Join(',', DraftRules.Extensions)" disabled="@busy" aria-label="Dateien auswählen" />
+            </div>
+            @if (busy)
+            {
+                <MudProgressLinear Indeterminate="true" Class="my-3" />
+            }
+            @foreach (var file in draft.Files)
+            {
+                <div class="file-row">
+                    <span class="break">@file.Name</span>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@SizeText(file)</MudText>
+                    <MudButton Size="Size.Small" Color="Color.Error" Disabled="busy" aria-label="@($"{file.Name} entfernen")" OnClick="() => draft.Files.Remove(file)">Entfernen</MudButton>
+                </div>
+            }
+            break;
+
+        case DraftStep.Send:
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-3">Stimmt alles?</MudText>
+            <dl class="summary">
+                <dt>Vertrag</dt><dd>@draft.Contract!.Product, @draft.Contract.PolicyNumber</dd>
+                <dt>Schaden</dt><dd>@GermanTexts.Of(draft.Peril!.Value) am @GermanFormat.Date(draft.IncidentDate!.Value)</dd>
+                <dt>Beschreibung</dt><dd>@draft.Description</dd>
+                <dt>Unterlagen</dt><dd>@string.Join("\n", draft.Files.Select(f => f.Name))</dd>
+                <dt>Ihre Daten</dt><dd>@($"{draft.Customer.Name}\n{draft.Customer.Street}, {draft.Customer.PostalCode} {draft.Customer.City}\n{draft.Customer.Email}\n{draft.Customer.Phone}")</dd>
+            </dl>
+            break;
     }
 
-    private void Reset() => (form, files, result) = (new(), [], null);
+    @if (Messages is { Count: > 0 } all)
+    {
+        <MudAlert Severity="Severity.Error" Class="mt-4">
+            @foreach (var message in all) { <div>@message</div> }
+        </MudAlert>
+    }
+</MudPaper>
+
+<MudStack Row="true" Justify="Justify.SpaceBetween">
+    @if (step > DraftStep.Contract)
+    {
+        <MudButton Variant="Variant.Outlined" Disabled="busy" OnClick="() => GoTo(step - 1)">Zurück</MudButton>
+    }
+    <MudSpacer />
+    @if (step < DraftStep.Send)
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="busy" OnClick="Next">Weiter</MudButton>
+    }
+    else
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="busy" OnClick="SendAsync">@(busy ? "Wird gesendet" : "Schaden melden")</MudButton>
+    }
+</MudStack>
+
+@code {
+    private static readonly (DraftStep Value, string Title)[] Steps =
+        [(DraftStep.Contract, "Vertrag"), (DraftStep.Incident, "Schaden"), (DraftStep.Documents, "Unterlagen"), (DraftStep.Send, "Senden")];
+
+    private ClaimDraft draft = null!;   // set in OnInitialized, before the first drawing
+    private DraftStep step;
+    private IReadOnlyList<string> messages = [];   // rejected files, or why sending failed
+    private bool showMissing;           // only after the first "Weiter", not while the customer is still typing
+    private bool busy;                  // reading files or sending
+    private Guid? claimId;              // set = sent
+
+    // What is missing is calculated at every drawing, so a line disappears as soon as the field is filled in.
+    private IReadOnlyList<string> Messages => showMissing ? [.. messages, .. DraftRules.Missing(draft, step, Today)] : messages;
+
+    private static DateOnly Today => GermanFormat.Today();
+
+    protected override void OnInitialized() => Start(Customers[0]);
+
+    private void Start(Customer customer)
+    {
+        draft = new ClaimDraft(customer);
+        claimId = null;
+        GoTo(DraftStep.Contract);
+    }
+
+    private void GoTo(DraftStep next) => (step, messages, showMissing) = (next, [], false);
+
+    private void Next()
+    {
+        if (DraftRules.Missing(draft, step, Today).Count == 0)
+            GoTo(step + 1);
+        else
+            (messages, showMissing) = ([], true);
+    }
+
+    private void SetDate(DateTime? date) => draft.IncidentDate = date is { } d ? DateOnly.FromDateTime(d) : null;
+
+    private async Task AddFilesAsync(InputFileChangeEventArgs e)
+    {
+        busy = true;
+        var rejected = new List<string>();
+        foreach (var file in e.GetMultipleFiles(int.MaxValue))
+        {
+            if (DraftRules.Reject(draft, file.Name, file.Size) is { } reason)
+            {
+                rejected.Add(reason);
+                continue;
+            }
+            using var content = new MemoryStream();
+            await file.OpenReadStream(DraftRules.MaxFileBytes).CopyToAsync(content);
+            if (!DraftRules.Add(draft, new ChosenFile(file.Name, content.ToArray())))
+                rejected.Add($"{file.Name}: Diese Datei ist schon in der Liste.");
+        }
+        messages = rejected;
+        busy = false;
+    }
+
+    private async Task SendAsync()
+    {
+        busy = true;
+        messages = [];
+        try
+        {
+            var result = await Intake.SubmitAsync(draft);
+            claimId = result.ClaimId;
+            if (claimId is null)
+                messages = ["Ihre Meldung wurde nicht angenommen. Bitte prüfen Sie Ihre Unterlagen.", .. result.Errors];
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            Logger.LogError(e, "Customer form: Intake did not accept the call");   // no form data in the log
+            messages = ["Das Senden hat nicht geklappt. Ihre Angaben sind noch da. Bitte versuchen Sie es gleich noch einmal."];
+        }
+        busy = false;
+    }
+
+    private static string SizeText(ChosenFile file) =>
+        file.Content.Length < 1024 * 1024 ? $"{Math.Max(1, file.Content.Length / 1024)} KB" : $"{(file.Content.Length / 1048576.0).ToString("N1", GermanFormat.Culture)} MB";
 }

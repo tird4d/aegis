@@ -28,6 +28,17 @@ public static class GermanTexts
         _ => value.ToString(),
     };
 
+    // One document for the customer: "Rechnung". Only the types of RequiredDocuments are needed.
+    public static string Of(DocumentType value) => value switch
+    {
+        DocumentType.Invoice => "Rechnung",
+        DocumentType.Estimate => "Kostenvoranschlag",
+        DocumentType.Receipt => "Kaufbeleg",
+        DocumentType.PoliceReport => "Polizeiliche Anzeige",
+        DocumentType.Photo => "Foto vom Schaden",
+        _ => "Sonstiges",
+    };
+
     // The group of a file in the list of documents. A file nobody could read has no type.
     public static string Group(ReviewDocument document) => document switch
     {

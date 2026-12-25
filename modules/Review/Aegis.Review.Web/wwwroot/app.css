@@ -24,29 +24,30 @@ h1:focus { outline:none; }   /* Blazor focuses the title after navigation (for s
 .history > div { flex:1 1 140px; border-top:4px solid var(--mud-palette-success); padding-top:.5rem; }
 .history > div.open { border-color:#d08a1d; }
 
-/* Pages from before spec 10 (start page, customer form): plain HTML inside <div class="plain">. */
-:root { --fg:#1d2433; --muted:#667085; --line:#e4e7ec; --bg:#f6f7f9; --accent:#1f4e8c; --ok:#1a7f4b; --warn:#b54708; --bad:#b42318; }
-.plain {
-    h1 { font-size:1.5rem; } h2 { font-size:1.1rem; margin-top:0; } h3 { font-size:.95rem; margin:1rem 0 .4rem; }
-    a { color:var(--accent); }
-    .muted { color:var(--muted); } .small { font-size:.85rem; } .big { font-size:1.2rem; }
-    .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:1.2rem; }
-    .cards { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
-    .card.link { text-decoration:none; color:inherit; } .card.link:hover { border-color:var(--accent); }
-    .card.ok { border-color:var(--ok); }
-    table { width:100%; border-collapse:collapse; background:#fff; }
-    th, td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
-    th { font-size:.8rem; color:var(--muted); text-transform:uppercase; }
-    tr.done { opacity:.6; }
-    .chip { display:inline-block; padding:.1rem .5rem; margin:.1rem; border-radius:999px; background:#eef2f7; font-size:.78rem; }
-    .chip.warn { background:#fef0c7; color:var(--warn); }
-    textarea, input, select { width:100%; padding:.45rem; border:1px solid var(--line); border-radius:6px; font:inherit; }
-    button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:.55rem 1.1rem; font:inherit; cursor:pointer; margin-top:.6rem; }
-    button.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
-    button:disabled { opacity:.5; cursor:default; }
-    form.form fieldset { border:0; padding:0; margin:0 0 1rem; display:grid; grid-template-columns:1fr 1fr; gap:.6rem 1rem; }
-    form.form legend { font-weight:600; margin-bottom:.5rem; }
-    label { display:flex; flex-direction:column; gap:.25rem; font-size:.85rem; color:var(--muted); }
-    label.wide { grid-column:1 / -1; } label.option { flex-direction:row; align-items:center; color:var(--fg); font-size:.95rem; }
-    .errors { color:var(--bad); }
-}
+/* The customer's pages (CustomerLayout, NewClaim). */
+.customer-header { display:flex; flex-wrap:wrap; gap:0 .8rem; align-items:baseline; padding:1rem 1.5rem; background:#fff; border-bottom:3px solid var(--mud-palette-primary); font-size:1.15rem; }
+.customer-header strong { color:var(--mud-palette-primary); }
+.customer-page { max-width:820px; margin:0 auto; padding:1.5rem 1rem 3rem; }
+.demo-bar { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; padding:.6rem .9rem; margin-bottom:1.5rem; border:1px dashed #b98a3a; border-radius:8px; background:#fff8ea; }
+.steps { display:flex; gap:.5rem; list-style:none; padding:0; margin:1rem 0 1.5rem; }
+.steps li { flex:1; border-top:4px solid var(--mud-palette-lines-default); padding-top:.4rem; color:var(--mud-palette-text-secondary); font-size:.9rem; }
+.steps li.done { border-color:var(--mud-palette-success); }
+.steps li.current { border-color:var(--mud-palette-primary); color:var(--mud-palette-text-primary); font-weight:600; }
+
+/* A big button for one choice (contract, peril). */
+.choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.8rem; }
+.choice { display:block; text-align:left; font:inherit; color:inherit; background:#fff; border:1px solid var(--mud-palette-lines-default); border-radius:8px; padding:1rem; cursor:pointer; }
+.choice:hover:enabled { border-color:var(--mud-palette-primary); }
+.choice[aria-pressed=true] { background:#e8f1fc; outline:2px solid var(--mud-palette-primary); }
+.choice:disabled { cursor:default; background:#f4f5f7; color:var(--mud-palette-text-secondary); }
+.choice span { display:block; font-size:.9rem; color:var(--mud-palette-text-secondary); }
+
+/* The file input lies invisible over the whole box, so the browser itself handles drag and drop. */
+.drop-zone { position:relative; text-align:center; padding:2rem 1rem; border:2px dashed #9fb0c6; border-radius:8px; background:#fbfcfe; }
+.drop-zone:hover, .drop-zone:focus-within { border-color:var(--mud-palette-primary); background:#e8f1fc; }
+.drop-zone input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.file-row { display:flex; align-items:center; gap:.8rem; padding:.5rem 0; border-bottom:1px solid var(--mud-palette-lines-default); }
+.file-row > :first-child { flex:1; min-width:0; }
+.summary { display:grid; grid-template-columns:minmax(110px,1fr) 3fr; gap:.7rem 1rem; margin:0; }
+.summary dt { color:var(--mud-palette-text-secondary); }
+.summary dd { margin:0; overflow-wrap:anywhere; white-space:pre-line; }

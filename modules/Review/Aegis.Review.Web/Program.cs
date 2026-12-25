@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Aegis.Agent.Client;
 using Aegis.Contracts.Json;
 using Aegis.Extraction.Client;
@@ -5,6 +6,7 @@ using Aegis.Intake.Client;
 using Aegis.Privacy.Client;
 using Aegis.Reading.Client;
 using Aegis.Review.Handlers;
+using Aegis.Review.Models;
 using Aegis.Review.Ports;
 using Aegis.Review.Web.Adapters;
 using Aegis.Review.Web.Components;
@@ -63,6 +65,10 @@ var cosmos = new CosmosClient(Setting("CosmosEndpoint"), credential, new CosmosC
 builder.Services.AddSingleton<IDecisionStore>(new CosmosDecisionStore(cosmos.GetContainer("claimscopilot", "decisions")));
 builder.Services.AddTransient<ReviewQueries>();
 builder.Services.AddTransient<DecideClaimHandler>();
+
+// Demo only: two test customers instead of a login (spec 09).
+builder.Services.AddSingleton<IReadOnlyList<Customer>>(JsonSerializer.Deserialize<List<Customer>>(
+    File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "demo-customers.json")), AegisJson.Options)!);
 
 // The customer form calls the HTTP door of module 1.
 builder.Services.AddHttpClient<IntakeApi>(http =>

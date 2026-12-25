@@ -1,8 +1,9 @@
 using Aegis.Contracts.Models;
 
-namespace Aegis.Tools.Rules;
+namespace Aegis.Contracts.Rules;
 
 // Which documents each peril needs (6.5). Data, not code: a new peril or document = one more row.
+// Shared on purpose: the tool ListMissingDocuments checks it, and the customer form shows it (spec 09).
 // Each inner array is "one of these"; all groups of a peril are needed.
 public static class RequiredDocuments
 {

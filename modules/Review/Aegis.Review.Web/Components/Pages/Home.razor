@@ -2,19 +2,18 @@
 
 <PageTitle>Aegis</PageTitle>
 
-<div class="plain">
+<MudText Typo="Typo.h4" HtmlTag="h1">Aegis Claims Copilot</MudText>
+<MudText Color="Color.Secondary" Class="mb-6">Prototyp: Die KI prüft und empfiehlt, ein Mensch entscheidet.</MudText>
 
-<h1>Aegis · Claims Copilot</h1>
-<p class="muted">Prototype: AI-assisted claims processing. The agent recommends, a human decides.</p>
-
-<div class="cards">
-    <a class="card link" href="claim">
-        <h2>Schaden melden</h2>
-        <p>Customer: report a claim and upload documents (module 1).</p>
-    </a>
-    <a class="card link" href="review">
-        <h2>Sachbearbeitung</h2>
-        <p>Claims handler: work queue, agent recommendation, final decision (module 7).</p>
-    </a>
-</div>
+<div class="choices">
+    <MudPaper Elevation="0" Class="card-section">
+        <MudText Typo="Typo.h6" HtmlTag="h2">Für Kundinnen und Kunden</MudText>
+        <MudText Class="mb-4">Einen Schaden melden und Unterlagen hochladen.</MudText>
+        <MudButton Href="claim" Variant="Variant.Outlined" Color="Color.Primary">Schaden melden</MudButton>
+    </MudPaper>
+    <MudPaper Elevation="0" Class="card-section">
+        <MudText Typo="Typo.h6" HtmlTag="h2">Für die Sachbearbeitung</MudText>
+        <MudText Class="mb-4">Schadenfälle prüfen und entscheiden.</MudText>
+        <MudButton Href="review" Variant="Variant.Outlined" Color="Color.Primary">Schadenfälle öffnen</MudButton>
+    </MudPaper>
 </div>

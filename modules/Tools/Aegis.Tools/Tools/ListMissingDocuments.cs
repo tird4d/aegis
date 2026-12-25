@@ -1,6 +1,6 @@
 using Aegis.Contracts.Models;
+using Aegis.Contracts.Rules;
 using Aegis.Tools.Models;
-using Aegis.Tools.Rules;
 
 namespace Aegis.Tools.Tools;
 
