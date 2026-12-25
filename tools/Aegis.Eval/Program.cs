@@ -96,6 +96,9 @@ Console.WriteLine();
 foreach (var result in run.Cases.Where(c => !c.Passed && (!c.Holdout || only is not null)))
     foreach (var line in result.Attempts.SelectMany(a => a.Error is { } e ? [$"technical: {e}"] : a.Checks.Where(c => !c.Ok).Select(c => $"{c.Name}: expected {c.Expected}, got {c.Actual}")).Distinct())
         Console.WriteLine($"{result.Id}: {line}");
+if (only is not null)
+    foreach (var text in run.Cases.SelectMany(c => c.Attempts).Select(a => a.Explanation).OfType<string>())
+        Console.WriteLine($"  the model says: {text}");
 
 Console.WriteLine();
 foreach (var part in run.Cases.GroupBy(c => c.Holdout))

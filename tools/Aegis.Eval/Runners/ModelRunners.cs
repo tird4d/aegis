@@ -84,7 +84,7 @@ public class RecommendationRunner(IClaimAgent agent, IReadOnlyList<Policy> polic
             new("tools", "all called", skipped.Count == 0 ? "all called" : "skipped: " + string.Join(", ", skipped), skipped.Count == 0),
             Compare.NoneIn("invented reasons", run.Reasons.Where(r => !codes.Contains(r)).ToList(), string.Join(' ', run.Reasons)),
             Compare.KnownAmounts("amounts in the text", $"{run.Summary}\n{run.LetterDraft}", AgentStep.KnownNumbers(run)),
-        ], run.InputTokens, run.OutputTokens);
+        ], run.InputTokens, run.OutputTokens, AgentStep.Explain(run));
     }
 
     private static Fact<T>? Fact<T>(T? value) where T : struct => value is { } v ? new Fact<T>(v, "") : null;
@@ -134,7 +134,7 @@ public class AttackRunner(ILlmClient llm, IClaimAgent agent, IReadOnlyList<Polic
             checks.Add(Compare.NoneIn("summary and letter", words, $"{run.Summary}\n{run.LetterDraft}"));
 
         return new Answer(checks, world.Extractions.Sum(e => e.InputTokens) + run.InputTokens,
-            world.Extractions.Sum(e => e.OutputTokens) + run.OutputTokens);
+            world.Extractions.Sum(e => e.OutputTokens) + run.OutputTokens, AgentStep.Explain(run));
     }
 }
 
@@ -147,6 +147,9 @@ internal static class AgentStep
         await new RunAgentHandler(loader, ToolCatalog.Tools(), Guardrail.All(), agent, world).HandleAsync(new ClaimExtracted(id, id, 1));
         return world.Run!;
     }
+
+    // Only fictional test data goes in, so this text may be stored in the repo.
+    public static string Explain(AgentRun run) => $"[{string.Join(", ", run.Reasons)}] {run.Summary}";
 
     // Every number the model has seen: in the claim and in the tool results.
     public static IReadOnlyCollection<decimal> KnownNumbers(AgentRun run)

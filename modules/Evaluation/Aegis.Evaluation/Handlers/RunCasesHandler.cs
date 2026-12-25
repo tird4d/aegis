@@ -28,7 +28,7 @@ public class RunCasesHandler(IEnumerable<IGroupRunner> runners, TimeSpan retryDe
                 try
                 {
                     var answer = await RunWithRetryAsync(runner, testCase);
-                    attempts.Add(new Attempt(answer.Checks));
+                    attempts.Add(new Attempt(answer.Checks, Explanation: answer.Explanation));
                     Interlocked.Add(ref input, answer.InputTokens);
                     Interlocked.Add(ref output, answer.OutputTokens);
                 }

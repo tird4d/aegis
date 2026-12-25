@@ -7,11 +7,11 @@ public enum CheckLevel { Model, Result }
 // One comparison: expected against actual.
 public record Check(string Name, string Expected, string Actual, bool Ok, CheckLevel Level = CheckLevel.Model);
 
-// What a runner returns for one try of one case.
-public record Answer(IReadOnlyList<Check> Checks, int InputTokens = 0, int OutputTokens = 0);
+// What a runner returns for one try of one case. Explanation: the reasons and the summary of the agent, to understand an error.
+public record Answer(IReadOnlyList<Check> Checks, int InputTokens = 0, int OutputTokens = 0, string? Explanation = null);
 
 // Error = a technical problem (network, rate limit). It says nothing about quality, so such a run is never saved.
-public record Attempt(IReadOnlyList<Check> Checks, string? Error = null)
+public record Attempt(IReadOnlyList<Check> Checks, string? Error = null, string? Explanation = null)
 {
     public bool Ok => Error is null && Checks.Count > 0 && Checks.All(c => c.Ok);
     public bool OkAt(CheckLevel level) => Error is null && Checks.Where(c => c.Level == level).All(c => c.Ok);
