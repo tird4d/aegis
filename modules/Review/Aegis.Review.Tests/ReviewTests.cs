@@ -9,11 +9,13 @@ using Aegis.Review.Rules;
 namespace Aegis.Review.Tests;
 
 // All windows + the own store in one fake.
-internal class FakeWorld : IAgentResults, IClaimReader, IExtractionResults, IReadResults, IPiiVaultReader, IDecisionStore
+internal class FakeWorld : IAgentResults, IClaimReader, IClaimList, IExtractionResults, IReadResults, IPiiVaultReader, IDecisionStore
 {
     public readonly List<AgentRun> Runs = [];
     public readonly Dictionary<Guid, ReviewDecision> Decisions = [];
     public ClaimStep? Step;
+    public readonly List<Guid> Claims = [];
+    public async Task<IReadOnlyList<Claim>> ListAsync(int max) => [.. (await Task.WhenAll(Claims.Select(GetAsync))).OfType<Claim>()];
     public readonly List<ClaimFile> Files = [];
     public readonly List<DocumentRecord> Read = [];
 
@@ -179,26 +181,64 @@ public class DecideClaimHandlerTests
 public class ReviewQueriesTests
 {
     [Fact]
-    public async Task Queue_shows_open_claims_first_with_their_risk_signals()
+    public async Task Every_claim_is_in_the_queue_with_its_status()
     {
         var world = new FakeWorld();
-        var old = world.AddRun(Recommendation.ReferToExpert, DateTimeOffset.UtcNow.AddHours(-2), "SameFileInOtherClaim");
+        var open = world.AddRun(Recommendation.ReferToExpert, DateTimeOffset.UtcNow.AddHours(-2), "SameFileInOtherClaim");
         var decided = world.AddRun(Recommendation.Approve, DateTimeOffset.UtcNow);
-        await world.SaveAsync(new ReviewDecision(decided.ClaimId, HumanDecision.Approve, null, "", "Approve", true, "t", DateTimeOffset.UtcNow));
+        await world.SaveAsync(new ReviewDecision(decided.ClaimId, HumanDecision.Approve, null, "", "Approve", true, "t", DateTimeOffset.UtcNow, 100m));
+        var noResult = Guid.NewGuid();   // never reached the agent: invisible before spec 10
+        world.Claims.AddRange([open.ClaimId, decided.ClaimId, noResult]);
 
-        var queue = await new ReviewQueries(world, world, world, world, world, world).GetQueueAsync();
+        var queue = (await new ReviewQueries(world, world, world, world, world, world, world).GetQueueAsync()).ToDictionary(q => q.ClaimId);
 
-        Assert.Equal([old.ClaimId, decided.ClaimId], queue.Select(q => q.ClaimId));
-        Assert.Equal(["SameFileInOtherClaim"], queue[0].RiskSignals);
-        Assert.Equal(HumanDecision.Approve, queue[1].Decision);
+        Assert.Equal((QueueStatus.Open, "seit 2 Stunden"), (queue[open.ClaimId].Status, queue[open.ClaimId].StatusDetail));
+        Assert.Equal(["Datei aus anderem Fall"], queue[open.ClaimId].Hints);
+        Assert.Equal((QueueStatus.Decided, "Genehmigen: 100,00 €"), (queue[decided.ClaimId].Status, queue[decided.ClaimId].StatusDetail));
+        Assert.Equal(QueueStatus.Running, queue[noResult].Status);
     }
+
+    private static readonly DateTimeOffset Now = new(2026, 12, 25, 12, 0, 0, TimeSpan.Zero);
+
+    private static Claim ClaimWithOneFile(int minutesOld) => new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "POL-1001", PerilType.Water,
+        null, null, new Claimant("A", null, null, null, null, null), [new ClaimFile("f1", "a.pdf", "application/pdf", 1, "x", "claims/x/f1.pdf")], Now.AddMinutes(-minutesOld));
+
+    private static DocumentRecord Read(ReadOutcome outcome) => new("f1", Guid.Empty, "a.pdf", "", null, 1, outcome, null, Now);
+
+    [Fact]
+    public void A_claim_without_a_result_is_stuck_after_ten_minutes()
+    {
+        Assert.Equal((QueueStatus.Running, "Dateien lesen"), Status(QueueRow.Unchecked(ClaimWithOneFile(5), [], false, Now)));
+        Assert.Equal((QueueStatus.Stuck, "Dateien lesen, seit 11 Minuten"), Status(QueueRow.Unchecked(ClaimWithOneFile(11), [], false, Now)));
+        Assert.Equal((QueueStatus.Stuck, "KI-Prüfung, seit 2 Tagen"), Status(QueueRow.Unchecked(ClaimWithOneFile(2900), [Read(ReadOutcome.Ok)], true, Now)));
+    }
+
+    [Fact]
+    public void A_claim_with_only_broken_files_is_stuck_at_once()
+    {
+        Assert.Equal((QueueStatus.Stuck, "Keine Datei ist lesbar"), Status(QueueRow.Unchecked(ClaimWithOneFile(1), [Read(ReadOutcome.Unreadable)], false, Now)));
+    }
+
+    [Fact]
+    public void The_queue_can_be_filtered_searched_and_sorted()
+    {
+        QueueItem Row(string name, QueueStatus status, decimal? total, int hour) =>
+            new(Guid.NewGuid(), name, "POL-1001", PerilType.Water, Now.AddHours(hour), 1, total, null, [], status, "");
+        QueueItem[] rows = [Row("Petra Beispiel", QueueStatus.Open, 100, 2), Row("Jonas Muster", QueueStatus.Open, 900, 1), Row("Eva Vorlage", QueueStatus.Running, null, 3)];
+
+        Assert.Equal(["Jonas Muster", "Petra Beispiel"], QueueFilter.Apply(rows, QueueStatus.Open, null, QueueSort.OldestFirst).Select(i => i.CustomerName));
+        Assert.Equal(["Petra Beispiel"], QueueFilter.Apply(rows, null, " petra ", QueueSort.OldestFirst).Select(i => i.CustomerName));
+        Assert.Equal(["Jonas Muster", "Petra Beispiel", "Eva Vorlage"], QueueFilter.Apply(rows, null, "", QueueSort.HighestAmount).Select(i => i.CustomerName));
+    }
+
+    private static (QueueStatus, string) Status(QueueItem item) => (item.Status, item.StatusDetail);
 
     [Fact]
     public async Task Letter_preview_uses_the_vault_and_the_customer_name()
     {
         var world = new FakeWorld();
         var run = world.AddRun(Recommendation.Approve, DateTimeOffset.UtcNow);
-        var queries = new ReviewQueries(world, world, world, world, world, world);
+        var queries = new ReviewQueries(world, world, world, world, world, world, world);
 
         var review = (await queries.GetClaimAsync(run.ClaimId))!;
 

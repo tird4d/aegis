@@ -5,6 +5,9 @@
 .check-row { display:flex; gap:.8rem; align-items:flex-start; padding:.75rem 0; border-bottom:1px solid var(--mud-palette-lines-default); }
 .check-row:last-child { border-bottom:0; }
 
+h1:focus { outline:none; }   /* Blazor focuses the title after navigation (for screen readers) */
+@media (max-width:600px) { .wide-only { display:none; } }
+
 /* Documents: list | file | values. On a small screen they stand below each other. */
 .documents { display:grid; grid-template-columns:minmax(240px,1fr) minmax(0,2.1fr) minmax(240px,1fr); gap:1.25rem; }
 @media (max-width:1100px) { .documents { grid-template-columns:minmax(0,1fr); } }
@@ -21,7 +24,7 @@
 .history > div { flex:1 1 140px; border-top:4px solid var(--mud-palette-success); padding-top:.5rem; }
 .history > div.open { border-color:#d08a1d; }
 
-/* Pages from before spec 10 (start page, customer form, queue): plain HTML inside <div class="plain">. */
+/* Pages from before spec 10 (start page, customer form): plain HTML inside <div class="plain">. */
 :root { --fg:#1d2433; --muted:#667085; --line:#e4e7ec; --bg:#f6f7f9; --accent:#1f4e8c; --ok:#1a7f4b; --warn:#b54708; --bad:#b42318; }
 .plain {
     h1 { font-size:1.5rem; } h2 { font-size:1.1rem; margin-top:0; } h3 { font-size:.95rem; margin:1rem 0 .4rem; }

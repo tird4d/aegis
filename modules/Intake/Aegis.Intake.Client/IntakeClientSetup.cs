@@ -15,14 +15,24 @@ public static class IntakeClientSetup
     public static IServiceCollection AddClaimReader(
         this IServiceCollection services, string cosmosEndpoint, TokenCredential credential)
     {
+        return services.AddSingleton<IClaimReader>(new CosmosClaimReader(Claims(cosmosEndpoint, credential)));
+    }
+
+    // The list of all claims, only for the work queue of module 7.
+    public static IServiceCollection AddClaimList(
+        this IServiceCollection services, string cosmosEndpoint, TokenCredential credential)
+    {
+        return services.AddSingleton<IClaimList>(new CosmosClaimList(Claims(cosmosEndpoint, credential)));
+    }
+
+    private static Container Claims(string cosmosEndpoint, TokenCredential credential)
+    {
         // The same JSON format as module 1 writes (camelCase, enums as text).
         var cosmos = new CosmosClient(cosmosEndpoint, credential, new CosmosClientOptions
         {
             UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
         });
-
-        var container = cosmos.GetContainer("claimscopilot", "claims");
-        return services.AddSingleton<IClaimReader>(new CosmosClaimReader(container));
+        return cosmos.GetContainer("claimscopilot", "claims");
     }
 
     // The original files, only for module 7. Needs AddClaimReader too.

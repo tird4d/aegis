@@ -15,7 +15,7 @@ The web app for people: a **customer** reports a claim (`/claim`), a **claims ha
 | Route | For | What |
 |---|---|---|
 | `/claim` | customer | form + file upload → `POST /api/claims` of module 1; the form stores nothing itself |
-| `/review` | claims handler | work queue: open first, agent recommendation, risk signals, guardrail flag |
+| `/review` | claims handler | every claim with its status (to decide, stuck, running, decided), filter, search, sort. Rules: `QueueRow` (status, hints), `QueueFilter` |
 | `/review/{claimId}` | claims handler | panels: overview, AI recommendation + checks, documents with preview, payout (choose invoices), decision + letter, history |
 | `/review/{claimId}/files/{fileId}` | the preview | endpoint in `Program.cs`: streams one original file from the private Blob |
 
@@ -25,4 +25,4 @@ The web app for people: a **customer** reports a claim (`/claim`), a **claims ha
 
 - Cosmos container `decisions` (partition key `/claimId`): one `decision` (final decision, note, approved amount, counted invoices, letter with tokens, followed the agent: yes / no / null after ReferToExpert, who, when) and one `step` per claim
 
-It reads through the windows: `IAgentResults` (5), `IExtractionResults` (4), `IReadResults` (2, could the file be read), `IClaimReader` (1, customer name and list of files), `IClaimFileReader` (1, original files, only here), `IPiiVaultReader` (3, only here).
+It reads through the windows: `IAgentResults` (5), `IExtractionResults` (4), `IReadResults` (2, could the file be read), `IClaimReader` (1, customer name and list of files), `IClaimList` (1, all claims for the queue), `IClaimFileReader` (1, original files, only here), `IPiiVaultReader` (3, only here).

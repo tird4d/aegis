@@ -1,48 +1,90 @@
 @page "/review"
 @inject ReviewQueries Queries
 
-<PageTitle>Sachbearbeitung</PageTitle>
+<PageTitle>Schadenfälle</PageTitle>
 
-<div class="plain">
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
+    <MudText Typo="Typo.h4" HtmlTag="h1" Style="flex:1">Schadenfälle</MudText>
+    <MudButton Variant="Variant.Outlined" OnClick="LoadAsync" Disabled="loading">Aktualisieren</MudButton>
+</MudStack>
 
-<h1>Sachbearbeitung</h1>
-<p class="muted">Claims the agent has checked. Open claims first.</p>
+<MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-4">
+    @foreach (var (label, value) in Filters)
+    {
+        <MudButton Variant="@(filter == value ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
+                   aria-pressed="@(filter == value ? "true" : "false")" OnClick="() => filter = value">@label @(loading ? "" : items.Count(i => value is null || i.Status == value))</MudButton>
+    }
+    <MudSpacer />
+    <MudTextField @bind-Value="search" Immediate="true" Label="Fall, Name oder Vertrag" Variant="Variant.Outlined" Margin="Margin.Dense"
+                  Clearable="true" Style="width:240px;flex:none" />
+    <MudSelect @bind-Value="sort" Label="Sortierung" Variant="Variant.Outlined" Margin="Margin.Dense" Style="width:190px;flex:none">
+        <MudSelectItem Value="QueueSort.OldestFirst">Älteste zuerst</MudSelectItem>
+        <MudSelectItem Value="QueueSort.NewestFirst">Neueste zuerst</MudSelectItem>
+        <MudSelectItem Value="QueueSort.HighestAmount">Höchster Betrag</MudSelectItem>
+    </MudSelect>
+</MudStack>
 
-@if (items is null)
-{
-    <p>Loading …</p>
-}
-else if (items.Count == 0)
-{
-    <p>No claims yet.</p>
-}
-else
-{
-    <table>
-        <thead>
-            <tr><th>Claim</th><th>Peril</th><th>Agent</th><th>Risk signals</th><th>Checked</th><th>Decision</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var item in items)
-            {
-                <tr class="@(item.Decision is null ? "open" : "done")">
-                    <td><a href="review/@item.ClaimId"><code>@item.ClaimId.ToString()[..8]</code></a></td>
-                    <td>@item.Peril</td>
-                    <td><strong>@GermanTexts.Of(item.Recommendation)</strong>
-                        @if (item.GuardrailFired) { <span class="chip warn" title="Guardrail changed the model's answer">guardrail</span> }
-                    </td>
-                    <td>@foreach (var risk in item.RiskSignals) { <span class="chip warn">@risk</span> }</td>
-                    <td>@item.RanAt.ToLocalTime().ToString("dd.MM. HH:mm")</td>
-                    <td>@(item.Decision?.ToString() ?? "open")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-</div>
+<MudTable Items="@QueueFilter.Apply(items, filter, search, sort)" Loading="loading" Elevation="0" Breakpoint="Breakpoint.Sm" Class="queue">
+    <HeaderContent>
+        <MudTh>Fall</MudTh>
+        <MudTh>Schaden</MudTh>
+        <MudTh Style="text-align:right">Rechnungen</MudTh>
+        <MudTh>Empfehlung der KI</MudTh>
+        <MudTh>Hinweise</MudTh>
+        <MudTh>Status</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Fall">
+            <MudLink Href="@($"review/{context.ClaimId}")"><strong>@context.CustomerName</strong></MudLink>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Style="white-space:nowrap">@context.ClaimId.ToString()[..8], @context.PolicyNumber</MudText>
+        </MudTd>
+        <MudTd DataLabel="Schaden">
+            @GermanTexts.Of(context.Peril)
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Style="white-space:nowrap">@GermanFormat.DateTime(context.ReceivedAt)</MudText>
+        </MudTd>
+        <MudTd DataLabel="Rechnungen" Style="text-align:right" Class="numbers">
+            @(context.InvoiceTotal is { } total ? GermanFormat.Euro(total) : "Noch offen")
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@context.FileCount @(context.FileCount == 1 ? "Datei" : "Dateien")</MudText>
+        </MudTd>
+        <MudTd DataLabel="Empfehlung der KI">@(context.Recommendation is { } r ? GermanTexts.Of(r) : "Noch offen")</MudTd>
+        <MudTd DataLabel="Hinweise">@(context.Hints.Count > 0 ? string.Join(", ", context.Hints) : "Keine")</MudTd>
+        <MudTd DataLabel="Status">
+            <MudChip T="string" Label="true" Size="Size.Small" Variant="Variant.Text" Color="@ColorOf(context.Status)" Class="ml-0">@GermanTexts.Of(context.Status)</MudChip>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@context.StatusDetail</MudText>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>Keine passenden Fälle.</NoRecordsContent>
+    <LoadingContent>Fälle werden geladen.</LoadingContent>
+</MudTable>
 
 @code {
-    private IReadOnlyList<QueueItem>? items;
+    private static readonly (string Label, QueueStatus? Value)[] Filters =
+    [
+        .. new[] { QueueStatus.Open, QueueStatus.Stuck, QueueStatus.Running, QueueStatus.Decided }
+            .Select(s => (GermanTexts.Of(s), (QueueStatus?)s)),
+        ("Alle", null),
+    ];
 
-    protected override async Task OnInitializedAsync() => items = await Queries.GetQueueAsync();
+    private IReadOnlyList<QueueItem> items = [];
+    private bool loading = true;
+    private QueueStatus? filter = QueueStatus.Open;   // the claims that wait for the human
+    private string? search;
+    private QueueSort sort = QueueSort.OldestFirst;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        items = await Queries.GetQueueAsync();
+        loading = false;
+    }
+
+    private static Color ColorOf(QueueStatus status) => status switch
+    {
+        QueueStatus.Open => Color.Warning,
+        QueueStatus.Stuck => Color.Error,
+        QueueStatus.Running => Color.Primary,
+        _ => Color.Success,
+    };
 }

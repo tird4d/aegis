@@ -44,6 +44,25 @@ public static class GermanTexts
         },
     };
 
+    public static string Of(QueueStatus value) => value switch
+    {
+        QueueStatus.Open => "Zu entscheiden",
+        QueueStatus.Stuck => "Hängt fest",
+        QueueStatus.Running => "In Verarbeitung",
+        _ => "Entschieden",
+    };
+
+    // Short hint in the queue.
+    public static string MissingDocument(string code) => code switch
+    {
+        "MissingInvoiceOrEstimate" => "Rechnung fehlt",
+        "MissingPoliceReport" => "Polizeibericht fehlt",
+        "MissingReceipt" => "Kaufbeleg fehlt",
+        "MissingPhoto" => "Foto fehlt",
+        "BetterCopyNeeded" => "Datei schlecht lesbar",
+        _ => code,
+    };
+
     public static string Error(string code) => code switch
     {
         "AmountRequired" => "Bitte geben Sie einen Betrag über 0 € ein.",

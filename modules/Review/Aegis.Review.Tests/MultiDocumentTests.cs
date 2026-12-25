@@ -32,7 +32,7 @@ public class MultiDocumentTests
     }
 
     private Task<ClaimReview?> LoadAsync() =>
-        new ReviewQueries(world, world, world, world, world, world).GetClaimAsync(run.ClaimId);
+        new ReviewQueries(world, world, world, world, world, world, world).GetClaimAsync(run.ClaimId);
 
     private static ReviewDocument Invoice(string id, string vendor, DateOnly date, decimal total) =>
         new(id, $"{id}.pdf", "application/pdf", ReadOutcome.Ok, null, new FileExtraction(id, Guid.Empty, $"{id}.pdf", DocumentType.Invoice,

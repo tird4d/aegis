@@ -9,26 +9,31 @@ namespace Aegis.Review.Handlers;
 public class ReviewQueries(
     IAgentResults agent,          // module 5
     IExtractionResults facts,     // module 4
-    IClaimReader claims,          // module 1: customer name
+    IClaimReader claims,          // module 1: one claim
+    IClaimList claimList,         // module 1: all claims, for the queue
     IReadResults readResults,     // module 2: could each file be read?
     IPiiVaultReader vault,        // module 3: tokens → real values, only here (7.3)
     IDecisionStore decisions)     // own data
 {
-    // The work queue: open claims first, then the newest.
+    // The work queue: the newest claims with their status. It starts from the claims, not from the agent runs,
+    // so a claim that never reached the agent is visible too. The page filters and sorts.
     public async Task<IReadOnlyList<QueueItem>> GetQueueAsync(int max = 100)
     {
-        var runs = await agent.ListRunsAsync(max);
-        var decided = (await decisions.ListAsync(runs.Select(r => r.ClaimId).ToList()))
-            .ToDictionary(d => d.ClaimId, d => d.Decision);
+        var now = DateTimeOffset.UtcNow;
+        var all = await claimList.ListAsync(max);
+        var runs = (await agent.ListRunsAsync(max)).ToDictionary(r => r.ClaimId);
+        var decided = (await decisions.ListAsync(runs.Keys.ToList())).ToDictionary(d => d.ClaimId);
 
-        return runs
-            .Select(r => new QueueItem(r.ClaimId, r.Input.Peril, r.Recommendation,
-                ToolResults.Find(r, "CheckRiskSignals")?.Reasons ?? [],
-                r.GuardrailViolations.Count > 0, r.RanAt,
-                decided.TryGetValue(r.ClaimId, out var d) ? d : null))
-            .OrderBy(i => i.Decision is not null)
-            .ThenByDescending(i => i.RanAt)
-            .ToList();
+        var rows = new List<QueueItem>();
+        foreach (var claim in all)
+        {
+            if (runs.TryGetValue(claim.ClaimId, out var run))
+                rows.Add(QueueRow.Checked(claim, run, decided.GetValueOrDefault(claim.ClaimId), now));
+            else   // only for the few claims without a result: ask how far they came
+                rows.Add(QueueRow.Unchecked(claim, await readResults.GetDocumentsAsync(claim.ClaimId),
+                    await facts.GetFactsAsync(claim.ClaimId) is not null, now));
+        }
+        return rows;
     }
 
     // Null if the agent has not finished this claim.

@@ -48,6 +48,7 @@ string Setting(string name) =>
 
 // The windows of modules 1 to 5 (D.9). The vault window only here (7.3).
 builder.Services.AddClaimReader(Setting("CosmosEndpoint"), credential);
+builder.Services.AddClaimList(Setting("CosmosEndpoint"), credential);         // all claims, only for the queue
 builder.Services.AddClaimFileReader(Setting("BlobEndpoint"), credential);   // original files, only here
 builder.Services.AddReadResults(Setting("CosmosEndpoint"), Setting("BlobEndpoint"), credential);
 builder.Services.AddExtractionResults(Setting("CosmosEndpoint"), credential);
