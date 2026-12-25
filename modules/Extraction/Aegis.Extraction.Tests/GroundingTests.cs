@@ -74,6 +74,9 @@ public class GroundingTests
     [InlineData("Tatzeit: 10.12.2026 zwischen 19:00 und 21:30 Uhr", "2026-12-10", true)]
     [InlineData("Tatzeit: 10.12.2026 zwischen 19:00 und 21:30 Uhr", "1012-12-10", false)]
     [InlineData("am 10. Dezember 2026", "2026-12-10", true)]
+    [InlineData("Köln, 18. Dez. 2026", "2026-12-18", true)]   // facts-11
+    [InlineData("3. März 2026", "2026-03-03", true)]
+    [InlineData("18. Nov. 2026", "2026-12-18", false)]
     [InlineData("10. 12. 26", "2026-12-10", true)]
     [InlineData("vom 11.12.2026", "2026-12-01", false)]
     public void A_date_must_be_the_one_in_its_quote(string quote, string date, bool kept)

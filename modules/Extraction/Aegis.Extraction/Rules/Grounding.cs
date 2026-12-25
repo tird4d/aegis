@@ -50,16 +50,24 @@ public static class Grounding
     }
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
-    private static readonly string[] DateFormats = ["d.M.yyyy", "dd.MM.yyyy", "d.M.yy", "dd.MM.yy", "d. MMMM yyyy", "dd. MMMM yyyy", "yyyy-MM-dd"];
+    private static readonly string[] DateFormats = ["d.M.yyyy", "dd.MM.yyyy", "d.M.yy", "dd.MM.yy", "yyyy-MM-dd"];
 
     // We do not parse the quote. We write the value in every usual way and look for one of them.
     // Text (vendor, item) is not compared: the model may leave out a line break or an address.
     private static bool ValueIsInQuote<T>(T value, string quote) => value switch
     {
-        DateOnly date => DateFormats.Any(format => ContainsNumber(quote, date.ToString(format, German))),
+        DateOnly date => DateFormats.Any(format => ContainsNumber(quote, date.ToString(format, German)))
+            || ContainsMonthName(quote, date),
         decimal amount => WaysToWrite(Math.Abs(amount)).Any(way => ContainsNumber(quote, way)),
         _ => true,
     };
+
+    // "18. Dezember 2026", "18. Dez. 2026", "18. Dez 2026": day, the first three letters of the month, year.
+    private static bool ContainsMonthName(string quote, DateOnly date)
+    {
+        var month = date.ToString("MMMM", German)[..3].ToLowerInvariant();
+        return Regex.IsMatch(quote, $@"(?<!\d)0?{date.Day}\.?\s*{month}\w*\.?\s*{date.Year}(?!\d)");
+    }
 
     // 1284.5 → "1.284,50", "1284,50", "1284.50"; only for whole amounts also "1.284" and "1284".
     private static IEnumerable<string> WaysToWrite(decimal amount)
