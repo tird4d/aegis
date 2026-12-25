@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Aegis.Review\Aegis.Review.csproj" />
+    <ProjectReference Include="..\..\Evaluation\Aegis.Evaluation\Aegis.Evaluation.csproj" />
     <ProjectReference Include="..\..\Agent\Aegis.Agent.Client\Aegis.Agent.Client.csproj" />
     <ProjectReference Include="..\..\Extraction\Aegis.Extraction.Client\Aegis.Extraction.Client.csproj" />
     <ProjectReference Include="..\..\Intake\Aegis.Intake.Client\Aegis.Intake.Client.csproj" />
@@ -24,6 +25,8 @@
 
   <ItemGroup>
     <Content Update="demo-customers.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Test cases and saved runs for the page /evaluation. On Azure the page shows this copy. -->
+    <Content Include="..\..\..\testdata\eval\**\*.json" LinkBase="eval" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

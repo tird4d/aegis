@@ -1,0 +1,115 @@
+@* All cases that may be looked at. Holdout cases are only counted, not shown (spec 11, C). *@
+
+<MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-4">
+    <MudSelect @bind-Value="group" Label="Schritt" Variant="Variant.Outlined" Margin="Margin.Dense" Style="width:220px;flex:none">
+        <MudSelectItem Value="@("")">Alle Schritte</MudSelectItem>
+        @foreach (var g in EvaluationTexts.Groups)
+        {
+            <MudSelectItem Value="@g.Id">@g.Name</MudSelectItem>
+        }
+    </MudSelect>
+    <MudButton Variant="@(onlyErrors ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" aria-pressed="@(onlyErrors ? "true" : "false")"
+               OnClick="() => onlyErrors = !onlyErrors">Nur Fehler</MudButton>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Style="margin-left:auto">@Cases.Count(c => c.Holdout) weitere Fälle sind zurückgehalten und werden hier nicht gezeigt.</MudText>
+</MudStack>
+
+<div class="eval-cases">
+    <div class="card-section eval-list">
+        @foreach (var c in Visible)
+        {
+            <button type="button" class="choice" aria-pressed="@(c == Selected ? "true" : "false")" @onclick="() => selectedId = c.Id">
+                <strong>@c.Title</strong>
+                <span>@EvaluationTexts.Group(c.Group), @StateOf(c.Id)</span>
+            </button>
+        }
+        @if (Visible.Count == 0)
+        {
+            <MudText>Keine passenden Testfälle.</MudText>
+        }
+    </div>
+
+    @if (Selected is { } s)
+    {
+        <section class="card-section">
+            <MudText Typo="Typo.h5" HtmlTag="h2">@s.Title</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">@s.Id</MudText>
+            <MudText Class="mb-4">@s.Why</MudText>
+
+            <MudText Typo="Typo.h6" HtmlTag="h3" Class="mb-2">Eingabe</MudText>
+            <dl class="summary mb-5">
+                @foreach (var (label, text) in EvaluationTexts.Input(s.Input))
+                {
+                    <dt>@label</dt>
+                    <dd>@text</dd>
+                }
+            </dl>
+
+            <MudText Typo="Typo.h6" HtmlTag="h3" Class="mb-2">Erwartet und bekommen</MudText>
+            <MudSimpleTable Elevation="0" Class="break">
+                <thead><tr><th>Was</th><th>Erwartet</th><th>Ausgangslage</th><th>Heute</th></tr></thead>
+                <tbody>
+                    @foreach (var check in ChecksOf(Current, s.Id).DistinctBy(c => c.Name))
+                    {
+                        <tr>
+                            <td>@EvaluationTexts.Check(check.Name)</td>
+                            <td><strong>@EvaluationTexts.Value(check.Expected)</strong></td>
+                            <td>@Answers(Baseline, s.Id, check.Name)</td>
+                            <td>@Answers(Current, s.Id, check.Name)</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+
+            @if (ResultOf(Current, s.Id)?.Attempts.Select(a => a.Explanation).OfType<string>().FirstOrDefault() is { } explanation)
+            {
+                <MudText Typo="Typo.h6" HtmlTag="h3" Class="mt-5 mb-2">Begründung des Modells (Versuch 1)</MudText>
+                <MudText Class="break">@explanation</MudText>
+            }
+            @if (s.Source is not null)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-4 break">Quelle: @s.Source</MudText>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<EvalCase> Cases { get; set; } = [];
+    [Parameter, EditorRequired] public EvalRun Baseline { get; set; } = null!;
+    [Parameter, EditorRequired] public EvalRun Current { get; set; } = null!;
+    [Parameter] public string Group { get; set; } = "";
+
+    private string group = "";
+    private bool onlyErrors;
+    private string? selectedId;
+
+    protected override void OnInitialized() => group = Group;
+
+    private IReadOnlyList<EvalCase> Visible => Cases
+        .Where(c => !c.Holdout && (group == "" || c.Group == group))
+        .Where(c => !onlyErrors || ResultOf(Current, c.Id) is { Passed: false })
+        .ToList();
+
+    private EvalCase? Selected => Visible.FirstOrDefault(c => c.Id == selectedId) ?? Visible.FirstOrDefault();
+
+    private static CaseResult? ResultOf(EvalRun run, string id) => run.Cases.FirstOrDefault(c => c.Id == id);
+    private static IEnumerable<Check> ChecksOf(EvalRun run, string id) => ResultOf(run, id)?.Attempts.SelectMany(a => a.Checks) ?? [];
+
+    private string StateOf(string id) => (ResultOf(Baseline, id), ResultOf(Current, id)) switch
+    {
+        (_, null) => "noch nicht gelaufen",
+        (_, { Passed: false } now) => $"Fehler: {now.Attempts.Count(a => a.Ok)} von {now.Attempts.Count} richtig",
+        ({ Passed: false }, _) => "jetzt bestanden",
+        _ => "bestanden",
+    };
+
+    // The answers of all tries; equal answers once, with a count if the tries differ.
+    private RenderFragment Answers(EvalRun run, string id, string name) => @<div>
+        @{ var answers = ChecksOf(run, id).Where(c => c.Name == name).GroupBy(c => (c.Actual, c.Ok)).ToList(); }
+        @foreach (var answer in answers)
+        {
+            <div class="@(answer.Key.Ok ? "" : "wrong")">@EvaluationTexts.Value(answer.Key.Actual)@(answers.Count > 1 ? $" ({answer.Count()} mal)" : "")@(answer.Key.Ok ? "" : ", falsch")</div>
+        }
+        @if (answers.Count == 0) { <span class="quiet">nicht gemessen</span> }
+    </div>;
+}

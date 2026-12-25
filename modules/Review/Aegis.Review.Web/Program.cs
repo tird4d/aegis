@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Aegis.Agent.Client;
 using Aegis.Contracts.Json;
+using Aegis.Evaluation.Handlers;
 using Aegis.Extraction.Client;
 using Aegis.Intake.Client;
 using Aegis.Privacy.Client;
@@ -69,6 +70,10 @@ builder.Services.AddTransient<DecideClaimHandler>();
 // Demo only: two test customers instead of a login (spec 09).
 builder.Services.AddSingleton<IReadOnlyList<Customer>>(JsonSerializer.Deserialize<List<Customer>>(
     File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "demo-customers.json")), AegisJson.Options)!);
+
+// Page /evaluation (spec 11): reads the saved runs, never starts one here. Locally it reads the folder of the
+// repo, so a new run is visible after a reload; on Azure the copy in the image.
+builder.Services.AddSingleton(new EvalFiles(Path.Combine(builder.Environment.ContentRootPath, Setting("EvalFolder"))));
 
 // The customer form calls the HTTP door of module 1.
 builder.Services.AddHttpClient<IntakeApi>(http =>

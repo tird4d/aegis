@@ -1,0 +1,46 @@
+@page "/evaluation"
+@inject EvalFiles Files
+
+<PageTitle>Qualität und Tests</PageTitle>
+
+<MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">Qualität und Tests</MudText>
+
+@if (current is null)
+{
+    <MudText>Es gibt noch keinen gespeicherten Testlauf.</MudText>
+    return;
+}
+
+<MudTabs Elevation="0" @bind-ActivePanelIndex="tab" TabPanelsClass="pt-5" MinimumTabWidth="90px" Color="Color.Transparent" Class="eval-tabs">
+    <MudTabPanel Text="Übersicht">
+        <EvaluationOverview Runs="runs" Current="current" OnGroup="ShowGroup" />
+    </MudTabPanel>
+    <MudTabPanel Text="Testfälle">
+        <EvaluationCases @key="group" Cases="cases" Baseline="runs[0]" Current="current" Group="@group" />
+    </MudTabPanel>
+    <MudTabPanel Text="Änderungen">
+        <EvaluationChanges Runs="runs" />
+    </MudTabPanel>
+</MudTabs>
+
+@code {
+    private IReadOnlyList<EvalRun> runs = [];
+    private IReadOnlyList<EvalCase> cases = [];
+    private EvalRun? current;
+    private int tab;
+    private string group = "";
+
+    protected override void OnInitialized()
+    {
+        runs = Files.LoadRuns();
+        cases = Files.LoadCases();
+        current = RunSummary.Current(runs);
+    }
+
+    // Click on a group in the overview → its cases.
+    private void ShowGroup(string id)
+    {
+        group = id;
+        tab = 1;
+    }
+}

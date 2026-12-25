@@ -62,7 +62,7 @@ cd modules/Reading/Aegis.Reading.Functions && func start --port 7073
 cd modules/Privacy/Aegis.Privacy.Functions && func start --port 7074
 cd modules/Extraction/Aegis.Extraction.Functions && func start --port 7075
 cd modules/Agent/Aegis.Agent.Functions && func start --port 7076
-cd modules/Review/Aegis.Review.Web && dotnet run                              # http://localhost:5080 (form + review UI)
+cd modules/Review/Aegis.Review.Web && dotnet run                              # http://localhost:5080 (form + review UI + /evaluation)
 ```
 
 Manual end-to-end tests: the Bruno collection in `bruno/` (open it in Bruno, environment `local`), or `bru run intake --env local` with the Bruno CLI.

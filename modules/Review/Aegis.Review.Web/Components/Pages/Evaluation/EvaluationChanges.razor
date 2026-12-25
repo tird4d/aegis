@@ -1,0 +1,53 @@
+@* The history: what was changed, why, what came out and what we decided. Newest first. *@
+
+@for (var i = Runs.Count - 1; i >= 0; i--)
+{
+    var number = i + 1;   // a copy: the content below runs after the loop, when i has already changed
+    var run = Runs[i];
+    var before = i == 0 ? null : Runs[i - 1];
+    var normal = run with { Cases = run.Cases.Where(c => !c.Holdout).ToList() };
+    <section class="card-section">
+        <MudStack Row="true" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Class="mb-3">
+            <MudText Typo="Typo.h6" HtmlTag="h2" Style="flex:1 1 300px">Lauf @number: @run.Change</MudText>
+            <MudChip T="string" Label="true" Variant="Variant.Text" Color="@(run.Kept switch { true => Color.Success, false => Color.Error, _ => Color.Primary })">
+                @(before is null ? "Ausgangslage" : run.Kept switch { true => "Behalten", false => "Verworfen", _ => "Noch offen" })</MudChip>
+        </MudStack>
+        <dl class="summary">
+            <dt>Warum</dt><dd>@run.Reason</dd>
+            <dt>Ergebnis</dt>
+            <dd class="numbers">
+                @if (before is null)
+                {
+                    <strong>@normal.Cases.Count(c => c.Passed) von @normal.Cases.Count</strong>
+                }
+                else
+                {
+                    var diff = RunSummary.Compare(before, normal);
+                    <strong>@diff.Before → @diff.After von @diff.Common</strong><span>. Besser: @Names(diff.Better). Schlechter: @Names(diff.Worse).</span>
+                }
+            </dd>
+            <dt>Fazit</dt><dd>@(run.Conclusion ?? "Noch nicht geschrieben")</dd>
+            <dt>Gemessen</dt><dd>@GermanFormat.DateTime(run.StartedAt), Code-Version @run.Commit, Modell @run.Model</dd>
+        </dl>
+        @foreach (var prompt in run.Prompts)
+        {
+            if (before?.Prompts.FirstOrDefault(p => Name(p) == Name(prompt)) is { } old && old.Text != prompt.Text)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-4 mb-1">Prompt „@Name(prompt)“ im Vergleich zu Lauf @(number - 1)</MudText>
+                <div class="diff">
+                    @foreach (var line in RunReport.Diff(old.Text, prompt.Text).Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <div class="@(line[0] == '+' ? "added" : "removed")">@line</div>
+                    }
+                </div>
+            }
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<EvalRun> Runs { get; set; } = [];
+
+    private static string Name(PromptText prompt) => prompt.Version.Split('@')[0];
+    private static string Names(IReadOnlyList<string> ids) => ids.Count == 0 ? "keiner" : string.Join(", ", ids);
+}
