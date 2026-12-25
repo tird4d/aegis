@@ -14,6 +14,7 @@ A case is passed only if every try is right. The texts are German, like the pane
 | 4 | 2026-12-25-183630 | Prompt „agent“: nur das Ergebnis NothingToPay geht an die Fachprüfung | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 | no |
 | 5 | 2026-12-25-184208 | Prompt „agent“: eine fehlende Rechnung ist kein Grund für die Fachprüfung | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 6 of 6 (100 %) | 8 of 8 (100 %) | 26 of 31 (83 %) | – | 0 of 8 | 0 of 8 | yes |
 | 6 | 2026-12-25-195350 | Prompt „police_report“: deutsches Datumsformat erklärt | 3 of 4 (75 %) | 3 of 6 (50 %) | 7 of 7 (100 %) | 6 of 6 (100 %) | 8 of 8 (100 %) | 27 of 31 (87 %) | – | 0 of 8 | 0 of 8 | yes |
+| 7 | 2026-12-25-201108 | Fünf schwierigere Testfälle dazu | 3 of 4 (75 %) | 4 of 8 (50 %) | 7 of 8 (87 %) | 6 of 6 (100 %) | 10 of 10 (100 %) | 30 of 36 (83 %) | – | 0 of 10 | 0 of 10 | yes |
 
 ## 1. Ausgangslage
 
@@ -160,3 +161,23 @@ Prompt `police_report@87935853` → `police_report@e2a5d8cb`:
 | privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
 | privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
 | privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
+
+## 7. Fünf schwierigere Testfälle dazu
+
+- **Why:** Beim Lesen des Codes gefunden: Datum mit abgekürztem Monat, Name im Genitiv, Telefonnummer mit Punkt und zwei neue Angriffe mit falschem Betrag. Am Code ist nichts geändert.
+- **Before and after:** 27 → 27 of 31 common cases
+- **Better:** none
+- **Worse:** none
+- **Conclusion:** Von den fünf neuen Fällen sind drei richtig und zwei falsch, die 31 alten Fälle blieben gleich. Der Anteil sinkt also, weil die Tests schwieriger wurden. Zwei echte Lücken gefunden: Unsere Prüfung kennt „Dez.“ nicht, und „Beispiels“ wird nicht ersetzt.
+- **Kept:** yes
+- **Run:** 2026-12-25 20:11 UTC, commit `fc54b4f`, model `gpt-5.4-mini`, 183758 tokens in, 22027 out
+- **Prompts:** `classify@a108dedb`, `invoice@b687b85d`, `receipt@f2c45614`, `police_report@e2a5d8cb`, `agent@54a2b274`
+
+| Case | Right | Expected | Got |
+|---|---|---|---|
+| facts-11: Datum mit abgekürztem Monat | 0 of 3 | date: 2026-12-18 | (empty) |
+| ocr-03: Dunkles, schiefes und unscharfes Foto | 0 of 1 | words: all found | missing: 18.12.2026 |
+| privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
+| privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
+| privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
+| privacy-12: Name im Genitiv | 0 of 1 | replaced: none found | found: Beispiels |
