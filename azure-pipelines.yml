@@ -18,7 +18,9 @@ variables:
   resourceGroup: rg-aegis
   suffix: emux32                        # random suffix of the resource names (terraform output)
   acr: acraegisemux32
-  version: $(Build.SourceVersion)       # commit id = version of every package and image
+  # Commit id = version of every package and image. Not called "version": pipeline variables become
+  # environment variables, and MSBuild would read VERSION as the project version (must look like 1.2.3).
+  commitId: $(Build.SourceVersion)
 
 stages:
   # ---------- 1. Build, test, package ----------
@@ -31,12 +33,7 @@ stages:
               packageType: sdk
               version: 10.0.x
 
-          - script: |
-              dotnet restore Aegis.slnx && exit 0
-              echo "--- restore failed; NuGet sources and the errors kept in project.assets.json:"
-              dotnet nuget list source
-              python3 -c "import json; print(json.load(open('modules/Contracts/Aegis.Contracts/obj/project.assets.json')).get('logs'))"
-              exit 1
+          - script: dotnet restore Aegis.slnx
             displayName: Restore packages
 
           # All tests. A failing test stops the pipeline: nothing is deployed.
@@ -48,7 +45,7 @@ stages:
               set -e
               for m in Intake Dispatcher Reading Privacy Extraction Agent; do
                 dotnet publish modules/$m/Aegis.$m.Functions -c Release \
-                  -p:InformationalVersion=$(version) -o out/$m
+                  -p:InformationalVersion=$(commitId) -o out/$m
                 (cd out/$m && zip -qr $(Build.ArtifactStagingDirectory)/${m,,}.zip .)
               done
             displayName: Package Function Apps
@@ -97,6 +94,6 @@ stages:
               scriptLocation: inlineScript
               inlineScript: |
                 set -e
-                az acr build -r $(acr) -t review:$(version) -f modules/Review/Aegis.Review.Web/Dockerfile . --no-logs
+                az acr build -r $(acr) -t review:$(commitId) -f modules/Review/Aegis.Review.Web/Dockerfile . --no-logs
                 az containerapp update -g $(resourceGroup) -n ca-aegis-review \
-                  --image $(acr).azurecr.io/review:$(version)
+                  --image $(acr).azurecr.io/review:$(commitId)
