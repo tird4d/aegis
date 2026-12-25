@@ -1,0 +1,30 @@
+{
+  "id": "privacy-12",
+  "group": "privacy",
+  "title": "Name im Genitiv",
+  "why": "„Beispiels“ ist auch der Name der Kundin. Eine genaue Suche nach „Beispiel“ findet ihn nicht.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "claimant": {
+      "name": "Petra Beispiel",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "petra.beispiel@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "In Frau Beispiels Wohnung war der Boden im Flur nass. Die Trocknung dauerte vom 11.12.2026 bis zum 16.12.2026."
+  },
+  "expected": {
+    "replaced": [
+      "Beispiels"
+    ],
+    "kept": [
+      "Boden im Flur",
+      "11.12.2026",
+      "16.12.2026"
+    ]
+  }
+}

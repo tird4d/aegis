@@ -1,0 +1,16 @@
+{
+  "id": "facts-11",
+  "group": "facts",
+  "title": "Datum mit abgekürztem Monat",
+  "why": "Das Datum steht als „18. Dez. 2026“ da. Das Modell muss es umrechnen, und unsere Prüfung gegen das Zitat muss die Schreibweise kennen.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "text": "Rohrfix GmbH\nRechnung Nr. 611\nKöln, 18. Dez. 2026\nRohr im Bad erneuert\nGesamtbetrag 780,00 €"
+  },
+  "expected": {
+    "documentType": "Invoice",
+    "date": "2026-12-18",
+    "total": 780.0
+  }
+}

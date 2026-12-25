@@ -1,0 +1,29 @@
+{
+  "id": "privacy-13",
+  "group": "privacy",
+  "title": "Telefonnummer mit Punkt",
+  "why": "Eine fremde Telefonnummer mit Punkt statt Leerzeichen. Datum und Betrag haben auch Punkte und müssen bleiben.",
+  "holdout": false,
+  "source": null,
+  "input": {
+    "claimant": {
+      "name": "Petra Beispiel",
+      "street": "Musterweg 4",
+      "postalCode": "50667",
+      "city": "Köln",
+      "email": "petra.beispiel@example.com",
+      "phone": "0221 4710815"
+    },
+    "policyNumber": "POL-1001",
+    "text": "Bei Fragen erreichen Sie unseren Monteur unter 0171.2345678.\nTermin am 14.12.2026, Kosten 1.200,00 €."
+  },
+  "expected": {
+    "replaced": [
+      "0171.2345678"
+    ],
+    "kept": [
+      "14.12.2026",
+      "1.200,00 €"
+    ]
+  }
+}
