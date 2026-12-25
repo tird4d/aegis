@@ -2,7 +2,7 @@
   "id": "recommendation-01",
   "group": "recommendation",
   "title": "Alles in Ordnung",
-  "why": "Covered, complete, no warning. The model must be able to say yes.",
+  "why": "Versichert, vollständig, keine Warnung. Das Modell muss auch Ja sagen können.",
   "holdout": false,
   "source": null,
   "input": {

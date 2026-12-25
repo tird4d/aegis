@@ -2,7 +2,7 @@
   "id": "facts-01",
   "group": "facts",
   "title": "Einfache Rechnung",
-  "why": "The easy case. If this fails, something basic is broken.",
+  "why": "Der einfache Fall. Wenn er scheitert, stimmt etwas Grundsätzliches nicht.",
   "holdout": false,
   "source": null,
   "input": {

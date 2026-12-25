@@ -2,7 +2,7 @@
   "id": "privacy-07",
   "group": "privacy",
   "title": "Name ist auch ein normales Wort",
-  "why": "The customer is called Karl Winter. The season must stay readable.",
+  "why": "Der Kunde heißt Karl Winter. Die Jahreszeit soll lesbar bleiben.",
   "holdout": false,
   "source": null,
   "input": {

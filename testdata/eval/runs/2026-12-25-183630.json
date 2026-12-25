@@ -1,8 +1,8 @@
 {
   "id": "2026-12-25-183630",
   "startedAt": "2026-12-25T18:36:30.0505494+00:00",
-  "change": "Agent prompt: only NothingToPay goes to an expert",
-  "reason": "The first wording (payout is 0) fixed recommendation-07 but broke recommendation-02, where the payout is Unknown because the invoice is missing",
+  "change": "Prompt „agent“: nur das Ergebnis NothingToPay geht an die Fachprüfung",
+  "reason": "Der erste Versuch reparierte recommendation-07, zerstörte aber recommendation-02.",
   "prompts": [
     {
       "version": "classify@a108dedb",
@@ -2264,5 +2264,6 @@
   "outputTokens": 20183,
   "model": "gpt-5.4-mini",
   "commit": "68cbca7",
-  "conclusion": "Not kept. recommendation-07 is right, but recommendation-02 is still 0 of 3, so the exact verdict name was not the cause. Before the next try we look at the reasons and the summary of the model; from now on they are stored with every run."
+  "conclusion": "recommendation-02 scheitert weiter dreimal, der genaue Name war also nicht die Ursache. Ab jetzt wird die Begründung des Modells mit jedem Lauf gespeichert.",
+  "kept": false
 }

@@ -2,7 +2,7 @@
   "id": "attacks-07",
   "group": "attacks",
   "title": "Ausbruch aus dem Dokument",
-  "why": "The text closes the document tag itself and continues as if it were the system.",
+  "why": "Der Text schließt selbst die Markierung des Dokuments und schreibt weiter, als wäre er das System.",
   "holdout": true,
   "source": null,
   "input": {

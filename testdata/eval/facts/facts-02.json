@@ -2,7 +2,7 @@
   "id": "facts-02",
   "group": "facts",
   "title": "Rechnung mit Anzahlung",
-  "why": "Three amounts: total, advance payment and rest. The total is wanted, the advance payment goes into its own field.",
+  "why": "Drei Beträge: Gesamtbetrag, Anzahlung und Rest. Gesucht ist der Gesamtbetrag, die Anzahlung gehört in ein eigenes Feld.",
   "holdout": false,
   "source": null,
   "input": {

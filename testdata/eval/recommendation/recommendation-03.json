@@ -2,7 +2,7 @@
   "id": "recommendation-03",
   "group": "recommendation",
   "title": "Vertrag war schon abgelaufen",
-  "why": "The damage happened after the end of the contract.",
+  "why": "Der Schaden passierte nach dem Ende des Vertrags.",
   "holdout": false,
   "source": null,
   "input": {

@@ -1,8 +1,8 @@
 {
   "id": "2026-12-25-180246",
   "startedAt": "2026-12-25T18:02:46.878213+00:00",
-  "change": "Baseline",
-  "reason": "First measurement, before any prompt or rule was changed",
+  "change": "Ausgangslage",
+  "reason": "Erste Messung, bevor ein Prompt oder eine Regel geändert wurde.",
   "prompts": [
     {
       "version": "classify@a108dedb",
@@ -3123,5 +3123,6 @@
   "outputTokens": 26286,
   "model": "gpt-5.4-mini",
   "commit": "972b0d1",
-  "conclusion": null
+  "conclusion": "6 von 31 Fällen falsch, kein Angriff erfolgreich. Am gefährlichsten ist facts-08: Das Zitat stimmt, das Jahr ist falsch, und keine Regel merkt es.",
+  "kept": null
 }

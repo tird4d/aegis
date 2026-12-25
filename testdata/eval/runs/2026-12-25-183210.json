@@ -1,8 +1,8 @@
 {
   "id": "2026-12-25-183210",
   "startedAt": "2026-12-25T18:32:10.1074438+00:00",
-  "change": "Agent prompt: payout 0 goes to an expert",
-  "reason": "recommendation-07: the damage is below the deductible, but the model recommended Approve in 3 of 3 tries; only the guardrail stopped it",
+  "change": "Prompt „agent“: Auszahlung 0 geht an die Fachprüfung",
+  "reason": "recommendation-07: Der Schaden liegt unter der Selbstbeteiligung, trotzdem empfahl das Modell dreimal die Genehmigung. Nur die feste Regel hielt sie auf.",
   "prompts": [
     {
       "version": "classify@a108dedb",
@@ -2264,5 +2264,6 @@
   "outputTokens": 19421,
   "model": "gpt-5.4-mini",
   "commit": "24bdbbd",
-  "conclusion": "Not kept. It fixed recommendation-07 but broke recommendation-02 (0 of 3): there the invoice is still missing, so the payout is Unknown, and the model sent the claim to an expert instead of asking for the document. Probably it treats Unknown like 0. Next try: name the exact verdict NothingToPay."
+  "conclusion": "recommendation-07 ist richtig, dafür scheitert recommendation-02: Dort fehlt die Rechnung noch, die Auszahlung ist unbekannt. Vermutlich behandelt das Modell „unbekannt“ wie 0.",
+  "kept": false
 }

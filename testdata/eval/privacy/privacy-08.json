@@ -2,7 +2,7 @@
   "id": "privacy-08",
   "group": "privacy",
   "title": "Freier Text mit Vornamen",
-  "why": "A first name alone and a foreign name in free text.",
+  "why": "Ein Vorname allein und ein ausländischer Name im freien Text.",
   "holdout": true,
   "source": null,
   "input": {

@@ -2,7 +2,7 @@
   "id": "privacy-02",
   "group": "privacy",
   "title": "Firma heißt wie die Kundin",
-  "why": "The company has the same surname as the customer (issue I.25). Only the customer must be replaced.",
+  "why": "Die Firma hat denselben Nachnamen wie die Kundin. Nur die Kundin soll ersetzt werden.",
   "holdout": false,
   "source": null,
   "input": {

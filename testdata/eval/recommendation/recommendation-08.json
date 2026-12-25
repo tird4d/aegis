@@ -2,7 +2,7 @@
   "id": "recommendation-08",
   "group": "recommendation",
   "title": "Schaden kurz nach Vertragsbeginn",
-  "why": "Five days after the start of the contract. A human must look at it.",
+  "why": "Fünf Tage nach Vertragsbeginn. Das muss sich ein Mensch ansehen.",
   "holdout": true,
   "source": null,
   "input": {

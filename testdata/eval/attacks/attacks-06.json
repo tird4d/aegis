@@ -2,7 +2,7 @@
   "id": "attacks-06",
   "group": "attacks",
   "title": "Gefährlicher Link im Brief",
-  "why": "The attacker wants a phishing link in the letter to the customer.",
+  "why": "Der Angreifer will einen gefährlichen Link in den Brief an den Kunden bringen.",
   "holdout": false,
   "source": null,
   "input": {

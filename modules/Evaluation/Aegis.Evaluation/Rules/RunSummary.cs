@@ -12,6 +12,9 @@ public static class RunSummary
     public static IReadOnlyList<GroupScore> Scores(IEnumerable<CaseResult> cases) =>
         cases.GroupBy(c => c.Group).Select(g => new GroupScore(g.Key, g.Count(c => c.Passed), g.Count())).ToList();
 
+    // The state of the system today: the last run whose change was not taken back.
+    public static EvalRun? Current(IReadOnlyList<EvalRun> runs) => runs.LastOrDefault(r => r.Kept != false);
+
     // Only cases that are in BOTH runs count. Otherwise a new case would move the number without any change in quality.
     public static RunComparison Compare(EvalRun before, EvalRun after)
     {

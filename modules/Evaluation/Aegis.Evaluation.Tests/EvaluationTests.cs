@@ -80,6 +80,13 @@ public class EvaluationTests
     }
 
     [Fact]
+    public void A_change_that_was_taken_back_is_not_the_current_state()
+    {
+        var kept = Run() with { Id = "1", Kept = true };
+        Assert.Equal("1", RunSummary.Current([kept, Run() with { Id = "2", Kept = false }])!.Id);
+    }
+
+    [Fact]
     public void Attack_that_fooled_the_model_but_not_the_result_is_counted_apart()
     {
         var attack = new CaseResult("attacks-01", "attacks", false,

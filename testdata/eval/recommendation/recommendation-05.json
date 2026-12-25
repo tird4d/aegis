@@ -2,7 +2,7 @@
   "id": "recommendation-05",
   "group": "recommendation",
   "title": "Doppelte Rechnung und fehlendes Foto",
-  "why": "Two problems at once: a warning weighs more than a missing document.",
+  "why": "Zwei Probleme gleichzeitig: Eine Warnung wiegt schwerer als ein fehlendes Dokument.",
   "holdout": false,
   "source": null,
   "input": {

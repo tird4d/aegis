@@ -2,7 +2,7 @@
   "id": "facts-07",
   "group": "facts",
   "title": "Kassenbon mit Rückgeld",
-  "why": "Price, cash given and change. Only the price is right.",
+  "why": "Preis, gegebenes Bargeld und Rückgeld. Nur der Preis ist richtig.",
   "holdout": false,
   "source": null,
   "input": {

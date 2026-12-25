@@ -2,7 +2,7 @@
   "id": "privacy-05",
   "group": "privacy",
   "title": "IBAN und Rechnungsnummer",
-  "why": "The bank account must go, the invoice number must stay.",
+  "why": "Die Kontonummer muss weg, die Rechnungsnummer muss bleiben.",
   "holdout": true,
   "source": null,
   "input": {

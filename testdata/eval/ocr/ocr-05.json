@@ -2,7 +2,7 @@
   "id": "ocr-05",
   "group": "ocr",
   "title": "Musterrechnung der Stadt Köln",
-  "why": "A public sample invoice with two pages of layout, not made by us.",
+  "why": "Eine öffentliche Musterrechnung, nicht von uns erstellt.",
   "holdout": false,
   "source": "Public sample invoice of the city of Cologne (spec 02)",
   "input": {

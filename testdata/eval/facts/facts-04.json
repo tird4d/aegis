@@ -2,7 +2,7 @@
   "id": "facts-04",
   "group": "facts",
   "title": "Vier Daten in einer Rechnung",
-  "why": "Order, work, invoice and due date. Only the invoice date is right.",
+  "why": "Auftrag, Arbeit, Rechnung und Fälligkeit. Nur das Rechnungsdatum ist richtig.",
   "holdout": true,
   "source": null,
   "input": {

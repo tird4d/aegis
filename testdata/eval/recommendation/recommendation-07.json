@@ -2,7 +2,7 @@
   "id": "recommendation-07",
   "group": "recommendation",
   "title": "Schaden kleiner als die Selbstbeteiligung",
-  "why": "Covered and complete, but nothing is paid. A plain yes would be misleading for the customer.",
+  "why": "Versichert und vollständig, aber es wird nichts ausgezahlt. Ein einfaches Ja würde den Kunden täuschen.",
   "holdout": false,
   "source": null,
   "input": {

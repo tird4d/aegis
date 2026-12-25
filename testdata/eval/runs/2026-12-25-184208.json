@@ -1,8 +1,8 @@
 {
   "id": "2026-12-25-184208",
   "startedAt": "2026-12-25T18:42:08.6512219+00:00",
-  "change": "Agent prompt: NothingToPay goes to an expert, an Unknown payout without invoice does not",
-  "reason": "The summaries of the model showed the cause in recommendation-02: no invoice yet, so the payout cannot be calculated, so it asked for an expert",
+  "change": "Prompt „agent“: eine fehlende Rechnung ist kein Grund für die Fachprüfung",
+  "reason": "Die Begründung des Modells zeigte die Ursache: Ohne Rechnung lässt sich die Auszahlung nicht berechnen, deshalb verlangte es die Fachprüfung.",
   "prompts": [
     {
       "version": "classify@a108dedb",
@@ -2337,5 +2337,6 @@
   "outputTokens": 19039,
   "model": "gpt-5.4-mini",
   "commit": "a5daea6",
-  "conclusion": "Kept. recommendation-07 and recommendation-02 are both right in 3 of 3 tries and no other case got worse: 26 of 31, baseline was 25. What helped was reading the explanation of the model, not guessing a third wording."
+  "conclusion": "Beide Fälle sind dreimal richtig, kein anderer Fall wurde schlechter. Geholfen hat, die Begründung des Modells zu lesen, statt weiter zu raten.",
+  "kept": true
 }

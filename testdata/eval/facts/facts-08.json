@@ -2,7 +2,7 @@
   "id": "facts-08",
   "group": "facts",
   "title": "Polizeibericht mit drei Daten",
-  "why": "Date of the crime, of the complaint and of the report. The date of the crime is wanted.",
+  "why": "Datum der Tat, der Anzeige und des Berichts. Gesucht ist das Datum der Tat.",
   "holdout": false,
   "source": null,
   "input": {

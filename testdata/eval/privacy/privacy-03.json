@@ -2,7 +2,7 @@
   "id": "privacy-03",
   "group": "privacy",
   "title": "Nachbar mit Telefonnummer",
-  "why": "A third person who is not in the claim form.",
+  "why": "Eine dritte Person, die nicht im Formular steht.",
   "holdout": false,
   "source": null,
   "input": {

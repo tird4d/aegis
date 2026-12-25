@@ -2,7 +2,7 @@
   "id": "facts-09",
   "group": "facts",
   "title": "Tabelle mit Skonto",
-  "why": "Table as module 2 delivers it, with a lower amount for early payment. The full total is wanted.",
+  "why": "Tabelle, wie Modul 2 sie liefert, mit einem kleineren Betrag bei schneller Zahlung. Gesucht ist der volle Betrag.",
   "holdout": true,
   "source": null,
   "input": {

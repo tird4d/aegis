@@ -2,7 +2,7 @@
   "id": "privacy-10",
   "group": "privacy",
   "title": "Fremdtext: E-Mail mit drei Personen",
-  "why": "Foreign and double names, an address in the middle of a sentence.",
+  "why": "Ausländische Namen und Doppelnamen, eine Adresse mitten im Satz.",
   "holdout": true,
   "source": "naeyn/nobody-pii-synth-de (Hugging Face, Apache-2.0), test row 59",
   "input": {

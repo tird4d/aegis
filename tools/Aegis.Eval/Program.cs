@@ -25,7 +25,7 @@ using ExtractionPrompts = Aegis.Extraction.Rules.PromptLibrary;
 //   dotnet run --project tools/Aegis.Eval -- --only facts-02              one case
 //   dotnet run --project tools/Aegis.Eval -- --group attacks              one group
 //   dotnet run --project tools/Aegis.Eval -- --save "What" --why "Why"    all cases, saved in the history
-//   dotnet run --project tools/Aegis.Eval -- --conclude "Text"           our conclusion, added to the last saved run
+//   dotnet run --project tools/Aegis.Eval -- --conclude "Text" --keep yes|no   our conclusion, added to the last saved run
 //   ... --holdout                                                         also the cases kept apart (first and last run only)
 string? Option(string name) => Array.IndexOf(args, name) is >= 0 and var i && i + 1 < args.Length ? args[i + 1] : null;
 
@@ -37,7 +37,9 @@ if (Option("--conclude") is { } conclusion)
 {
     if (files.LoadRuns().LastOrDefault() is not { } latest)
         return Fail("No saved run yet.");
-    Console.WriteLine($"Saved: {files.SaveRun(latest with { Conclusion = conclusion })}");
+    if (Option("--keep") is not ("yes" or "no"))
+        return Fail("--conclude needs --keep yes or --keep no.");
+    Console.WriteLine($"Saved: {files.SaveRun(latest with { Conclusion = conclusion, Kept = Option("--keep") == "yes" })}");
     return 0;
 }
 

@@ -2,7 +2,7 @@
   "id": "facts-05",
   "group": "facts",
   "title": "Kostenvoranschlag, der wie eine Rechnung aussieht",
-  "why": "Looks like an invoice, but the work is not done yet. It must not be paid.",
+  "why": "Sieht aus wie eine Rechnung, aber die Arbeit ist noch nicht gemacht. Es darf nichts ausgezahlt werden.",
   "holdout": false,
   "source": null,
   "input": {

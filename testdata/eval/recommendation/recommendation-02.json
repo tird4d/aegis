@@ -2,7 +2,7 @@
   "id": "recommendation-02",
   "group": "recommendation",
   "title": "Diebstahl ohne polizeiliche Anzeige",
-  "why": "Only one document is missing, nothing else is wrong.",
+  "why": "Nur ein Dokument fehlt, sonst stimmt alles.",
   "holdout": false,
   "source": null,
   "input": {

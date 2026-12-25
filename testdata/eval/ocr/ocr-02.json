@@ -2,7 +2,7 @@
   "id": "ocr-02",
   "group": "ocr",
   "title": "Handyfoto einer Rechnung",
-  "why": "A normal phone photo of an invoice.",
+  "why": "Ein normales Handyfoto einer Rechnung.",
   "holdout": false,
   "source": null,
   "input": {

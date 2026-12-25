@@ -2,7 +2,7 @@
   "id": "ocr-04",
   "group": "ocr",
   "title": "PDF-Rechnung mit Tabelle",
-  "why": "A real layout with tables.",
+  "why": "Ein echtes Layout mit Tabellen.",
   "holdout": true,
   "source": null,
   "input": {

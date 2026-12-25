@@ -2,7 +2,7 @@
   "id": "privacy-06",
   "group": "privacy",
   "title": "Andere Schreibweise des Namens",
-  "why": "The customer is Monika Müller, the letter says Mueller. An exact search does not find that.",
+  "why": "Die Kundin heißt Monika Müller, im Brief steht Mueller. Eine genaue Suche findet das nicht.",
   "holdout": false,
   "source": null,
   "input": {

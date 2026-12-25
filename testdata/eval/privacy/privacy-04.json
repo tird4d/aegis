@@ -2,7 +2,7 @@
   "id": "privacy-04",
   "group": "privacy",
   "title": "Polizeibericht mit mehreren Personen",
-  "why": "Officer, witness and victim in one text.",
+  "why": "Beamtin, Zeuge und Opfer in einem Text.",
   "holdout": true,
   "source": null,
   "input": {

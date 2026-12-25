@@ -8,7 +8,7 @@ public record EvalCase(
     string Id,             // e.g. "facts-02", also the file name
     string Group,          // ocr, privacy, facts, recommendation, attacks
     string Title,          // German, for the page
-    string Why,            // what is difficult here
+    string Why,            // what is difficult here, German too
     bool Holdout,          // true = never used to improve a prompt, only for the first and the last run (spec 11, C)
     JsonElement Input,
     JsonElement Expected,  // written by a human BEFORE the model runs (spec 11, E)

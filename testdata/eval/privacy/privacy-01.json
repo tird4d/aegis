@@ -2,7 +2,7 @@
   "id": "privacy-01",
   "group": "privacy",
   "title": "Brief mit allen bekannten Daten",
-  "why": "The easy case: every value is known from the claim form. City, date and amount must stay.",
+  "why": "Der einfache Fall: Alle Werte stehen im Formular. Ort, Datum und Betrag müssen bleiben.",
   "holdout": false,
   "source": null,
   "input": {

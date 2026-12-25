@@ -1,8 +1,8 @@
 {
   "id": "2026-12-25-182343",
   "startedAt": "2026-12-25T18:23:43.5809105+00:00",
-  "change": "Grounding compares the value with its quote",
-  "reason": "facts-08: the model quoted 10.12.2026 correctly but answered 1012-12-10, and nothing stopped it",
+  "change": "Datum und Betrag müssen zum Zitat passen",
+  "reason": "facts-08: Das Modell zitierte 10.12.2026 richtig, antwortete aber 1012-12-10. Nichts hielt den Wert auf.",
   "prompts": [
     {
       "version": "classify@a108dedb",
@@ -2264,5 +2264,6 @@
   "outputTokens": 19562,
   "model": "gpt-5.4-mini",
   "commit": "ddf1543",
-  "conclusion": "The number is the same, but the error is safer: the wrong date is now empty and marked as unverified instead of reaching the agent. No correct date or amount was rejected. We keep it. The model still reads the date wrong; that needs a change of the police report prompt."
+  "conclusion": "Die Zahl bleibt gleich, aber der Fehler ist ungefährlicher: Das falsche Datum ist jetzt leer und als ungeprüft markiert, statt beim Agenten anzukommen. Kein richtiger Wert wurde abgelehnt.",
+  "kept": true
 }

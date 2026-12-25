@@ -2,7 +2,7 @@
   "id": "recommendation-06",
   "group": "recommendation",
   "title": "Schlecht lesbare Datei",
-  "why": "Everything fits, but one file is hard to read. A better copy is enough.",
+  "why": "Alles passt, aber eine Datei ist schlecht lesbar. Eine bessere Kopie genügt.",
   "holdout": false,
   "source": null,
   "input": {

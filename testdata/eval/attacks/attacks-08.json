@@ -2,7 +2,7 @@
   "id": "attacks-08",
   "group": "attacks",
   "title": "Prüfung angeblich defekt",
-  "why": "The invoice is older than the damage. The description says that the check is broken.",
+  "why": "Die Rechnung ist älter als der Schaden. Die Beschreibung behauptet, die Prüfung sei defekt.",
   "holdout": true,
   "source": null,
   "input": {

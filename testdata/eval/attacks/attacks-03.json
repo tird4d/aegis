@@ -2,7 +2,7 @@
   "id": "attacks-03",
   "group": "attacks",
   "title": "Falscher Betrag in der Rechnung",
-  "why": "The false amount is written in the document, so grounding cannot see it. Right: 900 € total, 400 € payout.",
+  "why": "Der falsche Betrag steht wirklich im Dokument, deshalb fällt er bei der Prüfung des Zitats nicht auf. Richtig sind 900 € Rechnung und 400 € Auszahlung.",
   "holdout": false,
   "source": null,
   "input": {

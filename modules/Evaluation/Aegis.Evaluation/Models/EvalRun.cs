@@ -38,4 +38,5 @@ public record EvalRun(
     int OutputTokens,
     string Model = "",
     string Commit = "",           // the exact code that was tested: a rule in C# can change a result too, not only a prompt
-    string? Conclusion = null);   // written by a human after reading the result
+    string? Conclusion = null,    // written by a human after reading the result
+    bool? Kept = null);           // our decision: false = the change was taken back, but its run stays in the history

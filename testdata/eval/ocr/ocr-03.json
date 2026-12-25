@@ -2,7 +2,7 @@
   "id": "ocr-03",
   "group": "ocr",
   "title": "Dunkles, schiefes und unscharfes Foto",
-  "why": "The same invoice, but dark, rotated and blurred. Can the amount still be read?",
+  "why": "Dieselbe Rechnung, aber dunkel, gedreht und unscharf. Sind Datum und Betrag noch lesbar?",
   "holdout": false,
   "source": null,
   "input": {
