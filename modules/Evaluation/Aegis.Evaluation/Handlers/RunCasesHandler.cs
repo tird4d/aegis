@@ -8,7 +8,7 @@ namespace Aegis.Evaluation.Handlers;
 public class RunCasesHandler(IEnumerable<IGroupRunner> runners, TimeSpan retryDelay)
 {
     // Few at the same time: the model deployment has a token limit per minute and is shared with the app.
-    public const int MaxParallel = 3;
+    public const int MaxParallel = 2;
 
     private readonly Dictionary<string, IGroupRunner> runners = runners.ToDictionary(r => r.Group);
 
