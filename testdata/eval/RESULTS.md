@@ -13,6 +13,7 @@ A case is passed only if every try is right. The texts are German, like the pane
 | 3 | 2026-12-25-183210 | Prompt „agent“: Auszahlung 0 geht an die Fachprüfung | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 | no |
 | 4 | 2026-12-25-183630 | Prompt „agent“: nur das Ergebnis NothingToPay geht an die Fachprüfung | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 5 of 6 (83 %) | 8 of 8 (100 %) | 25 of 31 (80 %) | – | 0 of 8 | 0 of 8 | no |
 | 5 | 2026-12-25-184208 | Prompt „agent“: eine fehlende Rechnung ist kein Grund für die Fachprüfung | 3 of 4 (75 %) | 3 of 6 (50 %) | 6 of 7 (85 %) | 6 of 6 (100 %) | 8 of 8 (100 %) | 26 of 31 (83 %) | – | 0 of 8 | 0 of 8 | yes |
+| 6 | 2026-12-25-195350 | Prompt „police_report“: deutsches Datumsformat erklärt | 3 of 4 (75 %) | 3 of 6 (50 %) | 7 of 7 (100 %) | 6 of 6 (100 %) | 8 of 8 (100 %) | 27 of 31 (87 %) | – | 0 of 8 | 0 of 8 | yes |
 
 ## 1. Ausgangslage
 
@@ -131,6 +132,30 @@ Prompt `agent@b3bdaeed` → `agent@54a2b274`:
 | Case | Right | Expected | Got |
 |---|---|---|---|
 | facts-08: Polizeibericht mit drei Daten | 0 of 3 | incidentDate: 2026-12-10 | (empty) |
+| ocr-03: Dunkles, schiefes und unscharfes Foto | 0 of 1 | words: all found | missing: 18.12.2026 |
+| privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
+| privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
+| privacy-09: Fremdtext: Vorname, E-Mail und Telefon | 0 of 1 | replaced: none found | found: Hella |
+
+## 6. Prompt „police_report“: deutsches Datumsformat erklärt
+
+- **Why:** facts-08: Das Modell las aus 10.12.2026 das Jahr 1012. Seit Lauf 2 wird der falsche Wert verworfen, aber das richtige Datum fehlt noch.
+- **Before and after:** 26 → 27 of 31 common cases
+- **Better:** facts-08
+- **Worse:** none
+- **Conclusion:** Das Datum der Tat ist dreimal richtig, kein anderer Fall wurde schlechter. Die Prüfung gegen das Zitat aus Lauf 2 bleibt als Sicherheitsnetz.
+- **Kept:** yes
+- **Run:** 2026-12-25 19:53 UTC, commit `b45f7e9`, model `gpt-5.4-mini`, 153053 tokens in, 18663 out
+- **Prompts:** `classify@a108dedb`, `invoice@b687b85d`, `receipt@f2c45614`, `police_report@e2a5d8cb`, `agent@54a2b274`
+
+Prompt `police_report@87935853` → `police_report@e2a5d8cb`:
+
+```diff
++ - German dates are day.month.year. Write the value as year-month-day with the four digits of the year: 24.03.2025 becomes 2025-03-24.
+```
+
+| Case | Right | Expected | Got |
+|---|---|---|---|
 | ocr-03: Dunkles, schiefes und unscharfes Foto | 0 of 1 | words: all found | missing: 18.12.2026 |
 | privacy-02: Firma heißt wie die Kundin | 0 of 1 | kept: all found | missing: Trocknungsdienst Beispiel GmbH |
 | privacy-07: Name ist auch ein normales Wort | 0 of 1 | kept: all found | missing: Im Winter 2026 |
