@@ -34,8 +34,15 @@
                     <MudAlert Severity="Severity.Error" Class="mt-3">@GermanTexts.Error(error)</MudAlert>
                 }
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" Class="mt-4" OnClick="SaveAsync"
-                           Disabled="@(saving || Workspace.Choice is null || (NoteRequired && string.IsNullOrWhiteSpace(note)))">Endgültig entscheiden</MudButton>
-                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">Die Entscheidung kann danach nicht geändert werden.</MudText>
+                           Disabled="@(saving || Missing is not null)">Endgültig entscheiden</MudButton>
+                @if (Missing is { } missing)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true" Class="mt-3">@missing</MudAlert>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">Die Entscheidung kann danach nicht geändert werden.</MudText>
+                }
             </MudItem>
             <MudItem xs="12" md="6">
                 <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
@@ -89,6 +96,15 @@
     private IReadOnlyList<string> errors = [];
 
     private bool NoteRequired => Workspace.Choice is { } choice && DecideClaimHandler.NoteRequired(Review.Run, choice, amount);
+
+    // Why the button is disabled; null = ready to save. DecideClaimHandler checks the same rules again.
+    private string? Missing => Workspace.Choice switch
+    {
+        null => "Bitte wählen Sie zuerst eine Entscheidung.",
+        HumanDecision.Approve when amount is not > 0 => GermanTexts.Error("AmountRequired"),
+        _ when NoteRequired && string.IsNullOrWhiteSpace(note) => GermanTexts.Error("NoteRequired"),
+        _ => null,
+    };
 
     // Runs after every change in any panel: another set of invoices means another amount and another letter.
     protected override async Task OnParametersSetAsync()
