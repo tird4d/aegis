@@ -73,11 +73,12 @@ h1:focus { outline:none; }   /* Blazor focuses the title after navigation (for s
 .eval-two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.25rem; }
 .eval-two .eval-row { grid-template-columns:minmax(0,5fr) minmax(0,4fr) 148px; gap:.5rem 1rem; }
 @media (max-width:1100px) { .eval-two { grid-template-columns:minmax(0,1fr); } }
+.dot.count { background:#c2571a; border-radius:2px; }
 .dot.hollow { background:#fff; border:2px solid #6b7889; }
 .progress { overflow-x:auto; }
 .progress svg { display:block; width:100%; min-width:460px; }
-.progress .all { fill:#dbe2ea; }
-.progress .passed { fill:#7fa9dc; }
+.progress polyline.count { stroke:#c2571a; stroke-width:2; }
+.progress rect.count { fill:#c2571a; stroke:#fff; stroke-width:2; }
 .progress text { font-size:13px; fill:var(--mud-palette-text-secondary); }
 .progress .value { font-weight:700; font-size:14px; fill:var(--mud-palette-text-primary); }
 .progress .grid { stroke:#e1e6ed; }

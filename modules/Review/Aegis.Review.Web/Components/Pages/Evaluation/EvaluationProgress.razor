@@ -1,68 +1,71 @@
-@* The progress over time, one column per run: above the share of passed cases, below the number of cases.
-   Two scales under each other, not one on each side: the share falls when new cases come in, and here you see why.
-   Changes that were taken back are hollow and not on the line. *@
+@* The progress over time, one column per run, with two scales: the blue line is the share of passed cases (left),
+   the orange line is the number of cases (right). The share falls when new cases come in, and here you see why.
+   Changes that were taken back are hollow and not on the blue line. *@
 
 <section class="card-section">
     <MudStack Row="true" Wrap="Wrap.Wrap" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
         <MudText Typo="Typo.h6" HtmlTag="h2">Entwicklung der Tests</MudText>
-        <div class="legend"><span class="dot"></span>Behalten<span class="dot hollow"></span>Verworfen</div>
+        <div class="legend"><span class="dot"></span>Anteil bestanden (links)<span class="dot hollow"></span>Verworfen<span class="dot count"></span>Anzahl Testfälle (rechts)</div>
     </MudStack>
     <div class="progress">
         <svg viewBox="0 0 @Width @Height" role="img" aria-label="@Description">
             @for (var percent = lowest; percent <= 100; percent += 10)
             {
                 <g>
-                    <line x1="@Left" x2="@Width" y1="@Y(percent)" y2="@Y(percent)" class="grid" />
+                    <line x1="@Left" x2="@Right" y1="@Y(percent)" y2="@Y(percent)" class="grid" />
                     <text x="@(Left - 12)" y="@(Y(percent) + 5)" text-anchor="end">@percent %</text>
+                    <text x="@(Right + 12)" y="@(Y(percent) + 5)">@((percent - lowest) / 10 * countStep)</text>
                 </g>
             }
-            <text x="0" y="14">Anteil bestanden</text>
-            <text x="0" y="@(BarsBottom - BarsHeight - 14)">Anzahl der Testfälle, blau = bestanden</text>
             <polyline points="@Line" />
+            <polyline points="@CountLine" class="count" />
             @foreach (var p in points)
             {
                 <g>
                     <title>@($"Lauf {p.Number}: {p.Change}, {p.Passed} von {p.Total}")</title>
                     <circle cx="@p.X" cy="@p.Y" r="22" class="hit" />
                     <circle cx="@p.X" cy="@p.Y" r="6" class="@(p.Kept ? "point" : "point hollow")" />
+                    <rect x="@(p.X - 5)" y="@(p.CountY - 5)" width="10" height="10" class="count" />
+                    <text x="@p.X" y="@(p.CountY - 12)" text-anchor="middle" class="value">@p.Total</text>
                     <text x="@p.X" y="@(p.Kept ? p.Y - 14 : p.Y + 24)" text-anchor="middle" class="@(p.Kept ? "value" : "")">@(p.Kept ? $"{p.Percent} %" : "verworfen")</text>
                     <text x="@p.X" y="@(Height - 24)" text-anchor="middle" class="value">Lauf @p.Number</text>
-                    <rect x="@(p.X - 18)" y="@(BarsBottom - Bar(p.Total))" width="36" height="@Bar(p.Total)" rx="3" class="all" />
-                    <rect x="@(p.X - 18)" y="@(BarsBottom - Bar(p.Passed))" width="36" height="@Bar(p.Passed)" class="passed" />
                     <text x="@p.X" y="@(Height - 5)" text-anchor="middle">@p.Passed von @p.Total</text>
                 </g>
             }
         </svg>
     </div>
-    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">Ein Lauf pro Änderung, ohne die zurückgehaltenen Fälle. Die obere Skala beginnt bei @lowest %.</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">Ein Lauf pro Änderung, ohne die zurückgehaltenen Fälle. Die linke Skala beginnt bei @lowest %, die rechte bei 0.</MudText>
 </section>
 
 @code {
-    private const int Width = 600, Height = 390, Left = 56, Top = 38, Bottom = 206;   // the line
-    private const int BarsBottom = 344, BarsHeight = 80;                                       // the columns
+    private const int Width = 600, Height = 390, Left = 56, Right = 562, Top = 34, Bottom = 320;
 
-    private record Point(int Number, string Change, bool Kept, int Passed, int Total, int Percent, int X, int Y);
+    private record Point(int Number, string Change, bool Kept, int Passed, int Total, int Percent, int X, int Y, int CountY);
 
     [Parameter, EditorRequired] public IReadOnlyList<EvalRun> Runs { get; set; } = [];
 
     private IReadOnlyList<Point> points = [];
-    private int lowest = 60;   // start of the scale
+    private int lowest = 60;      // start of the left scale
+    private int countStep = 10;   // cases between two grid lines; the right scale starts at 0
 
     protected override void OnParametersSet()
     {
         var shares = Runs.Select(r => r.Cases.Where(c => !c.Holdout).ToList())
             .Select(cases => (Passed: cases.Count(c => c.Passed), Total: cases.Count)).ToList();
         lowest = Math.Min(60, shares.Min(s => 100 * s.Passed / s.Total) / 10 * 10);
-        var step = (Width - Left - 90) / Math.Max(1, Runs.Count - 1);
+        // The same grid lines for both scales, and the biggest number of cases near the top.
+        var gridLines = (100 - lowest) / 10;
+        countStep = (int)Math.Ceiling(shares.Max(s => s.Total) / (double)gridLines);
+        var step = (Right - Left - 80) / Math.Max(1, Runs.Count - 1);
         points = Runs.Select((run, i) => new Point(i + 1, run.Change, run.Kept != false, shares[i].Passed, shares[i].Total,
-            100 * shares[i].Passed / shares[i].Total, X: Left + 40 + i * step, Y: Y(100.0 * shares[i].Passed / shares[i].Total))).ToList();
+            100 * shares[i].Passed / shares[i].Total, X: Left + 40 + i * step, Y: Y(100.0 * shares[i].Passed / shares[i].Total),
+            CountY: Bottom - (Bottom - Top) * shares[i].Total / (countStep * gridLines))).ToList();
     }
 
     // Whole pixels only: a German "83,9" would not be valid SVG.
     private int Y(double percent) => (int)Math.Round(Bottom - (percent - lowest) / (100 - lowest) * (Bottom - Top));
 
-    private int Bar(int cases) => BarsHeight * cases / points.Max(p => p.Total);
-
     private string Line => string.Join(' ', points.Where(p => p.Kept).Select(p => $"{p.X},{p.Y}"));
+    private string CountLine => string.Join(' ', points.Select(p => $"{p.X},{p.CountY}"));
     private string Description => "Bestandene Testfälle: " + string.Join(", ", points.Select(p => $"Lauf {p.Number} {p.Percent} Prozent von {p.Total}{(p.Kept ? "" : " (verworfen)")}"));
 }
