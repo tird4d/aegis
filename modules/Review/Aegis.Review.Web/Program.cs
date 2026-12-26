@@ -15,6 +15,9 @@ using Aegis.Review.Web.Components;
 using Azure.Identity;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Aegis.Contracts.Readers;
+using Aegis.Review.Rules;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Azure.Cosmos;
 using MudBlazor.Services;
 using OpenTelemetry.Logs;
@@ -86,6 +89,20 @@ builder.Services.AddHttpClient<IntakeApi>(http =>
         http.DefaultRequestHeaders.Add("x-functions-key", key);
 });
 
+// Login of the claims handlers (decision 7.8): names from appsettings.json, passwords from user secrets (local)
+// or Container App secrets (Azure). The cookie holds the name; pages with [Authorize] need it.
+builder.Services.Configure<List<LoginUser>>(builder.Configuration.GetSection("Users"));
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
+{
+    options.LoginPath = "/login";
+    options.ReturnUrlParameter = "returnUrl";
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);   // one working day
+    if (!builder.Environment.IsDevelopment())
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;   // only over HTTPS
+});
+builder.Services.AddAuthorization();
+builder.Services.AddCascadingAuthenticationState();   // components can ask who is signed in
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -94,12 +111,14 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+app.UseAuthentication();   // who is it? (reads the cookie)
+app.UseAuthorization();    // may they open this page? ([Authorize], RequireAuthorization)
 app.UseAntiforgery();
 app.MapStaticAssets();
 
 // Document preview (spec 10, decision I): the browser asks this app, this app reads the private Blob.
 // No file name in the answer, so the browser shows the file instead of downloading it.
-// Shows personal data: needs the login of spec 08 (T8.5) before real data may be used.
+// Shows personal data, so it needs the login too: it is an own address, not part of the page.
 app.MapGet("/review/{claimId:guid}/files/{fileId}", async (Guid claimId, string fileId, IClaimFileReader files, HttpContext http) =>
 {
     if (await files.OpenAsync(claimId, fileId) is not { } file)
@@ -107,6 +126,12 @@ app.MapGet("/review/{claimId:guid}/files/{fileId}", async (Guid claimId, string 
     http.Response.Headers.XContentTypeOptions = "nosniff";      // the browser must not guess another type
     http.Response.Headers.CacheControl = "private, no-store";   // personal data stays out of caches
     return Results.Stream(file.Content, file.ContentType);
+}).RequireAuthorization();
+
+app.MapPost("/logout", async (HttpContext http) =>
+{
+    await http.SignOutAsync();
+    return Results.LocalRedirect("/");
 });
 
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();

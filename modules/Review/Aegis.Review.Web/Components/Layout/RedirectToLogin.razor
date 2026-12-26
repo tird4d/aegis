@@ -1,0 +1,7 @@
+@inject NavigationManager Navigation
+@* Shown in place of a page that needs a login (Routes.razor). forceLoad: a real page load, so the cookie can be set. *@
+
+@code {
+    protected override void OnInitialized() =>
+        Navigation.NavigateTo($"login?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}", forceLoad: true);
+}

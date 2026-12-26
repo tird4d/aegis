@@ -8,6 +8,11 @@
         <MudLink Href="/" Color="Color.Inherit" Underline="Underline.None"><strong>Aegis<span class="wide-only"> Schadenbearbeitung</span></strong></MudLink>
         <MudButton Href="review" Color="Color.Inherit" Class="ml-6">Schadenfälle</MudButton>
         <MudButton Href="evaluation" Color="Color.Inherit">Qualität</MudButton>
+        <AuthorizeView>
+            <MudSpacer />
+            <span class="wide-only mr-3">@context.User.Identity?.Name</span>
+            <form method="post" action="logout"><button type="submit" class="logout">Abmelden</button></form>
+        </AuthorizeView>
     </MudAppBar>
     <MudMainContent>
         <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">

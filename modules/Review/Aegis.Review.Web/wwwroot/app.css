@@ -24,6 +24,13 @@ h1:focus { outline:none; }   /* Blazor focuses the title after navigation (for s
 .history > div { flex:1 1 140px; border-top:4px solid var(--mud-palette-success); padding-top:.5rem; }
 .history > div.open { border-color:#d08a1d; }
 
+/* Login page (plain HTML form) and the logout button in the app bar. */
+.login { max-width:420px; margin:2rem auto; }
+.login label { display:block; margin-bottom:.3rem; font-weight:600; }
+.login input { display:block; width:100%; box-sizing:border-box; font:inherit; padding:.65rem .8rem; margin-bottom:1rem; background:#fff; border:1px solid #8a96a8; border-radius:8px; }
+.login button { width:100%; font:inherit; font-weight:600; padding:.7rem; color:#fff; background:var(--mud-palette-primary); border:0; border-radius:8px; cursor:pointer; }
+.logout { font:inherit; font-size:.9rem; color:inherit; background:none; border:1px solid currentColor; border-radius:8px; padding:.25rem .8rem; cursor:pointer; }
+
 /* The customer's pages (CustomerLayout, NewClaim). */
 .customer-header { display:flex; flex-wrap:wrap; gap:0 .8rem; align-items:baseline; padding:1rem 1.5rem; background:#fff; border-bottom:3px solid var(--mud-palette-primary); font-size:1.15rem; }
 .customer-header strong { color:var(--mud-palette-primary); }

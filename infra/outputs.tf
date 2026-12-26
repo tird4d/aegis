@@ -37,6 +37,12 @@ output "review_url" {
   value = "https://${azurerm_container_app.review.ingress[0].fqdn}"
 }
 
+# Demo logins of the review app, in the order of "Users" in appsettings.json.
+output "review_passwords" {
+  value     = random_password.reviewer[*].result
+  sensitive = true
+}
+
 output "acr_login_server" {
   value = azurerm_container_registry.main.login_server
 }

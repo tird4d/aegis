@@ -25,5 +25,9 @@
 
 @code {
     // No prerendering: otherwise every page loads its data twice (first for the plain HTML, then for the live connection).
-    private static readonly IComponentRenderMode PageMode = new InteractiveServerRenderMode(prerender: false);
+    private static readonly IComponentRenderMode Live = new InteractiveServerRenderMode(prerender: false);
+
+    // Only the login page is plain HTML ([ExcludeFromInteractiveRouting]).
+    [CascadingParameter] private HttpContext Http { get; set; } = null!;
+    private IComponentRenderMode? PageMode => Http.AcceptsInteractiveRouting() ? Live : null;
 }

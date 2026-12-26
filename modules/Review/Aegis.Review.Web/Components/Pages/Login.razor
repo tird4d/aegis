@@ -1,0 +1,52 @@
+@page "/login"
+@* A plain HTML page, not a live Blazor page: only a normal HTTP answer can set the login cookie. *@
+@attribute [ExcludeFromInteractiveRouting]
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.Extensions.Options
+@inject IOptions<List<LoginUser>> Users
+@inject NavigationManager Navigation
+@inject ILogger<Login> Logger
+
+<PageTitle>Anmelden</PageTitle>
+
+<MudPaper Elevation="0" Class="card-section login">
+    <MudText Typo="Typo.h5" HtmlTag="h1">Anmelden</MudText>
+    <MudText Color="Color.Secondary" Class="mb-4">Die Schadenfälle sind nur für die Sachbearbeitung.</MudText>
+    @if (failed)
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-4" role="alert">Name oder Passwort ist falsch.</MudAlert>
+    }
+    <form method="post" @formname="login" @onsubmit="SignInAsync">
+        <AntiforgeryToken />
+        <label for="name">Name</label>
+        <input id="name" name="Name" value="@Name" autocomplete="username" required />
+        <label for="password">Passwort</label>
+        <input id="password" name="Password" type="password" autocomplete="current-password" required />
+        <button type="submit">Anmelden</button>
+    </form>
+</MudPaper>
+
+@code {
+    [CascadingParameter] private HttpContext Http { get; set; } = null!;
+    [SupplyParameterFromForm] private string? Name { get; set; }
+    [SupplyParameterFromForm] private string? Password { get; set; }
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    private bool failed;
+
+    private async Task SignInAsync()
+    {
+        if (LoginRules.Find(Users.Value, Name, Password) is not { } user)
+        {
+            Logger.LogWarning("Login failed");   // no name in the log: people sometimes type the password there
+            failed = true;
+            return;
+        }
+        // The cookie is encrypted and says who the user is; the browser sends it with every request.
+        var identity = new ClaimsIdentity([new System.Security.Claims.Claim(ClaimTypes.Name, user.Name)], CookieAuthenticationDefaults.AuthenticationScheme);
+        await Http.SignInAsync(new ClaimsPrincipal(identity));
+        Navigation.NavigateTo(LoginRules.SafeReturnUrl(ReturnUrl));
+    }
+}

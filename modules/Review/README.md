@@ -15,11 +15,14 @@ The web app for people: a **customer** reports a claim (`/claim`), a **claims ha
 | Route | For | What |
 |---|---|---|
 | `/claim` | customer | form in 4 steps (contract, incident, documents, send) → `POST /api/claims` of module 1; the form stores nothing itself. Own layout `CustomerLayout`, no links to the review pages. No login yet: the visitor picks one of two test customers (`demo-customers.json`). Logic: `ClaimDraft` (what is filled in), `DraftRules` (what is missing, which files are accepted) |
+| `/login` | claims handler | name + password → cookie (8 hours). Plain HTML page, because a live Blazor page cannot set a cookie. After it: back to the page the user wanted, only inside this app (`LoginRules`) |
 | `/review` | claims handler | every claim with its status (to decide, stuck, running, decided), filter, search, sort. Rules: `QueueRow` (status, hints), `QueueFilter` |
 | `/review/{claimId}` | claims handler | panels: overview, AI recommendation + checks, documents with preview, payout (choose invoices), decision + letter, history |
 | `/review/{claimId}/files/{fileId}` | the preview | endpoint in `Program.cs`: streams one original file from the private Blob |
 
 **Extension point:** the detail page renders `ReviewPanels.All` (`Components/Panels/ReviewPanel.cs`). All panels share one `ReviewWorkspace` (open file, counted invoices, chosen decision); a panel that changes it calls `Refresh`. A new section (AI chat about the claim, similar claims, policy text) = one component inheriting `ReviewPanel` + one line in that list.
+
+**Login (decision 7.8):** everything under `/review` needs it, also the file preview; `/`, `/claim` and `/evaluation` are open. Names are in `appsettings.json` (`Users`), passwords never in the repo: locally `dotnet user-secrets set "Users:0:Password" "..."` in `Aegis.Review.Web`, on Azure as Container App secrets (Terraform). A user without a password cannot sign in. The name is stored with every decision (`DecidedBy`). In production this would be Entra ID; only the login page changes then.
 
 ## Data it owns
 

@@ -84,6 +84,14 @@ data "azurerm_function_app_host_keys" "intake" {
   resource_group_name = azurerm_resource_group.main.name
 }
 
+# Passwords of the two demo claims handlers (decision 7.8). Order = "Users" in appsettings.json.
+# Read them after the apply: terraform output -json review_passwords
+resource "random_password" "reviewer" {
+  count   = 2
+  length  = 20
+  special = false # easy to copy
+}
+
 resource "azurerm_container_app" "review" {
   name                         = "ca-${var.prefix}-review"
   resource_group_name          = azurerm_resource_group.main.name
@@ -111,9 +119,16 @@ resource "azurerm_container_app" "review" {
     name  = "intake-key"
     value = data.azurerm_function_app_host_keys.intake.default_function_key
   }
+  dynamic "secret" {
+    for_each = random_password.reviewer
+    content {
+      name  = "reviewer-${secret.key}"
+      value = secret.value.result
+    }
+  }
 
   ingress {
-    external_enabled = true # public HTTPS address; login comes with T8.6
+    external_enabled = true # public HTTPS address; /review needs the login (decision 7.8)
     target_port      = 8080
     traffic_weight {
       latest_revision = true
@@ -160,6 +175,18 @@ resource "azurerm_container_app" "review" {
       env {
         name        = "IntakeFunctionKey"
         secret_name = "intake-key"
+      }
+      dynamic "env" {
+        for_each = random_password.reviewer
+        content {
+          name        = "Users__${env.key}__Password" # fills Users[n].Password of appsettings.json
+          secret_name = "reviewer-${env.key}"
+        }
+      }
+      # HTTPS ends at the ingress; the app reads from its headers that the visitor used https.
+      env {
+        name  = "ASPNETCORE_FORWARDEDHEADERS_ENABLED"
+        value = "true"
       }
     }
   }
