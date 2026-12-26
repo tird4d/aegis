@@ -84,14 +84,6 @@ data "azurerm_function_app_host_keys" "intake" {
   resource_group_name = azurerm_resource_group.main.name
 }
 
-# Passwords of the two demo claims handlers (decision 7.8). Order = "Users" in appsettings.json.
-# Read them after the apply: terraform output -json review_passwords
-resource "random_password" "reviewer" {
-  count   = 2
-  length  = 20
-  special = false # easy to copy
-}
-
 resource "azurerm_container_app" "review" {
   name                         = "ca-${var.prefix}-review"
   resource_group_name          = azurerm_resource_group.main.name
@@ -119,11 +111,13 @@ resource "azurerm_container_app" "review" {
     name  = "intake-key"
     value = data.azurerm_function_app_host_keys.intake.default_function_key
   }
+  # Only a link to the Key Vault; the app's identity reads the value (keyvault.tf).
   dynamic "secret" {
-    for_each = random_password.reviewer
+    for_each = azurerm_key_vault_secret.reviewer
     content {
-      name  = "reviewer-${secret.key}"
-      value = secret.value.result
+      name                = "reviewer-${secret.key}"
+      key_vault_secret_id = secret.value.versionless_id
+      identity            = azurerm_user_assigned_identity.review.id
     }
   }
 
@@ -177,7 +171,7 @@ resource "azurerm_container_app" "review" {
         secret_name = "intake-key"
       }
       dynamic "env" {
-        for_each = random_password.reviewer
+        for_each = azurerm_key_vault_secret.reviewer
         content {
           name        = "Users__${env.key}__Password" # fills Users[n].Password of appsettings.json
           secret_name = "reviewer-${env.key}"
@@ -196,5 +190,5 @@ resource "azurerm_container_app" "review" {
     ignore_changes = [template[0].container[0].image]
   }
 
-  depends_on = [azurerm_role_assignment.review_acr]
+  depends_on = [azurerm_role_assignment.review_acr, azurerm_role_assignment.review_secret]
 }

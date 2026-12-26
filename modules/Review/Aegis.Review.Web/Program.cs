@@ -90,7 +90,7 @@ builder.Services.AddHttpClient<IntakeApi>(http =>
 });
 
 // Login of the claims handlers (decision 7.8): names from appsettings.json, passwords from user secrets (local)
-// or Container App secrets (Azure). The cookie holds the name; pages with [Authorize] need it.
+// or the Key Vault (Azure). The cookie holds the name; pages with [Authorize] need it.
 builder.Services.Configure<List<LoginUser>>(builder.Configuration.GetSection("Users"));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
 {
