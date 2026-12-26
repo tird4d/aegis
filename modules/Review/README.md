@@ -22,7 +22,7 @@ The web app for people: a **customer** reports a claim (`/claim`), a **claims ha
 
 **Extension point:** the detail page renders `ReviewPanels.All` (`Components/Panels/ReviewPanel.cs`). All panels share one `ReviewWorkspace` (open file, counted invoices, chosen decision); a panel that changes it calls `Refresh`. A new section (AI chat about the claim, similar claims, policy text) = one component inheriting `ReviewPanel` + one line in that list.
 
-**Login (decision 7.8):** everything under `/review` needs it, also the file preview; `/`, `/claim` and `/evaluation` are open. Names are in `appsettings.json` (`Users`), passwords never in the repo: locally `dotnet user-secrets set "Users:0:Password" "..."` in `Aegis.Review.Web`, on Azure as Container App secrets (Terraform). A user without a password cannot sign in. The name is stored with every decision (`DecidedBy`). In production this would be Entra ID; only the login page changes then.
+**Login (decision 7.8):** everything under `/review` (also the file preview) and `/evaluation` need it; `/` and `/claim` are open. Names are in `appsettings.json` (`Users`), passwords never in the repo: locally `dotnet user-secrets set "Users:0:Password" "..."` in `Aegis.Review.Web`, on Azure as Container App secrets (Terraform). A user without a password cannot sign in. The name is stored with every decision (`DecidedBy`). In production this would be Entra ID; only the login page changes then.
 
 ## Data it owns
 

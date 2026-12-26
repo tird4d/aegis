@@ -128,7 +128,7 @@ resource "azurerm_container_app" "review" {
   }
 
   ingress {
-    external_enabled = true # public HTTPS address; /review needs the login (decision 7.8)
+    external_enabled = true # public HTTPS address; /review and /evaluation need the login (decision 7.8)
     target_port      = 8080
     traffic_weight {
       latest_revision = true
