@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Text.Json;
+using Aegis.Contracts.Json;
 using Aegis.Contracts.Messages;
 using Aegis.Contracts.Tracing;
 using Aegis.Contracts.Models;
@@ -85,19 +87,70 @@ public class DispatchHandlerTests
         Assert.DoesNotContain("00f067aa0ba902b7", message.TraceParent);         // ... but a new span: the Dispatcher's
     }
 
+    [Fact]
+    public async Task Failed_send_is_not_caught_so_the_trigger_tries_the_whole_batch_again()
+    {
+        StepChange[] changes =
+        [
+            Change("step", "step", StepStatus.Completed),
+            Change("step", "step", StepStatus.Completed),
+            Change("step", "step", StepStatus.Completed),
+        ];
+        queues.FailOnMessage = 3;
+
+        // The exception must reach the trigger: only then the bookmark does not move (Q.7).
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => handler.DispatchAsync(changes, "claim-received", ToClaimReceived));
+        Assert.Equal(2, queues.Sent.Count);
+
+        // The trigger sends the same batch again: nothing is lost, the first two arrive twice (at-least-once, Q.9).
+        queues.FailOnMessage = null;
+        await handler.DispatchAsync(changes, "claim-received", ToClaimReceived);
+
+        var claims = queues.Sent.Select(s => ((ClaimReceived)s.Message).ClaimId);
+        Assert.Equal([changes[0].ClaimId, changes[1].ClaimId, .. changes.Select(c => c.ClaimId)], claims);
+    }
+
+    [Fact]
+    public async Task Document_with_an_unknown_status_is_read_and_ignored()
+    {
+        // Same JSON format as the trigger (Program.cs).
+        var json = $$"""{"id":"c1","type":"claim","claimId":"{{Guid.NewGuid()}}","correlationId":"{{Guid.NewGuid()}}","status":"Received"}""";
+        var change = JsonSerializer.Deserialize<StepChange>(json, AegisJson.Options)!;
+
+        var sent = await handler.DispatchAsync([change], "claim-received", ToClaimReceived);
+
+        Assert.Empty(sent);
+    }
+
+    [Fact]
+    public async Task Stored_step_is_read_as_a_completed_step()
+    {
+        // Written like the modules write it, read like the Dispatcher reads it.
+        var step = new ClaimStep("step", Guid.NewGuid(), Guid.NewGuid(), StepStatus.Completed, null, 1, DateTimeOffset.UtcNow);
+        var change = JsonSerializer.Deserialize<StepChange>(JsonSerializer.Serialize(step, AegisJson.Options), AegisJson.Options)!;
+
+        var sent = await handler.DispatchAsync([change], "claim-received", ToClaimReceived);
+
+        Assert.Equal(step.ClaimId, Assert.Single(sent).ClaimId);
+    }
+
     // ---------- helpers ----------
 
     private static object ToClaimReceived(StepChange c) => new ClaimReceived(c.ClaimId, c.CorrelationId, Version: 1);
 
     private static StepChange Change(string id, string type, StepStatus? Status) =>
-        new(id, type, ClaimId: Guid.NewGuid(), CorrelationId: Guid.NewGuid(), Status);
+        new(id, type, ClaimId: Guid.NewGuid(), CorrelationId: Guid.NewGuid(), Status?.ToString());
 
     private class FakeQueueSender : IQueueSender
     {
         public List<(string Queue, object Message)> Sent { get; } = [];
+        public int? FailOnMessage { get; set; }   // like a queue that is down from this message on
 
         public Task SendAsync(string queueName, object message)
         {
+            if (Sent.Count + 1 == FailOnMessage)
+                throw new InvalidOperationException("Queue is not available.");
             Sent.Add((queueName, message));
             return Task.CompletedTask;
         }
