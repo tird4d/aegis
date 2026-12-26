@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Tracing;
 using Azure.Monitor.OpenTelemetry.Exporter;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
@@ -71,7 +72,7 @@ var cosmos = new CosmosClient(Setting("CosmosEndpoint"), credential, new CosmosC
 
 // Wiring: which adapter implements which port.
 builder.Services.AddSingleton<ILlmClient, ChatLlmClient>();
-builder.Services.AddSingleton<IExtractionStore>(new CosmosExtractionStore(cosmos.GetContainer("claimscopilot", "extractions")));
+builder.Services.AddSingleton<IExtractionStore>(new CosmosExtractionStore(cosmos.GetContainer(CosmosNames.Database, "extractions")));
 builder.Services.AddTransient<ExtractFactsHandler>();
 
 builder.Build().Run();

@@ -10,6 +10,7 @@ Shared types that more than one module needs. **No Azure packages, and no logic,
 | `Models/DocumentRecord.cs`, `Models/ReadOutcome.cs` | One read file as module 2 publishes it (outcome Ok, NoText, LowQuality, Unreadable) | Module 2 · Reading |
 | `Messages/ClaimReceived.cs` | Queue message `claim-received`: only IDs, no data (Q.4) | Module 1 · Intake |
 | `Json/AegisJson.cs` | The one JSON format for all stored documents (camelCase, enums as text) | All modules |
+| `CosmosNames.cs` | The name of the shared Cosmos database, as a constant (I.28). Container names stay in the module that owns the container | All modules |
 | `Readers/IClaimReader.cs` | The "window" of module 1: other modules read a claim only through it (D.9). `CountOtherClaimsWithFileAsync` returns only a number (risk signal, 6.5) | Module 1 · Intake |
 | `Readers/IClaimFileReader.cs` | A **separate** window of module 1: the original files with raw personal data. Only module 7 registers it (spec 10) | Module 1 · Intake |
 | `Readers/IClaimList.cs` | A **separate** window of module 1: all claims, so the work queue also shows a claim that got stuck. Only module 7 registers it (spec 10) | Module 1 · Intake |

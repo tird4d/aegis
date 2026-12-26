@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using System.Text.Json;
 using Aegis.Agent.Client;
 using Aegis.Contracts.Json;
@@ -63,7 +64,7 @@ var cosmos = new CosmosClient(Setting("CosmosEndpoint"), credential, new CosmosC
 {
     UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
 });
-builder.Services.AddSingleton<IDecisionStore>(new CosmosDecisionStore(cosmos.GetContainer("claimscopilot", "decisions")));
+builder.Services.AddSingleton<IDecisionStore>(new CosmosDecisionStore(cosmos.GetContainer(CosmosNames.Database, "decisions")));
 builder.Services.AddTransient<ReviewQueries>();
 builder.Services.AddTransient<DecideClaimHandler>();
 

@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Json;
 using Aegis.Contracts.Readers;
 using Azure.Core;
@@ -32,7 +33,7 @@ public static class IntakeClientSetup
         {
             UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
         });
-        return cosmos.GetContainer("claimscopilot", "claims");
+        return cosmos.GetContainer(CosmosNames.Database, "claims");
     }
 
     // The original files, only for module 7. Needs AddClaimReader too.

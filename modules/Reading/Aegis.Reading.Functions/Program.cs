@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Tracing;
 using Azure.Monitor.OpenTelemetry.Exporter;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
@@ -50,7 +51,7 @@ builder.Services.AddSingleton(new CosmosClient(Setting("CosmosEndpoint"), creden
         // The same JSON format everywhere (camelCase, enums as text).
         UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
     })
-    .GetContainer("claimscopilot", "documents"));
+    .GetContainer(CosmosNames.Database, "documents"));
 
 builder.Services.AddSingleton(new ContentUnderstandingClient(new Uri(Setting("AiEndpoint")), credential));
 

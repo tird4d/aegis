@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Tracing;
 using Azure.Monitor.OpenTelemetry.Exporter;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
@@ -78,8 +79,8 @@ var cosmos = new CosmosClient(Setting("CosmosEndpoint"), credential, new CosmosC
 });
 
 // Wiring: which adapter implements which port. Tools and guardrail rules come from one list each.
-builder.Services.AddSingleton<IPolicySource>(new CosmosPolicySource(cosmos.GetContainer("claimscopilot", "policies")));
-builder.Services.AddSingleton<IAgentRunStore>(new CosmosAgentRunStore(cosmos.GetContainer("claimscopilot", "agent-runs")));
+builder.Services.AddSingleton<IPolicySource>(new CosmosPolicySource(cosmos.GetContainer(CosmosNames.Database, "policies")));
+builder.Services.AddSingleton<IAgentRunStore>(new CosmosAgentRunStore(cosmos.GetContainer(CosmosNames.Database, "agent-runs")));
 builder.Services.AddSingleton<IClaimAgent, MafClaimAgent>();
 builder.Services.AddSingleton(ToolCatalog.Tools());
 builder.Services.AddSingleton(Guardrail.All());

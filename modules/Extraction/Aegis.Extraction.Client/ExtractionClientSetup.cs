@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Json;
 using Aegis.Contracts.Readers;
 using Azure.Core;
@@ -19,7 +20,7 @@ public static class ExtractionClientSetup
             UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
         });
 
-        var extractions = cosmos.GetContainer("claimscopilot", "extractions");
+        var extractions = cosmos.GetContainer(CosmosNames.Database, "extractions");
         return services.AddSingleton<IExtractionResults>(new CosmosExtractionResults(extractions));
     }
 }

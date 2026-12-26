@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Messages;
 using Aegis.Dispatcher.Handlers;
 using Aegis.Dispatcher.Models;
@@ -10,13 +11,18 @@ namespace Aegis.Dispatcher.Functions.Triggers;
 //   container of module N  →  queue of module N+1
 // Each function reads the Change Feed of one container. "leases" stores how far each one has read;
 // the prefix keeps the bookmarks of the functions apart.
+//
+// Note (@Tirdad): if the bookmarks in "leases" are deleted, a trigger starts from "now", not from the beginning,
+// and changes it had not read yet are missed. To read everything again, add to the trigger:
+//   StartFromBeginning = true
+// (It only counts when there is no bookmark yet.)
 public class DispatchFunctions(DispatchHandler handler, ILogger<DispatchFunctions> logger)
 {
     // Module 1 · Intake → module 2 · Reading
     [Function("FromIntake")]
     [ExponentialBackoffRetry(-1, "00:00:05", "00:05:00")] // retry forever, so the bookmark never moves past a failure (Q.7)
     public async Task FromIntake(
-        [CosmosDBTrigger("claimscopilot", "claims", Connection = "Cosmos",
+        [CosmosDBTrigger(CosmosNames.Database, "claims", Connection = "Cosmos",
             LeaseContainerName = "leases", LeaseContainerPrefix = "intake-")] IReadOnlyList<StepChange> changes)
     {
         await handler.DispatchAsync(changes, "claim-received",
@@ -28,7 +34,7 @@ public class DispatchFunctions(DispatchHandler handler, ILogger<DispatchFunction
     [Function("FromReading")]
     [ExponentialBackoffRetry(-1, "00:00:05", "00:05:00")]
     public async Task FromReading(
-        [CosmosDBTrigger("claimscopilot", "documents", Connection = "Cosmos",
+        [CosmosDBTrigger(CosmosNames.Database, "documents", Connection = "Cosmos",
             LeaseContainerName = "leases", LeaseContainerPrefix = "reading-")] IReadOnlyList<StepChange> changes)
     {
         await handler.DispatchAsync(changes, "claim-read",
@@ -36,11 +42,11 @@ public class DispatchFunctions(DispatchHandler handler, ILogger<DispatchFunction
             onSent: c => Log(c, "claim-read"));
     }
 
-    // Module 3 · Privacy → module 4 · Agent
+    // Module 3 · Privacy → module 4 · Extraction
     [Function("FromPrivacy")]
     [ExponentialBackoffRetry(-1, "00:00:05", "00:05:00")]
     public async Task FromPrivacy(
-        [CosmosDBTrigger("claimscopilot", "contexts", Connection = "Cosmos",
+        [CosmosDBTrigger(CosmosNames.Database, "contexts", Connection = "Cosmos",
             LeaseContainerName = "leases", LeaseContainerPrefix = "privacy-")] IReadOnlyList<StepChange> changes)
     {
         await handler.DispatchAsync(changes, "claim-redacted",
@@ -52,7 +58,7 @@ public class DispatchFunctions(DispatchHandler handler, ILogger<DispatchFunction
     [Function("FromExtraction")]
     [ExponentialBackoffRetry(-1, "00:00:05", "00:05:00")]
     public async Task FromExtraction(
-        [CosmosDBTrigger("claimscopilot", "extractions", Connection = "Cosmos",
+        [CosmosDBTrigger(CosmosNames.Database, "extractions", Connection = "Cosmos",
             LeaseContainerName = "leases", LeaseContainerPrefix = "extraction-")] IReadOnlyList<StepChange> changes)
     {
         await handler.DispatchAsync(changes, "claim-extracted",

@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Json;
 using Aegis.Contracts.Readers;
 using Azure.Core;
@@ -21,7 +22,7 @@ public static class ReadingClientSetup
             UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
         });
 
-        var documents = cosmos.GetContainer("claimscopilot", "documents");
+        var documents = cosmos.GetContainer(CosmosNames.Database, "documents");
         var blobs = new BlobServiceClient(new Uri(blobEndpoint), credential);
 
         return services.AddSingleton<IReadResults>(new CosmosBlobReadResults(documents, blobs));

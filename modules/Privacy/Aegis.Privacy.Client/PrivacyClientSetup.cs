@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Json;
 using Aegis.Contracts.Readers;
 using Azure.Core;
@@ -21,7 +22,7 @@ public static class PrivacyClientSetup
             UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
         });
 
-        var contexts = cosmos.GetContainer("claimscopilot", "contexts");
+        var contexts = cosmos.GetContainer(CosmosNames.Database, "contexts");
         var blobs = new BlobServiceClient(new Uri(blobEndpoint), credential);
 
         return services.AddSingleton<IRedactedResults>(new CosmosBlobRedactedResults(contexts, blobs));
@@ -36,7 +37,7 @@ public static class PrivacyClientSetup
             UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
         });
 
-        var vault = cosmos.GetContainer("claimscopilot", "pii-vault");
+        var vault = cosmos.GetContainer(CosmosNames.Database, "pii-vault");
         return services.AddSingleton<IPiiVaultReader>(new CosmosPiiVaultReader(vault));
     }
 }

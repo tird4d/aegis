@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Tracing;
 using Azure.Monitor.OpenTelemetry.Exporter;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
@@ -59,8 +60,8 @@ builder.Services.AddReadResults(Setting("CosmosEndpoint"), Setting("BlobEndpoint
 // Wiring: which adapter implements which port. Two Cosmos containers, so we pass each one by hand.
 builder.Services.AddSingleton<IPiiDetector, LanguagePiiDetector>();
 builder.Services.AddSingleton<ISafeStore, BlobSafeStore>();
-builder.Services.AddSingleton<IContextStore>(new CosmosContextStore(cosmos.GetContainer("claimscopilot", "contexts")));
-builder.Services.AddSingleton<IVaultStore>(new CosmosVaultStore(cosmos.GetContainer("claimscopilot", "pii-vault")));
+builder.Services.AddSingleton<IContextStore>(new CosmosContextStore(cosmos.GetContainer(CosmosNames.Database, "contexts")));
+builder.Services.AddSingleton<IVaultStore>(new CosmosVaultStore(cosmos.GetContainer(CosmosNames.Database, "pii-vault")));
 builder.Services.AddTransient<RedactClaimHandler>();
 
 builder.Build().Run();

@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Json;
 using Aegis.Contracts.Readers;
 using Azure.Core;
@@ -19,7 +20,7 @@ public static class AgentClientSetup
             UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
         });
 
-        var runs = cosmos.GetContainer("claimscopilot", "agent-runs");
+        var runs = cosmos.GetContainer(CosmosNames.Database, "agent-runs");
         return services.AddSingleton<IAgentResults>(new CosmosAgentResults(runs));
     }
 }

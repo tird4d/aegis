@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using Aegis.Contracts.Json;
 using Aegis.Intake.Functions.Adapters;
 using Aegis.Intake.Handlers;
@@ -52,7 +53,7 @@ builder.Services.AddSingleton(new CosmosClient(cosmosEndpoint, credential, new C
         // The same JSON format everywhere (camelCase, enums as text).
         UseSystemTextJsonSerializerWithOptions = AegisJson.Options,
     })
-    .GetContainer("claimscopilot", "claims"));
+    .GetContainer(CosmosNames.Database, "claims"));
 
 // Wiring: which class implements which port. Only these two lines changed from T1.6.
 builder.Services.AddSingleton<IFileStore, BlobFileStore>();

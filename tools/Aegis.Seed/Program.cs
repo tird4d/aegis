@@ -1,3 +1,4 @@
+using Aegis.Contracts;
 using System.Text.Json;
 using Aegis.Contracts.Json;
 using Aegis.Tools.Models;
@@ -15,7 +16,7 @@ var policies = JsonSerializer.Deserialize<List<Policy>>(File.ReadAllText(file), 
 Environment.SetEnvironmentVariable("AZURE_TOKEN_CREDENTIALS", "dev");
 using var cosmos = new CosmosClient(endpoint, new DefaultAzureCredential(),
     new CosmosClientOptions { UseSystemTextJsonSerializerWithOptions = AegisJson.Options });
-var container = cosmos.GetContainer("claimscopilot", "policies");
+var container = cosmos.GetContainer(CosmosNames.Database, "policies");
 
 foreach (var policy in policies)
 {
